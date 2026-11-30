@@ -1448,7 +1448,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             </ol>
             <p>In <strong>Setup</strong>, also check three tax settings. <strong>Income tax regime</strong>: tax on profit, or the small business flat rate for turnover up to RWF 20 million. <strong>Tax rate on profit</strong>: 28% unless the company qualifies for a reduced rate. <strong>VAT and PAYE returns</strong>: quarterly for turnover up to RWF 200 million and monthly above it; Acivaz picks this from turnover unless you choose.</p>
             <p>You can keep books for as many companies as you like. Switch between them with the company list at the top right. Under <strong>Setup</strong> you can later change the name, financial year, start date, invoice numbering and currency.</p>
-            <p>Every company starts with a chart of accounts built for Rwandan businesses, including bank, MoMo and petty cash, VAT payable to RRA, PAYE and RSSB, and income tax payable. In <strong>Setup → Chart of accounts</strong> you can rename accounts, add your own, and choose which line of the management pack each one feeds. Accounts Acivaz relies on, such as Trade receivables and VAT payable, can be renamed but not deleted.</p>
+            <p>Every company starts with a chart of accounts built for Rwandan businesses, including bank, MoMo and petty cash, VAT payable to RRA, PAYE and RSSB, and income tax payable. When you create a company, choose its sector to add the accounts that kind of business needs: trading, manufacturing, agro-processing, crop farming, livestock, services, construction, hotels and restaurants, transport, or schools. An existing company can add a sector's accounts later. In <strong>Setup → Chart of accounts</strong> you can rename accounts, add your own, and choose which line of the management pack each one feeds. Accounts Acivaz relies on, such as Trade receivables and VAT payable, can be renamed but not deleted.</p>
 
             <h3 id="m-books-opening">Opening balances</h3>
             <p>Opening balances carry over the balance sheet from last year's accounts. They're dated the day before the books start.</p>
@@ -1552,7 +1552,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 
           <section id="m-mapping">
             <h2>3 · Mapping</h2>
-            <p>Mapping decides which line of the statements each account belongs to, for example Revenue, Cost of sales, Trade receivables or Long-term borrowings. Acivaz maps accounts automatically from their names and codes. Accounts it can't place are highlighted, and the Mapping tab shows how many need attention.</p>
+            <p>Mapping decides which line of the statements each account belongs to, for example Revenue, Cost of sales, Trade receivables or Long-term borrowings. Acivaz maps accounts automatically from their names and codes. It recognises the accounts of trading, manufacturing, agro-processing, crop and livestock farming, services, construction, hotels and restaurants, transport and schools, in English and in French. Where a name could go either way, such as <em>Consultancy fees</em> or <em>Interest</em>, the balance decides: a credit is income, a debit is a cost. Accounts it can't place, including a suspense account, are highlighted, and the Mapping tab shows how many need attention.</p>
             <p>Choose a pack line for any account that needs one, or correct one that's wrong. Tick <strong>Show only accounts that need a line</strong> to focus on the gaps. Your choices are remembered for that company in this browser, so next month's upload maps itself. Accounts from the Books step are mapped already.</p>
           </section>
 
@@ -1929,40 +1929,134 @@ const catLabel = k => (CATS.find(c => c.k === k) || { l: k }).l;
 const PL_CATS = new Set(["rev", "cos", "staff", "selling", "admin", "dep", "oi", "fin", "tax"]);
 const BS_CATS = new Set(["nca", "inv", "rec", "oca", "cash", "eq", "ncl", "pay", "ocl"]);
 const CREDIT_CATS = new Set(["rev", "oi", "eq", "ncl", "pay", "ocl"]);
-const RULES = [
-  [/accumulated\s+(depreciation|amorti[sz])/i, "nca"],
-  [/vat\s+(receivable|recoverable)|input\s+vat/i, "oca"],
-  [/other\s+income|sundry\s+income|miscellaneous\s+income|gain\s+on|grant\s+income|interest\s+(income|received)/i, "oi"],
-  [/overdraft/i, "ocl"],
-  [/interest|bank\s+charges|finance\s+(cost|charge)/i, "fin"],
-  [/loan|borrowing/i, "ncl"],
-  [/trade\s+payable|creditors|accounts\s+payable|suppliers/i, "pay"],
-  [/payable|accrued|accrual|\bvat\b|\bpaye\b|withholding|deferred\s+income/i, "ocl"],
-  [/receivable|debtors/i, "rec"],
-  [/prepay|prepaid|deposit|advance/i, "oca"],
-  [/change\s+in\s+(inventory|stock)|opening\s+stock|closing\s+stock/i, "cos"],
-  [/inventory|stock/i, "inv"],
-  [/cash|bank|mobile\s+money|momo|petty/i, "cash"],
-  [/share\s+capital|retained|reserve|equity|drawings|dividend/i, "eq"],
-  [/plant|machinery|building|equipment|vehicle|motor|furniture|fitting|\bland\b|computer|fixed\s+asset|property|intangible/i, "nca"],
-  [/income\s+tax|tax\s+expense|corporate\s+tax/i, "tax"],
-  [/sales|revenue|turnover|fees\s+earned|service\s+income/i, "rev"],
-  [/purchases|cost\s+of\s+(sales|goods)|packaging|raw\s+material|factory|direct\s+labou?r|production|carriage\s+in/i, "cos"],
-  [/depreciation|amorti[sz]/i, "dep"],
-  [/salar|wage|staff|pension|rssb|medical|payroll|casual|bonus/i, "staff"],
-  [/transport|distribution|delivery|marketing|advert|promotion|selling|commission/i, "selling"],
-  [/rent|utilit|electric|water|professional|audit|legal|repair|maintenance|insurance|office|admin|telephone|internet|airtime|travel|fuel|licen|subscription|stationery|security|cleaning|expense/i, "admin"]
+/* ---------- Account recognition ----------
+   Maps an account name (and, where the name is ambiguous, its code and the sign of its balance)
+   to a line of the pack. Rules run in order and the first match wins, so specific phrases come
+   before general words. Names are lower-cased, stripped of accents and punctuation first, so
+   "Impôt sur le bénéfice" and "IMPOT SUR LE BENEFICE" read the same. Debit balances are positive. */
+const normAcct = s => " " + String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/&/g, " and ").replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+/* A word that marks an expense, so "Motor vehicle repairs" is not read as a vehicle */
+const EXP_CUE = /\b(repairs?|maintenance|servicing|service charges?|running|expenses?|hire|hiring|rental|rent|fuel|lubricants?|insurance|preparation|licen[cs]es?|levy|levies|tax|taxes|depreciation|amorti[sz]ation|amortissement|cleaning|charges|consumables|supplies|accessories|tyres|tires|spares)\b/;
+const BANKS = "bank|banking|bk|bpr|equity bank|i and m|im bank|access bank|ncba|ecobank|kcb|cogebanque|gt bank|gtbank|urwego|ab bank|zigama|sacco|momo|mobile money|airtel money|mtn momo";
+const R = (re, k) => [re, k];
+const ACCT_RULES = [
+  /* Contra accounts and provisions that read like something else */
+  R(/\b(accumulated|acc|accum|provision for) (depreciation|amorti[sz]ation|dep)\b|\bamortissements? (des|cumules)\b|\bcumul/, "nca"),
+  R(/\b(allowance|provision|impairment provision|loss allowance) for (doubtful|bad|irrecoverable)\b|\bexpected credit loss(es)? (allowance|provision)\b|\becl (allowance|provision)\b|\bprovisions? pour (creances|clients) douteu/, "rec"),
+  R(/\b(profit|gain|gains|loss|losses)( or loss)? on (the )?(disposal|sale|derecognition)\b|\b(disposal|sale) of (fixed |non current |property plant and equipment|ppe |)?assets?\b|\bplus values? de cession\b|\bmoins values?\b/, c => c.cr ? "oi" : "admin"),
+  R(/\bimpairment (of|on|loss on|losses on|charge on)? ?(trade )?(receivables|debtors|customers|loans to)\b|\bbad debts?\b|\bdoubtful debts? (expense|charge)\b/, c => /\b(allowance|provision for|recovered|recovery)\b/.test(c.n) ? null : "admin"),
+  R(/\bimpairment\b/, c => /\b(allowance|provision)\b/.test(c.n) ? null : "dep"),
+  R(/^ (customers?|clients?|debiteurs) $/, "rec"),
+  R(/\bsuspense\b|\berrors? and omissions\b|\bcompte d attente\b/, ""),
+  /* Deferred tax */
+  R(/\bdeferred tax (liabilit|payable)|\bimpots? differes? passif/, "ncl"),
+  R(/\bdeferred tax assets?\b|\bimpots? differes? actif/, "nca"),
+  R(/\bdeferred tax\b/, "tax"),
+  /* VAT */
+  R(/\b(vat|tva)\b.*\b(input|receivable|recoverable|claimable|refundable|refund|refunds|credit|deductible|a recuperer|recuperable)\b|\binput (vat|tax)\b|\b(vat|tva) on purchases\b|\btva deductible\b/, "oca"),
+  R(/\b(vat|tva)\b|\boutput (vat|tax)\b/, "ocl"),
+  /* Withholding tax and income tax balances */
+  R(/\b(withholding|wht|w h t|retenue a la source)\b.*\b(receivable|recoverable|credit|credits|prepaid|paid|suffered|deducted by customers|refundable)\b|\btax (credits?|paid in advance)\b/, "oca"),
+  R(/\b(withholding|wht|w h t|retenue a la source)\b/, "ocl"),
+  R(/\b(prepaid|advance|advanced|instal+ments?|quarterly|provisional) (income |corporate |corporation )?tax\b|\b(income|corporate|corporation|cit) tax (prepaid|paid|recoverable|refundable|receivable|advance)\b|\bacomptes? (sur )?impot/, "oca"),
+  R(/\b(income|corporate|corporation|cit|profits?) tax (payable|liability|liabilities|due|provision|accrued)\b|\btax payable\b|\bprovision for (income |corporate |corporation )?tax(ation)?\b|\bcurrent tax liabilit|\bimpots? (sur (le|les) (benefices?|societes) )?a payer\b|\bcit payable\b/, "ocl"),
+  R(/\b(income tax|corporate income tax|corporation tax|corporate tax|cit|tax (expense|charge|on profits?)|current tax|taxation)\b|\bimpots? sur (le|les) (benefice|benefices|societes)\b|\bimpot sur le resultat\b/, "tax"),
+  /* Payroll deductions and statutory contributions: owed when in credit, a cost when in debit */
+  R(/\b(paye|rssb|csr|pension|maternity|cbhi|mutuelle|nssf|social security|payroll tax|ipr|inss)\b.*\b(payable|due|liability|liabilities|deductions|control|a payer)\b|\b(salaries|salary|wages|net pay|net salaries) (payable|due|control|accrued|a payer)\b|\bremunerations? dues?\b/, "ocl"),
+  R(/\b(paye|ipr)\b/, c => c.cr ? "ocl" : "staff"),
+  /* Banks: charges, overdrafts and loans before the bank account itself */
+  R(new RegExp("\\b(" + BANKS + "|transaction|transfer|swift|ledger|card|pos|merchant|atm|cheque|check|withdrawal) (charges?|fees?|commissions?|costs?)\\b|\\boverdraft (interest|charges|fees)\\b|\\binterest on overdraft\\b"), "fin"),
+  R(/\bfrais (bancaires|de banque)\b|\bagios\b|\bcommissions? bancaires?\b/, "fin"),
+  R(/\b(directors?|shareholders?|partners?|owners?|related part(y|ies)|members?) (current )?accounts?\b/, c => c.cr ? "ocl" : "oca"),
+  R(/\boverdraft\b|\bod account\b|\bdecouverts? bancaires?\b|\bconcours bancaires?\b/, "ocl"),
+  R(/\bcurrent (portion|maturity|maturities) of\b|\b(short term|short-term) (loans?|borrowings?)\b|\bloans? (repayable|due) within\b/, "ocl"),
+  R(/\b(loan|loans|advance|advances|lending) (to|receivable|from staff)\b|\b(staff|employee|employees|director|directors) (loans?|advances?|debtors?)\b|\bimprest\b|\bavances? (au|aux) personnel\b|\bpret(s)? au personnel\b/, "oca"),
+  R(/\b(interest|interets?) (income|received|earned|revenue)\b|\binterest on (deposits?|fixed deposits?|savings|treasury|bonds?|investments?|loans to)\b|\bproduits financiers\b/, "oi"),
+  R(/\b(interest on|interest (on )?(loans?|borrowings?|overdraft|leases?|mortgage|hire purchase|facility)|loans? interest|lease interest|finance (costs?|charges?|expense)|borrowing costs?|loan (fees|processing|arrangement)|commitment fees?|guarantee fees?|unwinding)\b|\binterets? (sur emprunts?|des emprunts?|bancaires)\b|\bcharges financieres\b/, "fin"),
+  R(/\b(interest|interets?) (receivable|accrued receivable)\b|\baccrued interest receivable\b/, "oca"),
+  R(/\baccrued interest\b|\binterest payable\b|\binterets? courus\b/, "ocl"),
+  R(/\binterest\b|\binterets?\b/, c => c.cr ? "oi" : "fin"),
+  R(/\b(loan|loans|borrowing|borrowings|mortgage|debentures?|bonds? payable|notes? payable|hire purchase|lease liabilit(y|ies)|finance lease|term loan|credit facility|facility (from|with)|due to (directors?|shareholders?) (long|non)|emprunts?|dettes financieres)\b/, "ncl"),
+  /* Equity */
+  R(/\bdividends? (payable|declared not paid|a payer)\b/, "ocl"),
+  R(/\bdividends? (income|received|earned)\b|\bincome from (investments|shares)\b/, "oi"),
+  R(/\b(share|shares|ordinary|preference|paid up|paid-up|issued|stated|authori[sz]ed|registered|seed|initial|owners?|owner s|proprietors?|partners?|members?) (capital|equity|contribution|contributions)\b|\bcapital (account|contribution|introduced|grant reserve|reserve|redemption)\b|\bshare premium\b|\bcapital social\b|\bapports?\b| capital $| equity $| dividends? $/, "eq"),
+  R(/\b(retained (earnings|profits?|surplus)|accumulated (profits?|losses|loss|surplus|deficit|fund)|revenue reserves?|general reserves?|revaluation (reserve|surplus)|fair value reserve|statutory reserves?|legal reserves?|other reserves?|reserves?|drawings|dividends? (paid|declared)|interim dividends?|final dividends?|profit (and|&) loss (account|b f|brought forward)|profit (for|of) the (year|period) (b f|brought)|current year (earnings|profit|result)|opening balance equity|fund balance|accumulated fund|net assets|report a nouveau|resultat (net|de l exercice)|reserves? legales?|benefices? non distribues?)\b/, "eq"),
+  /* Payables and other liabilities */
+  R(/\b(trade (payables?|creditors?|accounts payable)|accounts payable|creditors|creditor|suppliers?|supplier balances|vendors?|payables? (to )?(farmers?|growers?|suppliers?|members?|cooperatives?)|(farmers?|growers?|outgrowers?) (payables?|creditors?|accounts?)|fournisseurs?)\b/, "pay"),
+  R(/\b(customer|customers|client|clients) (deposits?|advances?|prepayments?|credit balances?)\b|\badvances? from (customers?|clients)\b|\b(deferred|unearned) (income|revenue|grants?)\b|\bincome received in advance\b|\breceived in advance\b|\bcontract liabilit(y|ies)\b|\bdeposits? (received|held)\b|\bclients? avances?\b|\bproduits constates d avance\b/, "ocl"),
+  R(/\bretention(s)? (payable|held|on contracts payable)\b/, "ocl"),
+  R(/\bretention(s)? (receivable|money receivable)\b|\bcontract assets?\b|\bunbilled (contract )?(revenue|work|receivables?)\b|\bamounts? due from customers\b|\bwork certified\b/, "rec"),
+  R(/\b(payable|payables|accrued|accruals?|accrued (expenses|liabilities)|provisions?|due to|other creditors|sundry creditors|unclaimed|deposits? payable|guarantees? received|dettes? (fiscales|sociales|diverses)|charges a payer|creditors? diverse)\b/, "ocl"),
+  /* Receivables and other current assets */
+  R(/\b(due from|amounts? due from|owed by|receivable from) (related part(y|ies)|related|directors?|shareholders?|associates?|subsidiar(y|ies)|group companies|group|parent|staff|employees?)\b|\b(other|sundry|miscellaneous|staff|employee) (receivables?|debtors?)\b|\bdebiteurs divers\b|\bautres creances\b/, "oca"),
+  R(/\b(trade (receivables?|debtors?|accounts receivable)|accounts receivable|debtors|debtor|receivables?|customers? (accounts?|balances?|control)|creances clients|clients et comptes rattaches)\b/, "rec"),
+  R(/\b(prepay|prepayments?|prepaid|paid in advance|advances? (to|paid to) (suppliers?|contractors?|farmers?)|advance payments?|supplier advances?|security deposits?|rent deposits?|utility deposits?|deposits? (paid|with)|refundable deposits?|charges constatees d avance|avances? (aux )?fournisseurs?)\b/, "oca"),
+  R(/\b(fixed|term|call|time) deposits?\b|\btreasury (bills?|bonds?)\b|\bt bills?\b|\bshort[- ]term investments?\b|\bplacements?\b/, "oca"),
+  R(/\bdeposits?\b/, c => c.cr ? "ocl" : "oca"),
+  /* Goods held: "in store", or an input word on a balance-sheet code (1xxx) */
+  R(/\b(in store|in stores|on hand|in stock|in the warehouse|held in store)\b/, c => c.cr || /\b(cash|money|momo)\b/.test(c.n) ? null : "inv"),
+  R(/\b(seeds?|seedlings|planting materials?|fertili[sz]ers?|agro ?chemicals?|chemicals|feeds?|fodder|drugs|medicines|vaccines|packaging|materials|supplies|consumables|spares|spare parts|fuel)\b/, c => c.d === "1" && !c.cr ? "inv" : null),
+  /* Income and the core cost-of-sales words come before inventory and assets, so "Sales - finished goods" is revenue */
+  R(/\b(other income|other operating income|sundry income|miscellaneous income|misc income|non operating income|gains?|profit on (disposal|sale)|(sale|disposal) of (fixed |non current )?assets?|(grants?|donations?|subsid(y|ies)|subventions?) (income|received|revenue|earned)|government grants?|grant (income|revenue)|donor (funds|income)|rental income|rent (income|received)|lease income|exchange (gain|gains)|forex gain|foreign exchange gain|discounts? received|rebates? received|bad debts? (recovered|recovery)|insurance (claims?|compensation|recoveries)|scrap (sales|income)|sale of (scrap|waste|empties|by products)|write back|written back|reversal of|autres produits|produits divers|plus values?)\b/, "oi"),
+  R(/\b(grants?|donations?|subsid(y|ies)|subventions?|dons)\b/, c => c.cr ? "oi" : "admin"),
+  R(/\b(exchange|forex|change) (gain|loss|difference|differences|gains|losses|revaluation)\b|\bforex\b|\bforeign exchange\b/, c => c.cr ? "oi" : "admin"),
+  R(/\b(sales|selling) (commission|commissions|promotion|promotions|expenses?|costs?|incentives?|bonus|staff|team|salaries|allowances?|and marketing|and distribution)\b/, "selling"),
+  R(/\b(cost of (sales|goods|services|revenue|production|goods sold)|costs? of sales|direct (costs?|expenses?|materials?|labou?r|wages|salaries)|purchases?( of| for)?|purchase returns|returns outwards|achats?|cout des ventes|cout de revient)\b/, "cos"),
+  R(/\b(commission|commissions) (income|earned|received|revenue)\b|\b(income from|revenue from) (sales|services|operations|contracts|projects|consult)|\b(sales|revenue|revenues|turnover|takings|fees? (earned|income|received)|fee income|service (income|revenue|fees? earned)|consult(ancy|ing) (income|revenue)|professional fees? (earned|income)|contract (revenue|income)|project (income|revenue)|tuition|school fees|training (income|fees received)|room (revenue|sales|income)|accommodation (income|revenue)|food and beverage (sales|revenue)|restaurant (sales|revenue)|bar (sales|revenue)|conference (income|revenue)|transport (income|revenue)|freight (income|revenue)|haulage income|hire income|rental of equipment income|export sales|local sales|cash sales|credit sales|returns inwards|sales returns|discounts? allowed|reimbursable expenses recovered|expenses (recovered|recharged)|recharges? to (clients|customers)|chiffre d affaires|ventes?|prestations? de services|produits des activites)\b/, "rev"),
+  /* Inventory, including farm produce held for sale; "capital work in progress" is an asset under construction */
+  R(/\b(capital|construction) work in progress\b|\b(assets? under construction|construction in progress|immobilisations? en cours)\b|\bcwip\b/, "nca"),
+  R(/\b(change|changes|movement|variation|increase|decrease) in ([a-z]+ )?(inventor|stock|stocks|work in progress|finished goods)|\b(opening|closing|beginning|ending) (stock|stocks|inventor)|\bstock (adjustment|movement|variance|write off|written off|loss|losses|count difference)|\bvariation (de|des) stocks?\b/, "cos"),
+  R(/\b(breeding (stock|herd|animals|cattle|cows|bulls|sows|goats)|breeding and dairy|dairy animals|parent stock|foundation stock|dairy herd|animal housing|livestock housing|(animal|cattle|goat|pig|poultry|chicken) (sheds?|houses?|pens|stalls|units)|stables|kraals?|chicken coops?|fish ponds?|cages for fish)\b/, "nca"),
+  R(/\b(work in progress|work in process|wip|en cours de production)\b/, "inv"),
+  R(/\b(raw materials?|matieres premieres)\b.*\b(consumed|used|purchased|purchases|cost|issued|expensed)\b|\b(consumed|used|purchases of) raw materials?\b/, "cos"),
+  R(/\b(raw materials?|matieres premieres)\b/, c => c.d === "5" || c.d === "6" ? "cos" : "inv"),
+  R(/\bspare parts?\b|\bspares\b/, c => c.d === "5" || c.d === "6" || /\b(used|consumed|expense|repairs?)\b/.test(c.n) ? "admin" : "inv"),
+  R(/\b(inventory|inventories|stock|stocks|stock on hand|finished goods|goods for resale|merchandise|trading goods|spare parts (stock|inventory|store)|stores|store inventory|consumable stores|goods in transit|packaging (materials? )?(stock|inventory)|produits finis|marchandises|stocks? de)\b/, "inv"),
+  R(/\b(growing crops|crops in (the )?field|standing crops?|harvested (produce|crops)|produce (in )?store|biological assets? (current|held for sale|consumable)|consumable biological|broilers?|fattening (stock|animals|goats|pigs|cattle)|livestock (held )?for sale|fish (in ponds|stock)|seedlings (stock|in nursery)|nursery stock)\b/, "inv"),
+  /* Bearer biological assets and other non-current assets */
+  R(/\b(livestock|cattle|cows|dairy herd|herd|bulls?|heifers?|goats?|sheep|pigs?|poultry|layers|chickens?|rabbits?|fish|bees|beehives)\b.*\b(sales?|sold|income|revenue)\b|\b(sales?|sale) of (livestock|cattle|cows|goats?|pigs?|poultry|chickens?|fish|milk|eggs|honey|manure)\b/, "rev"),
+  R(/\b(livestock|cattle|cows|heifers?|goats?|sheep|pigs?|poultry|layers|chickens?|rabbits?|fish|bees)\b.*\b(feed|feeds|feeding|drugs?|vet|veterinary|vaccines?|medication|purchases?|costs?|expenses?|treatment|insemination|deworming|dipping|spraying)\b/, "cos"),
+  R(/\b(biological assets?|bearer (plants?|biological)|breeding (stock|herd|animals|cattle|cows|bulls|sows)|dairy (herd|cows|cattle)|parent stock|mature (animals|cows|trees|plantations?)|orchards?|plantations?|coffee (trees|bushes|plantation)|tea (bushes|plantation)|avocado trees|macadamia trees|perennial crops?|woodlots?|forestry|livestock|cattle|cows|heifers?|bulls?|layers|sows|dairy goats|laying hens)\b/, "nca"),
+  R(/\b(goodwill|intangible|trademarks?|patents?|brands?|licen[cs]es? \(asset\)|software (licen[cs]es? )?(asset|at cost|cost)|computer software|development costs capitali[sz]ed|right of use|right-of-use|rou asset|investment propert(y|ies)|long[- ]term investments?|investments? in (subsidiar(y|ies)|associates?|shares|joint ventures?|bonds?)|equity investments?|immobilisations? incorporelles|logiciels?|fonds commercial)\b/, "nca"),
+  [/\b(property plant and equipment|property plant equipment|ppe|fixed assets?|non current assets?|tangible assets?|land|freehold|leasehold|buildings?|premises|warehouse|factory (building|premises|plant)|plant|machinery|machines?|equipment|tools?|implements|motor vehicles?|vehicles?|trucks?|lorries|lorry|pick ?ups?|motorcycles?|motorbikes?|tractors?|trailers?|boats?|furniture|fixtures|fittings|furnishings|computers?|laptops?|ict equipment|it equipment|office equipment|kitchen equipment|catering equipment|generators?|solar (panels?|system|equipment)|boreholes?|irrigation (system|equipment|infrastructure)|greenhouses?|silos?|cold (rooms?|storage)|dryers?|driers?|milling (plant|machine)|processing (plant|equipment|line)|production (line|equipment)|weighbridges?|pallets|containers|immobilisations? corporelles|terrains?|batiments?|materiel|mobilier|installations)\b/, c => EXP_CUE.test(c.n) ? null : "nca"],
+  /* Cash and bank */
+  R(/\b(cash|petty cash|cash on hand|cash in hand|cash at bank|bank|banks|current account|savings account|call account|till|float|imprest cash|mobile money|momo|mtn momo|mtn mobile money|airtel money|bank of kigali|bk|equity bank|equity|i and m|im bank|bpr|access bank|ncba|ecobank|kcb|cogebanque|gt bank|gtbank|guaranty trust|urwego|ab bank|zigama|umwalimu|sacco|unguka|vision fund|bdf account|caisse|banque|banques)\b/, c => /\b(equity)\b/.test(c.n) && !/\bequity bank\b/.test(c.n) ? null : "cash"),
+  /* Income: other income first, so "sale of scrap" is not revenue */
+  /* Expense words that contain "sales" or "income" */
+  R(/\b(income|revenue|revenues|fares|takings|receipts)\b/, c => c.cr ? "rev" : null),
+  /* Cost of sales by sector */
+  R(/\b(manufacturing|production|factory|plant|processing|milling) (overheads?|costs?|expenses?|wages|labou?r|salaries|electricity|power|fuel|supplies|consumables)\b|\b(materials?|consumables|inputs) (consumed|used|issued)\b|\b(carriage|freight|transport|shipping) (in|inwards|inward|on purchases)\b|\binward (freight|transport)\b|\b(import|customs|excise) (duty|duties|charges|clearance)\b|\bcustoms\b|\bclearing (and forwarding|charges|agent|fees)\b|\b(packaging|packing) (materials?|costs?|expenses?)\b|\b(labels|bottles|jerrycans|cartons|sacks|bags) (purchases?|costs?)\b|\bsub ?contract(or|ors|ing)?\b|\b(contract|project|site|job) (costs?|expenses?|materials?|labou?r|wages)\b|\bcasual (labou?r|workers?) (farm|field|production|site|factory)\b|\b(farm|field|site|factory|production) casuals?\b|\b(farm|field) (wages|workers|labou?r)\b|\bherd(er|ers|sman|smen)\b/, "cos"),
+  R(/\b(seeds?|seedlings|planting materials?|cuttings|fertili[sz]ers?|manure|compost (purchases?|costs?)|lime|pesticides?|herbicides?|fungicides?|insecticides?|acaricides?|agro ?chemicals?|chemicals|animal feeds?|feeds?|fodder|forage|hay|silage|concentrates|maize bran|mineral licks?|salt licks?|veterinary|vet (drugs|services|costs)|vaccines?|vaccination|dewormers?|deworming|dipping|artificial insemination|ai services|semen|day old chicks|chicks|piglets|fingerlings|land preparation|ploughing|plowing|tilling|planting|weeding|spraying|pruning|harvesting|harvest|threshing|shelling|drying|sorting|grading|post harvest|irrigation (costs?|expenses?|water)|farm (inputs|expenses|labou?r|costs?|supplies)|field (costs?|labou?r|expenses?)|outgrower|outgrowers|cooperative purchases|green leaf|cherry purchases|milk (purchases|collection)|food (costs?|purchases)|beverage (costs?|purchases)|cost of (food|beverages?|drinks)|kitchen (supplies|consumables)|guest (supplies|amenities)|room (supplies|amenities)|laundry (supplies|chemicals)|fuel (for|used in) (production|generators? for production|vehicles? hired out)|direct fuel|power for production)\b/, "cos"),
+  /* Staff */
+  R(/\b(salar(y|ies)|wages?|payroll|staff (costs?|welfare|training|meals|uniforms?|insurance|medical|allowances?|bonus|bonuses|transport|benefits?|amenities|refreshments|tea)|employee (costs?|benefits?|welfare|expenses?)|personnel|human resources?|hr costs|pensions?|gratuit(y|ies)|terminal benefits|end of service|severance|leave (pay|allowance)|overtime|allowances?|bonus|bonuses|incentives?|directors? (fees|remuneration|emoluments|salaries)|casuals?|casual (labou?r|workers?|wages)|interns?|internship|stipends?|medical (insurance|cover|scheme|expenses)|rssb|csr contributions?|maternity|cbhi|mutuelle|employer s? contributions?|social security|recruitment|team building|professional development|staff development|training and development|teachers? training|capacity building|remunerations?|salaires|charges sociales|frais de personnel|primes?)\b/, "staff"),
+  /* Selling and distribution */
+  R(/\b(marketing|advertis(ing|ement|ements)|promotion|promotions|promotional|branding|publicity|public relations|commissions? (paid|expense|on sales)|agents? (fees|commissions?)|distribution|delivery|deliveries|carriage (out|outwards|outward)|freight (out|outwards|outward|on sales)|outward (freight|transport)|transport (out|outwards|outward|of goods sold)|selling|exhibitions?|trade (shows?|fairs?)|display|displays|booking commissions?|agency commissions?|ota commissions?|samples|sponsorships?|customer (gifts|entertainment|care)|merchandising|export (costs?|expenses|charges|fees)|market (fees|levies|dues)|e commerce fees|online platform fees|frais de vente|publicite)\b/, "selling"),
+  R(/\btransport\b|\bfreight\b/, c => c.cr ? "rev" : /\btravel/.test(c.n) ? "admin" : "selling"),
+  /* Depreciation */
+  R(/\b(depreciation|amorti[sz]ation|amortissements?|dotations? aux amortissements|impairment (of|loss on) (property|plant|ppe|fixed|assets|intangible|goodwill|equipment))\b/, "dep"),
+  /* Fees and commissions: income when in credit, an expense when in debit */
+  R(/\b(consult(ancy|ing|ants?)|professional|advisory|management|technical|service|services|fees?|commissions?|honoraires|income|revenues?|receipts|recettes|produits)\b/, c => c.cr ? "rev" : null),
+  /* Administration and other */
+  R(/\b(bad debts?|doubtful debts?|debts? written off|written off debts?|impairment (of|on) (receivables|debtors|trade)|expected credit loss(es)? (expense|charge)|ecl (expense|charge)|loss(es)? on (disposal|sale)|exchange loss(es)?|forex loss(es)?|foreign exchange loss(es)?|donations?|charity|csr|corporate social|penalt(y|ies)|fines?|rent|rents|rates|utilit(y|ies)|electricity|power|water|gas|office|telephone|phone|internet|airtime|communication|postage|courier|printing|stationery|travel|travelling|accommodation|per diem|perdiem|mission|subsistence|fuel|lubricants|vehicle|motor|car|transport and travel|repairs?|maintenance|servicing|insurance|audit|accountancy|accounting|bookkeeping|legal|lawyers?|notary|consult|professional|advisory|secretarial|licen[cs]es?|permits?|registration|subscriptions?|software|it (costs|support|services)|hosting|cloud|security|guards?|cleaning|sanitation|waste|garbage|fumigation|pest control|entertainment|meals|refreshments|meetings?|conferences?|workshops?|seminars?|board|agm|general|sundry|sundries|miscellaneous|misc|expenses?|administrative|admin|overheads?|fees?|charges?|commissions?|management|hire|rental|leases?|trading licen[cs]e|property tax|land (rates|lease|rent|tax)|fixed asset tax|cleaning|uniforms|tools and supplies|small tools|loyers?|electricite|eau|telephone|fournitures|entretien|reparations?|assurances?|deplacements?|frais generaux|honoraires|impots et taxes|frais divers)\b/, "admin")
 ];
 function guessCat(code, name, bal) {
-  for (const [re, k] of RULES) if (re.test(name)) return k;
-  const d = String(code || "").trim().charAt(0);
+  const n = normAcct(name), c = { n, cr: (Number(bal) || 0) < 0, d: String(code || "").trim().charAt(0) };
+  for (const [re, k] of ACCT_RULES) {
+    if (!re.test(n)) continue;
+    const r = typeof k === "function" ? k(c) : k;
+    if (r === null || r === undefined) continue;
+    return r;
+  }
+  const d = c.d;
   if (d === "1") return "oca";
   if (d === "2") return "ocl";
   if (d === "3") return "eq";
   if (d === "4") return "rev";
   if (d === "5") return "cos";
   if (d === "6") return "admin";
-  if (d === "7") return (bal || 0) < 0 ? "oi" : "fin";
+  if (d === "7") return c.cr ? "oi" : "fin";
   if (d === "8") return "tax";
   return "";
 }
@@ -5595,6 +5689,81 @@ const DEFAULT_COA = [
   ["6200", "Rent", "admin"], ["6210", "Electricity and water", "admin"], ["6220", "Professional fees", "admin"], ["6230", "Repairs and maintenance", "admin"], ["6240", "Communication and internet", "admin"], ["6290", "Other expenses", "admin"], ["6300", "Depreciation", "dep"],
   ["7000", "Interest on loans", "fin"], ["7010", "Bank charges", "fin"], ["8000", "Income tax expense", "tax"]
 ].map(([code, name, cat, role]) => ({ code, name, cat, role: role || null }));
+/* Extra accounts by sector, added on top of the standard chart. Codes never clash with DEFAULT_COA. */
+const SECTORS = [
+  { k: "general", l: "General (standard chart only)", a: [] },
+  { k: "trading", l: "Trading: wholesale and retail", a: [
+    ["1210", "Goods in transit", "inv"], ["4010", "Sales returns", "rev"], ["4020", "Discounts allowed", "rev"],
+    ["5010", "Carriage inwards", "cos"], ["5020", "Import duty and clearing charges", "cos"], ["5030", "Purchase returns", "cos"], ["5040", "Stock losses and write-offs", "cos"],
+    ["6120", "Shop and display costs", "selling"], ["6130", "Sales commissions", "selling"]] },
+  { k: "manufacturing", l: "Manufacturing", a: [
+    ["1210", "Raw materials", "inv"], ["1220", "Work in progress", "inv"], ["1230", "Finished goods", "inv"], ["1240", "Packaging materials", "inv"], ["1250", "Spare parts", "inv"],
+    ["1510", "Plant and machinery", "nca"], ["1520", "Factory buildings", "nca"],
+    ["5010", "Raw materials used", "cos"], ["5020", "Packaging materials used", "cos"], ["5030", "Carriage inwards and import duty", "cos"], ["5110", "Factory wages", "cos"],
+    ["5200", "Factory power and fuel", "cos"], ["5210", "Factory repairs and maintenance", "cos"], ["5220", "Quality control and certification", "cos"], ["5230", "Change in inventory", "cos"]] },
+  { k: "agroprocessing", l: "Agro-processing", a: [
+    ["1210", "Raw produce in store", "inv"], ["1220", "Work in progress", "inv"], ["1230", "Finished goods", "inv"], ["1240", "Packaging materials", "inv"],
+    ["1510", "Processing plant and machinery", "nca"], ["1520", "Warehouse and drying facilities", "nca"],
+    ["2010", "Payables to farmers and cooperatives", "pay"], ["1310", "Advances to farmers", "oca"],
+    ["4010", "Local sales", "rev"], ["4020", "Export sales", "rev"],
+    ["5010", "Produce purchased from farmers", "cos"], ["5020", "Packaging materials used", "cos"], ["5030", "Produce transport and handling", "cos"], ["5110", "Processing wages", "cos"],
+    ["5200", "Processing power and fuel", "cos"], ["5220", "Quality control and certification", "cos"], ["5230", "Change in inventory", "cos"]] },
+  { k: "crops", l: "Crop farming", a: [
+    ["1210", "Seeds and planting materials", "inv"], ["1220", "Fertilisers and agrochemicals", "inv"], ["1230", "Harvested produce in store", "inv"], ["1240", "Growing crops", "inv"],
+    ["1510", "Land and land improvements", "nca"], ["1520", "Farm machinery and tractors", "nca"], ["1530", "Irrigation equipment", "nca"], ["1540", "Bearer plants and plantations", "nca"],
+    ["4010", "Crop sales", "rev"], ["4910", "Grants and subsidies", "oi"],
+    ["5010", "Seeds and seedlings", "cos"], ["5020", "Fertilisers", "cos"], ["5030", "Agrochemicals", "cos"], ["5040", "Land preparation", "cos"], ["5050", "Planting and weeding", "cos"],
+    ["5060", "Harvesting and post-harvest handling", "cos"], ["5070", "Irrigation costs", "cos"], ["5080", "Outgrower purchases", "cos"], ["5110", "Farm casual labour", "cos"], ["5230", "Change in produce inventory", "cos"]] },
+  { k: "livestock", l: "Livestock, dairy, poultry and fish", a: [
+    ["1210", "Animal feed in store", "inv"], ["1220", "Veterinary drugs in store", "inv"], ["1230", "Livestock held for sale", "inv"],
+    ["1540", "Breeding and dairy animals", "nca"], ["1550", "Animal housing and sheds", "nca"], ["1560", "Milking and cooling equipment", "nca"],
+    ["4010", "Milk sales", "rev"], ["4020", "Egg sales", "rev"], ["4030", "Livestock and meat sales", "rev"], ["4040", "Fish sales", "rev"], ["4050", "Manure sales", "rev"], ["4910", "Grants and subsidies", "oi"],
+    ["5010", "Animal feed", "cos"], ["5020", "Veterinary drugs and services", "cos"], ["5030", "Artificial insemination", "cos"], ["5040", "Day-old chicks, piglets and fingerlings", "cos"],
+    ["5050", "Bedding and litter", "cos"], ["5110", "Herders and farm wages", "cos"], ["5230", "Change in livestock inventory", "cos"]] },
+  { k: "services", l: "Services and consulting", a: [
+    ["1150", "Unbilled work", "rec"], ["2350", "Client advances", "ocl"],
+    ["4010", "Consultancy fees", "rev"], ["4020", "Training income", "rev"], ["4030", "Reimbursable expenses recovered", "rev"],
+    ["5010", "Subcontracted consultants", "cos"], ["5020", "Project travel and per diem", "cos"],
+    ["6250", "Professional indemnity insurance", "admin"], ["6260", "Software subscriptions", "admin"], ["6020", "Training and professional development", "staff"]] },
+  { k: "construction", l: "Construction", a: [
+    ["1150", "Retention receivable", "rec"], ["1160", "Unbilled contract work", "rec"], ["1220", "Site materials", "inv"], ["1510", "Construction equipment", "nca"],
+    ["2350", "Retention payable", "ocl"], ["2360", "Advances from clients", "ocl"],
+    ["4010", "Contract revenue", "rev"],
+    ["5010", "Construction materials", "cos"], ["5020", "Subcontractors", "cos"], ["5030", "Site labour", "cos"], ["5040", "Equipment hire", "cos"], ["5050", "Site expenses", "cos"]] },
+  { k: "hospitality", l: "Hotels, restaurants and tourism", a: [
+    ["1210", "Food stock", "inv"], ["1220", "Beverage stock", "inv"], ["1230", "Housekeeping supplies", "inv"],
+    ["1510", "Hotel furniture and equipment", "nca"], ["1520", "Kitchen equipment", "nca"],
+    ["4010", "Room revenue", "rev"], ["4020", "Food sales", "rev"], ["4030", "Beverage sales", "rev"], ["4040", "Conference and events income", "rev"], ["4050", "Tours and activities", "rev"],
+    ["5010", "Food cost", "cos"], ["5020", "Beverage cost", "cos"], ["5030", "Guest amenities", "cos"], ["5040", "Laundry and linen", "cos"],
+    ["6120", "Booking and agency commissions", "selling"]] },
+  { k: "transport", l: "Transport and logistics", a: [
+    ["1510", "Trucks and trailers", "nca"], ["1520", "Buses and passenger vehicles", "nca"],
+    ["4010", "Freight income", "rev"], ["4020", "Passenger fares", "rev"], ["4030", "Clearing and forwarding income", "rev"],
+    ["5010", "Fuel and lubricants", "cos"], ["5020", "Tyres", "cos"], ["5030", "Vehicle repairs and maintenance", "cos"], ["5040", "Drivers' wages and allowances", "cos"],
+    ["5050", "Road, parking and border charges", "cos"], ["5060", "Vehicle insurance", "cos"]] },
+  { k: "education", l: "Schools and training", a: [
+    ["1150", "Fees receivable", "rec"], ["2350", "Fees received in advance", "ocl"],
+    ["4010", "Tuition fees", "rev"], ["4020", "Boarding fees", "rev"], ["4030", "School transport fees", "rev"], ["4040", "Uniform and book sales", "rev"],
+    ["5010", "Teaching materials", "cos"], ["5020", "Feeding programme", "cos"], ["5030", "Examination costs", "cos"], ["6020", "Teachers' training", "staff"]] }
+];
+const sectorAccounts = k => ((SECTORS.find(x => x.k === k) || {}).a || []).map(([code, name, cat]) => ({ code, name, cat, role: null }));
+/* Adds a sector's accounts to a company. An account whose name the company already has is skipped;
+   one whose code is taken by a different account gets the next free code after it. Returns how many were added. */
+function addSectorAccounts(b, k) {
+  let n = 0;
+  for (const a of sectorAccounts(k)) {
+    if (b.accounts.some(x => x.name.toLowerCase() === a.name.toLowerCase())) continue;
+    if (b.accounts.some(x => x.code === a.code)) {
+      const base = parseInt(a.code, 10); let free = null;
+      for (let i = 1; i < 100 && isFinite(base); i++) { const c = String(base + i); if (!b.accounts.some(x => x.code === c)) { free = c; break; } }
+      if (!free) continue;
+      a.code = free;
+    }
+    b.accounts.push(a); n++;
+  }
+  b.accounts.sort((x, y) => x.code.localeCompare(y.code, undefined, { numeric: true }));
+  return n;
+}
 let BK = null, bkView = "overview", bkF = null, bkAsAt = null, bkBank = null, bkVat = null, bkLedger = null, bkRestore = null, bkReconDate = null, bkReconBal = "", bkJFilter = "", bkJAll = false;
 const pad2 = n => String(n).padStart(2, "0"), pad4 = n => String(n).padStart(4, "0");
 const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -5609,7 +5778,9 @@ const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 const byDate = (x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0;
 
 function newBook(name, o = {}) {
-  return { id: uid(), name, fyStart: o.fyStart || 1, start: o.start || `${new Date().getFullYear()}-01-01`, currency: "RWF", vatReg: o.vatReg !== false, invPrefix: "INV-", nextInv: 1, accounts: DEFAULT_COA.map(a => ({ ...a })), txns: [], recon: {}, recons: [], lastBackup: null, changedAt: null, example: false };
+  const nb = { id: uid(), name, fyStart: o.fyStart || 1, start: o.start || `${new Date().getFullYear()}-01-01`, currency: "RWF", vatReg: o.vatReg !== false, invPrefix: "INV-", nextInv: 1, accounts: DEFAULT_COA.map(a => ({ ...a })), sector: o.sector || "general", txns: [], recon: {}, recons: [], lastBackup: null, changedAt: null, example: false };
+  if (o.sector && o.sector !== "general") addSectorAccounts(nb, o.sector);
+  return nb;
 }
 function bkWrite() {
   try { localStorage.setItem(BK_KEY, JSON.stringify(BK)); saveState(true, null, BK_KEY); return true; }
@@ -6191,7 +6362,10 @@ function bkSetup(b) {
   const catOpts = sel => CATS.filter(c => c.k !== "ign").map(c => `<option value="${c.k}" ${c.k === sel ? "selected" : ""}>${esc(c.l)}</option>`).join("");
   h += `<div class="panel"><div class="panel-head"><h3>Chart of accounts</h3><span class="sub">Each account feeds a line in the management pack.</span></div><div class="table-box"><table class="st"><thead><tr><th>Code</th><th>Name</th><th>Pack line</th><th></th></tr></thead><tbody>${b.accounts.map(a => `<tr><td>${esc(a.code)}</td><td><input class="cell-in" data-acct-name="${esc(a.code)}" value="${esc(a.name)}" aria-label="Name of account ${esc(a.code)}"></td><td>${a.role ? `<span class="muted">${esc(catLabel(a.cat))} (used by Acivaz)</span>` : `<select class="cell-in" data-acct-cat="${esc(a.code)}" aria-label="Pack line for account ${esc(a.code)}">${catOpts(a.cat)}</select>`}</td><td>${!a.role && !used.has(a.code) ? `<button class="btn tiny" type="button" data-act="del-acct" data-code="${esc(a.code)}">Delete</button>` : ""}</td></tr>`).join("")}</tbody></table></div>
    <div class="fgrid" style="margin-top:12px;max-width:640px"><div><label for="bk-na-code">New account code</label><input id="bk-na-code" type="text"></div><div><label for="bk-na-name">Name</label><input id="bk-na-name" type="text"></div><div><label for="bk-na-cat">Pack line</label><select id="bk-na-cat">${catOpts("admin")}</select></div></div>
-   <div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="add-acct">Add account</button></div></div>`;
+   <div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="add-acct">Add account</button></div>
+   <div class="fgrid" style="margin-top:18px;max-width:640px"><div style="grid-column:1/-1"><label for="bk-sector">Add the accounts for a sector</label><select id="bk-sector">${SECTORS.filter(x => x.a.length).map(x => `<option value="${x.k}" ${b.sector === x.k ? "selected" : ""}>${esc(x.l)} (${x.a.length} accounts)</option>`).join("")}</select></div></div>
+   <div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="add-sector">Add sector accounts</button></div>
+   <p class="help" style="margin-top:6px">Accounts the company already has, by name, are skipped. If a code is taken by a different account, the new one gets the next free code. Nothing is overwritten.</p></div>`;
   h += `<div class="grid-2"><div class="panel"><div class="panel-head"><h3>Backup</h3></div><p class="help">Your books are kept in this browser only. Clearing browser data erases them. Back up after each session and keep the file somewhere safe, such as Google Drive or your email. A backup includes every company.</p><div class="actions" style="margin-top:10px"><button class="btn small primary" type="button" data-act="backup">Back up now</button><label class="btn small" for="bk-restore-file">Restore from a backup</label></div><p class="help" style="margin-top:8px">${b.lastBackup ? "Last backed up " + esc(new Date(b.lastBackup).toLocaleString("en-GB")) : "Not backed up yet."}</p></div>
    <div class="panel"><div class="panel-head"><h3>Delete this company</h3></div><p class="help">Removes ${esc(b.name)} and all its entries from this browser. Back up first if you might need them.</p><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="del-company">Delete company</button></div></div></div>`;
   return h;
@@ -6211,7 +6385,7 @@ function openForm(kind, init = {}) {
   F.lines.forEach(l => { if ("amt" in l) l.vatTouched = true; });
   if (["invoice", "bill", "moneyin", "moneyout", "journal", "opening"].includes(kind) && !F.opening && !F.lines.length) F.lines = ["journal", "opening"].includes(kind) ? [blankLine(b, kind), blankLine(b, kind)] : [blankLine(b, kind)];
   if (kind === "transfer" && !F.from) { const bs = bankAccts(b); F.from = (bs[1] || bs[0] || {}).code || ""; F.to = (bs[0] || {}).code || ""; }
-  if (kind === "company") Object.assign(F, { name: init.name || "", fyStart: 1, start: `${new Date().getFullYear()}-01-01`, vatReg: true });
+  if (kind === "company") Object.assign(F, { name: init.name || "", fyStart: 1, start: `${new Date().getFullYear()}-01-01`, vatReg: true, sector: "general" });
   bkF = F; renderForm(); $("bk-modal").hidden = false;
   setTimeout(() => { const f = $("bk-m-body").querySelector("input:not([readonly]):not([type=checkbox]),select"); if (f) f.focus(); }, 30);
 }
@@ -6249,7 +6423,7 @@ function renderForm() {
   const dl = kinds => `<datalist id="bk-dl">${names(kinds).map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
   let h = "";
   if (k === "company") {
-    h = `<div class="fgrid">${L("Company name", "name", I("name", "text", F.name), true)}${L("Financial year starts in", "fyStart", `<select id="bkf-fyStart" data-f="fyStart">${MONTHS.map((m, i) => `<option value="${i + 1}" ${+F.fyStart === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select>`)}${L("Books start on", "start", I("start", "date", F.start))}</div><label class="check" style="margin-top:12px"><input type="checkbox" id="bkf-vatReg" data-f="vatReg" ${F.vatReg ? "checked" : ""}><span>Registered for VAT</span></label><p class="help" style="margin-top:10px">Start on the first day of a financial year if you can, so the pack can include a cash flow statement. Then enter the opening balances from last year's accounts in Setup.</p>`;
+    h = `<div class="fgrid">${L("Company name", "name", I("name", "text", F.name), true)}${L("Financial year starts in", "fyStart", `<select id="bkf-fyStart" data-f="fyStart">${MONTHS.map((m, i) => `<option value="${i + 1}" ${+F.fyStart === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select>`)}${L("Books start on", "start", I("start", "date", F.start))}${L("Sector", "sector", `<select id="bkf-sector" data-f="sector">${SECTORS.map(x => `<option value="${x.k}" ${F.sector === x.k ? "selected" : ""}>${esc(x.l)}</option>`).join("")}</select>`, true)}</div><p class="help" style="margin-top:6px">The sector adds the accounts that kind of business usually needs, such as raw materials and work in progress for a manufacturer, or seeds, fertilisers and crop sales for a farm. You can rename, add or delete accounts later in Setup.</p><label class="check" style="margin-top:12px"><input type="checkbox" id="bkf-vatReg" data-f="vatReg" ${F.vatReg ? "checked" : ""}><span>Registered for VAT</span></label><p class="help" style="margin-top:10px">Start on the first day of a financial year if you can, so the pack can include a cash flow statement. Then enter the opening balances from last year's accounts in Setup.</p>`;
   } else if (k === "invoice" || k === "bill") {
     const who = k === "invoice" ? "Customer" : "Supplier";
     h = dl(k === "invoice" ? ["invoice", "receipt"] : ["bill", "billpay"]) + `<div class="fgrid">${L(who, "contact", I("contact", "text", F.contact, 'list="bk-dl" autocomplete="off"'))}${L(k === "invoice" ? "Invoice number" : "Supplier's bill number", "ref", I("ref", "text", F.ref))}${L(F.opening ? "Original date" : "Date", "date", I("date", "date", F.date))}${L("Due date", "due", I("due", "date", F.due))}${F.opening ? L(`Amount still unpaid (${esc(b.currency)})`, "amount", I("amount", "text", F.amount, 'inputmode="decimal"')) : L(k === "invoice" ? "EBM / e-invoice receipt number" : "Supplier's EBM invoice number", "ebm", I("ebm", "text", F.ebm, 'autocomplete="off"'))}</div>`;
@@ -6292,7 +6466,7 @@ function saveForm() {
     const name = String(F.name || "").trim();
     if (!name) return err("Give the company a name.");
     if (!isISO(F.start)) return err("Choose the date the books start.");
-    const nb = newBook(name, { fyStart: +F.fyStart || 1, start: F.start, vatReg: !!F.vatReg });
+    const nb = newBook(name, { fyStart: +F.fyStart || 1, start: F.start, vatReg: !!F.vatReg, sector: F.sector || "general" });
     BK.books.push(nb); BK.cur = nb.id; bkWrite(); closeForm();
     bkView = "setup"; bkBank = null; bkLedger = null; renderBooks(); toast(`${name} created. Enter its opening balances next.`);
     return true;
@@ -6485,6 +6659,12 @@ $("view-books").addEventListener("click", e => {
   else if (act === "backup") bkBackup();
   else if (act === "save-settings") bkSaveSettings();
   else if (act === "add-acct") bkAddAccount();
+  else if (act === "add-sector") {
+    const k = $("bk-sector").value, sx = SECTORS.find(x => x.k === k), n = addSectorAccounts(b, k);
+    if (n) b.sector = k;
+    bkSave(); renderBooks();
+    toast(n ? `${n} account${n === 1 ? "" : "s"} for ${sx.l.toLowerCase()} added.` : `${b.name} already has every account for ${sx.l.toLowerCase()}.`);
+  }
   else if (act === "del-acct") { b.accounts = b.accounts.filter(x => x.code !== a.dataset.code); bkSave(); renderBooks(); toast("Account deleted."); }
   else if (act === "restore-yes") { BK = bkRestore.store; bkRestore = null; if (!BK.books.some(x => x.id === BK.cur)) BK.cur = BK.books[0].id; bkWrite(); bkView = "overview"; bkBank = null; bkLedger = null; renderBooks(); toast("Books restored from the backup."); }
   else if (act === "restore-no") { bkRestore = null; renderBooks(); }
