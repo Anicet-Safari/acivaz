@@ -1129,9 +1129,32 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
             <label class="check"><input type="checkbox" id="s-flip"><span>My export shows credits as positive numbers (flip all signs)</span></label>
             <label class="check"><input type="checkbox" id="s-cmpopen"><span>My comparative column is last year's closing balance. Use it as the opening balance sheet for the cash flow statement.</span></label>
+            <label class="check"><input type="checkbox" id="s-first"><span>This is the company's first period since incorporation. There are no comparative figures and the opening balances are zero, so the statement of changes in equity and the cash flow statement start from nil.</span></label>
+            <div class="form" id="s-inc-wrap" hidden><div class="field"><label for="s-inc">Date of incorporation</label><input id="s-inc" type="date"></div></div>
             <p class="help"><strong>Format.</strong> One row per account with an account code, an account name, a balance for this period and a comparative balance. A budget column is optional. Debits are positive and credits negative, for example sales as <code>-612,400,000</code>. Separate Debit and Credit columns also work, and a file with credits shown as positive is spotted and flipped automatically.</p>
             <p class="help"><strong>Use year-to-date balances</strong> for both periods, before closing entries. The profit for the period is then added to equity and the balance sheet ties. Months covered is used for debtor, creditor and inventory days.</p>
             <p class="help"><strong>For the cash flow statement</strong>, add an opening-balance column: the trial balance at the start of the financial year, after closing entries. Income and expense accounts are blank in that column.</p>
+            <p class="help"><strong>No comparative column?</strong> For a company in its first period, tick the first-period option above. For any other company, enter last year's figures from its signed financial statements below.</p>
+          </div>
+        </div>
+
+        <div class="panel" id="py-panel">
+          <div class="panel-head"><h2>Last year's figures</h2><span class="sub" id="py-sub"></span></div>
+          <p class="help">Use this when your trial balance has no comparative column. Copy each line from last year's signed financial statements. The figures become the comparative column, and last year's balance sheet becomes the opening balance sheet for the statement of changes in equity and the cash flow statement.</p>
+          <div class="notice" id="py-off" hidden style="margin-top:12px"></div>
+          <div id="py-body">
+            <div class="form" style="margin-top:12px"><div class="field"><label for="py-scale">Figures in</label><select id="py-scale"><option value="1">Units</option><option value="1000">Thousands</option><option value="1000000">Millions</option></select></div></div>
+            <h3 style="margin:16px 0 8px">Profit or loss for last year</h3>
+            <p class="help">Enter every amount as it appears in the accounts, without brackets: costs as positive numbers. Use a minus sign only for a figure that went the other way, such as a tax credit.</p>
+            <div class="form" id="py-pl" style="margin-top:8px"></div>
+            <h3 style="margin:16px 0 8px">Balance sheet at the end of last year</h3>
+            <div class="form" id="py-bs"></div>
+            <p class="help" id="py-check" style="margin-top:12px"></p>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn primary" type="button" id="py-save">Save last year's figures</button>
+              <button class="btn" type="button" id="py-clear">Clear</button>
+              <span class="status" id="py-status"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -1523,6 +1546,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             </ol>
             <p>The file needs one row per account. Debits are positive and credits negative, so sales appear as, for example, -612,400,000. If your export shows credits as positive, Acivaz notices from the revenue and cost accounts and flips the signs for you; you can also tick <strong>flip all signs</strong> yourself. If debits and credits are in separate columns, choose both in <strong>Match your columns</strong>.</p>
             <p>Use year-to-date balances before closing entries, so that profit is added to equity and the balance sheet ties. For the cash flow statement, add an <strong>opening balances</strong> column, the trial balance at the start of the year. If your comparative column is last year's closing balance, tick the option to use it as the opening balance sheet instead.</p>
+            <p><strong>No comparative figures?</strong> If the company is in its first period since incorporation, tick <strong>This is the company's first period</strong> in Pack settings and enter the date of incorporation. The statements then show one column, the opening balances are nil, the statement of changes in equity and the cash flow statement start from zero, and note 1 says these are the first financial statements. For any other company, IFRS for SMEs requires comparatives: if your trial balance has none, fill in <strong>Last year's figures</strong> in Import, line by line from last year's signed financial statements. They become the comparative column and the opening balance sheet. The Review checklist flags a period with neither.</p>
             <p><strong>Download template</strong> gives you a file in the right layout.</p>
           </section>
 
@@ -2144,7 +2168,7 @@ let WS = { v: 1, clients: [], periods: [], cur: null }, ADJ = [], RV = null;
 const nowISO = () => new Date().toISOString();
 const wsId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const blankReview = () => ({ status: "draft", ticks: {}, history: [], versions: [] });
-const blankSettings = company => ({ ...SAMPLE_SETTINGS, company: company || "", cur: "This period", cmp: "Comparative", bud: "Budget", opn: "Opening balances", months: 12, unit: "m", currency: "RWF", flip: false, cmpOpen: false, policies: null, model: null });
+const blankSettings = company => ({ ...SAMPLE_SETTINGS, company: company || "", cur: "This period", cmp: "Comparative", bud: "Budget", opn: "Opening balances", months: 12, unit: "m", currency: "RWF", flip: false, cmpOpen: false, firstPeriod: false, incDate: "", py: null, policies: null, model: null });
 function wsLoad() { const w = store.get(WS_KEY); WS = w && Array.isArray(w.clients) && Array.isArray(w.periods) ? w : { v: 1, clients: [], periods: [], cur: null }; }
 const wsSave = () => store.set(WS_KEY, WS);
 const pdKey = id => "acv:pd:" + id;
@@ -2295,9 +2319,43 @@ const hasBudget = () => A.some(a => PL_CATS.has(a.cat) && a.bud);
 const hasBudgetBS = () => A.some(a => BS_CATS.has(a.cat) && a.bud);
 const hasCmp = () => A.some(a => a.cmp !== null && a.cmp !== 0);
 const hasOpn = () => A.some(a => BS_CATS.has(a.cat) && a.opn);
+/* Last year's figures entered by statement line, for a trial balance with no comparative column.
+   Amounts are kept as typed (costs positive) with the scale chosen in the form. */
+const PY_PL = [["rev", "Revenue"], ["cos", "Cost of sales"], ["staff", "Staff costs"], ["selling", "Selling and distribution"], ["admin", "Administration and other"], ["dep", "Depreciation"], ["oi", "Other income"], ["fin", "Finance costs"], ["tax", "Income tax"]];
+const PY_BS = [["nca", "Property, plant and equipment"], ["inv", "Inventories"], ["rec", "Trade receivables"], ["oca", "Other current assets"], ["cash", "Cash and bank"], ["teq", "Total equity"], ["ncl", "Long-term borrowings"], ["pay", "Trade payables"], ["ocl", "Other current liabilities"]];
+const pyVal = (py, k) => (Number(py && py[k]) || 0) * (Number(py && py.scale) || 1);
+const pyHas = (py, keys) => !!py && keys.some(([k]) => Number(py[k]));
+const hasPYData = () => pyHas(S.py, PY_PL) || pyHas(S.py, PY_BS);
+const hasPY = () => !hasCmp() && hasPYData();
+function pyCompute(py) {
+  const g = k => pyVal(py, k), r = { lines: true };
+  r.rev = g("rev"); r.cos = g("cos"); r.gp = r.rev - r.cos;
+  r.staff = g("staff"); r.selling = g("selling"); r.admin = g("admin"); r.dep = g("dep");
+  r.opex = r.staff + r.selling + r.admin + r.dep;
+  r.oi = g("oi"); r.op = r.gp - r.opex + r.oi;
+  r.fin = g("fin"); r.pbt = r.op - r.fin; r.tax = g("tax"); r.np = r.pbt - r.tax;
+  r.bsOk = pyHas(py, PY_BS);
+  if (r.bsOk) {
+    r.nca = g("nca"); r.inv = g("inv"); r.rec = g("rec"); r.oca = g("oca"); r.cash = g("cash");
+    r.ca = r.inv + r.rec + r.oca + r.cash; r.ta = r.nca + r.ca;
+    r.teq = g("teq"); r.eq = r.teq - r.np;
+    r.ncl = g("ncl"); r.pay = g("pay"); r.ocl = g("ocl"); r.cl = r.pay + r.ocl;
+    r.tel = r.teq + r.ncl + r.cl; r.tl = r.ncl + r.cl;
+  }
+  r.tb = 0;
+  return r;
+}
+/* A company in its first period starts from nil: every opening balance is zero */
+function zeroBS() {
+  const r = { bsOk: true, tb: 0 };
+  for (const k of ["rev", "cos", "gp", "staff", "selling", "admin", "dep", "opex", "oi", "op", "fin", "pbt", "tax", "np", "nca", "inv", "rec", "oca", "cash", "ca", "ta", "eq", "teq", "ncl", "pay", "ocl", "cl", "tel", "tl"]) r[k] = 0;
+  return r;
+}
+const incLabel = () => S.incDate ? `incorporation on ${niceISO(S.incDate)}` : "incorporation";
 function compute(col) {
   if (col === "bud" && !hasBudget()) return null;
-  if (col === "cmp" && !hasCmp()) return null;
+  if (col === "cmp" && S.firstPeriod) return null;
+  if (col === "cmp" && !hasCmp()) return hasPYData() ? pyCompute(S.py) : null;
   if (col === "opn" && !hasOpn()) return null;
   const s = k => A.reduce((t, a) => a.cat === k ? t + (a[col] || 0) : t, 0);
   const r = {};
@@ -2318,8 +2376,10 @@ function compute(col) {
   return r;
 }
 function openingBS() {
+  if (S.firstPeriod) return { r: zeroBS(), label: incLabel(), src: "first" };
   if (hasOpn()) return { r: compute("opn"), label: S.opn || "Opening balances", src: "opn" };
-  if (S.cmpOpen) { const c = compute("cmp"); if (c) return { r: c, label: S.cmp, src: "cmp" }; }
+  if (S.cmpOpen) { const c = compute("cmp"); if (c && c.bsOk) return { r: c, label: S.cmp, src: "cmp" }; }
+  if (hasPY()) { const c = compute("cmp"); if (c && c.bsOk) return { r: c, label: S.cmp, src: "py" }; }
   return null;
 }
 function cashFlow(cur, open) {
@@ -2389,10 +2449,19 @@ const NOTE_DEFS = [
   { id: "ncl", title: "Borrowings", cats: ["ncl"] },
   { id: "eq", title: "Equity", cats: ["eq"] }
 ];
+function cmpSentence() {
+  if (S.firstPeriod) return `from the company's ${incLabel()}. These are the company's first financial statements, so there are no comparative figures.`;
+  if (hasCmp()) return `compared with ${S.cmp}.`;
+  if (hasPYData()) return `compared with ${S.cmp}. The comparative figures are taken from the company's financial statements for that period.`;
+  return "with no comparative figures.";
+}
+function firstPeriodText() {
+  return `These are the company's first financial statements, covering the period from its ${incLabel()} to ${S.cur}. There are therefore no comparative figures, and the opening balances are nil.`;
+}
 function defaultPolicies() {
   return `These management accounts have been prepared from the company's trial balance for use by the board and management. They have not been audited or reviewed.
 
-Amounts are in ${S.currency} and the layout follows IFRS for SMEs. Income and expenses are recognised on an accruals basis. The figures cover ${S.months} month${Number(S.months) === 1 ? "" : "s"} to the end of the period (${S.cur}), compared with ${S.cmp}.
+Amounts are in ${S.currency} and the layout follows IFRS for SMEs. Income and expenses are recognised on an accruals basis. The figures cover ${S.months} month${Number(S.months) === 1 ? "" : "s"} to the end of the period (${S.cur}), ${cmpSentence()}
 
 Year-to-date balances are used. Closing entries have not been posted, so the profit for the period is shown separately within equity.
 
@@ -2748,7 +2817,7 @@ document.addEventListener("click", e => {
 function buildNotes(cur, cmp, open) {
   const notes = [];
   const noteOf = {};
-  notes.push({ n: 1, id: "basis", title: "Basis of preparation", text: S.policies || defaultPolicies() });
+  notes.push({ n: 1, id: "basis", title: "Basis of preparation", text: S.policies ? S.policies + (S.firstPeriod && !/first financial statements/i.test(S.policies) ? "\n\n" + firstPeriodText() : "") : defaultPolicies() });
   notes.push({ n: 2, id: "policies", title: "Significant accounting policies", rows: [], extra: [], text: String(FSD().policies || "").trim() || stdPolicies(cur), textOnly: true });
   let n = 3;
   for (const def of NOTE_DEFS) {
@@ -2765,18 +2834,23 @@ function buildNotes(cur, cmp, open) {
       let sc = 0, sp = 0;
       for (const a of accts) {
         const c = sg * (a.cur || 0), p = a.cmp === null ? null : sg * a.cmp;
-        rows.push({ l: a.name, cur: c, cmp: p });
+        rows.push({ l: a.name, cur: c, cmp: cmp && cmp.lines ? "" : p });
         sc += c; sp += p || 0;
       }
+      if (cmp && cmp.lines) sp = cmp[k] || 0;
       if (multi) rows.push({ l: "Total " + catLabel(k).toLowerCase(), cur: sc, cmp: cmp ? sp : null, sub: true });
       tc += sc; tp += sp;
     }
+    /* Last year's balance sheet left blank in the line form: no comparative for balance sheet notes */
+    if (cmp && cmp.lines && !cmp.bsOk && def.cats.some(k => BS_CATS.has(k))) for (const r of rows) if (!r.head) r.cmp = "";
     const note = { n, id: def.id, title: def.title, rows, extra: [] };
     if (def.id === "eq") {
-      rows.push({ l: "Profit for the period", cur: cur.np, cmp: cmp ? cmp.np : null });
-      rows.push({ l: "Total equity", cur: cur.teq, cmp: cmp ? cmp.teq : null, total: true });
+      const bl = cmp && cmp.lines && !cmp.bsOk;
+      if (cmp && cmp.lines && !bl) rows.push({ l: "Share capital and reserves", cur: tc, cmp: cmp.eq, sub: true });
+      rows.push({ l: "Profit for the period", cur: cur.np, cmp: bl ? "" : cmp ? cmp.np : null });
+      rows.push({ l: "Total equity", cur: cur.teq, cmp: bl ? "" : cmp ? cmp.teq : null, total: true });
     } else if (!def.noTotal) {
-      rows.push({ l: "Total", cur: tc, cmp: cmp ? tp : null, total: true });
+      rows.push({ l: "Total", cur: tc, cmp: cmp && cmp.lines && !cmp.bsOk && def.cats.some(k => BS_CATS.has(k)) ? "" : cmp ? tp : null, total: true });
     }
     if (def.id === "tax") {
       note.extra.push({
@@ -2958,7 +3032,7 @@ function renderBS(cur, cmp, open, noteOf) {
 }
 function renderSOCE(cur, open, noteOf) {
   const box = $("soce-box"), rows = socRows(cur, open);
-  if (!rows) { $("soce-sub").textContent = ""; box.innerHTML = `<div class="empty"><span>The statement of changes in equity needs an opening balance sheet, like the cash flow statement.</span><button class="btn small" type="button" data-goto="data">Add opening balances</button></div>`; return; }
+  if (!rows) { $("soce-sub").textContent = ""; box.innerHTML = `<div class="empty"><span>The statement of changes in equity needs an opening balance sheet. Add an opening-balance column, enter last year's figures in Import, or tick the first-period option there.</span><button class="btn small" type="button" data-goto="data">Add opening balances</button></div>`; return; }
   $("soce-sub").textContent = `For ${S.cur}, ${unitText()}`;
   const F = fsCols(["n", "n", "n"]);
   let h = `<div class="table-box"><table class="st fs" ${F.attr}>${F.cg}<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th><th class="n">Share capital and reserves</th><th class="n">Profit for the period</th><th class="n">Total equity</th></tr></thead><tbody>`;
@@ -2969,7 +3043,7 @@ function renderCF(cf) {
   const box = $("cf-box");
   if (!cf) {
     $("cf-sub").textContent = "";
-    box.innerHTML = `<div class="empty"><span>The cash flow statement needs an opening balance sheet: the trial balance at the start of the year. Add it as an extra column when you load your data, or tick the comparative option in Pack settings if your comparative column is last year's closing balance.</span><button class="btn small" type="button" data-goto="data">Add opening balances</button></div>`;
+    box.innerHTML = `<div class="empty"><span>The cash flow statement needs an opening balance sheet. Add an opening-balance column when you load your data, enter last year's figures in Import, or tick the first-period option there if the company is in its first period.</span><button class="btn small" type="button" data-goto="data">Add opening balances</button></div>`;
     return;
   }
   $("cf-sub").textContent = `For ${S.cur}, indirect method, ${unitText()}`;
@@ -2991,7 +3065,7 @@ function noteTableHTML(rows, cols, single) {
   for (const r of rows) {
     if (r.head) { h += `<tr class="head"><td class="lbl" colspan="${cols.length + 1}">${esc(r.l)}</td></tr>`; continue; }
     const f = v => r.pct ? pct(v) : amt(v);
-    h += `<tr class="${r.total ? "total" : r.sub ? "sub" : ""}"><td class="lbl">${esc(r.l)}</td><td class="n">${f(r.cur)}</td>${single || cols.length < 2 ? "" : `<td class="n">${r.cmp === null || r.cmp === undefined ? "–" : f(r.cmp)}</td>`}</tr>`;
+    h += `<tr class="${r.total ? "total" : r.sub ? "sub" : ""}"><td class="lbl">${esc(r.l)}</td><td class="n">${f(r.cur)}</td>${single || cols.length < 2 ? "" : `<td class="n">${r.cmp === "" ? "" : r.cmp === null || r.cmp === undefined ? "–" : f(r.cmp)}</td>`}</tr>`;
   }
   return h + "</tbody></table></div>";
 }
@@ -3026,10 +3100,13 @@ function renderChecks(cur, cf) {
   out.push(Math.abs(diff) < 1 ? `<span class="chip good">Balance sheet ties</span>` : `<span class="chip warn">Balance sheet differs by ${S.currency} ${Math.round(Math.abs(diff)).toLocaleString("en-US")}</span>`);
   if (cf) out.push(Math.abs(cf.diff) < 1 ? `<span class="chip good">Cash flow reconciles to cash</span>` : `<span class="chip warn">Cash flow differs from cash by ${S.currency} ${Math.round(Math.abs(cf.diff)).toLocaleString("en-US")}</span>`);
   else out.push(`<span class="chip plain">No opening balances: cash flow not prepared <button class="linkish" data-goto="data" type="button">Add</button></span>`);
+  if (S.firstPeriod) out.push(`<span class="chip plain">First period: no comparatives</span>`);
+  else if (!hasCmp() && hasPYData()) out.push(`<span class="chip plain">Comparatives from last year's accounts</span>`);
+  else if (!hasCmp()) out.push(`<span class="chip warn">No comparative figures <button class="linkish" data-goto="data" type="button">Add</button></span>`);
   $("checks").innerHTML = out.join("");
 }
 function delta(curV, baseV, type, isPts, lab) {
-  if (baseV === null || baseV === undefined || !isFinite(baseV)) return `<span class="flat">No comparison</span>`;
+  if (baseV === null || baseV === undefined || !isFinite(baseV)) return `<span class="flat">${S.firstPeriod && compareTo !== "bud" ? "First period" : "No comparison"}</span>`;
   if (isPts) {
     const d = (curV - baseV) * 100;
     const cls = Math.abs(d) < 0.05 ? "flat" : d > 0 ? "up" : "down";
@@ -3235,7 +3312,7 @@ const COST_SEG_OF = Object.fromEntries(COST_SEGS.map(([k], i) => [k, i]));
 function costLines(cur, cmp) {
   const share = (v, r) => r && r.rev ? (v || 0) / r.rev : null;
   let rows = A.filter(a => COST_LINE_CATS.includes(a.cat) && (Math.abs(a.cur || 0) >= 0.5 || (cmp && Math.abs(a.cmp || 0) >= 0.5)))
-    .map(a => ({ l: a.name, cat: a.cat, c: share(a.cur, cur), p: cmp ? share(a.cmp, cmp) : null }));
+    .map(a => ({ l: a.name, cat: a.cat, c: share(a.cur, cur), p: cmp && !cmp.lines ? share(a.cmp, cmp) : null }));
   rows.sort((x, y) => (y.c || 0) - (x.c || 0));
   if (rows.length > 14) {
     const rest = rows.slice(13), sum = k => rest.some(r => r[k] !== null) ? rest.reduce((t, r) => t + (r[k] || 0), 0) : null;
@@ -3400,6 +3477,41 @@ function renderSettings() {
   $("s-company").value = S.company; $("s-cur").value = S.cur; $("s-cmp").value = S.cmp; $("s-bud").value = S.bud; $("s-opn").value = S.opn || "";
   $("s-months").value = S.months; $("s-unit").value = S.unit; $("s-currency").value = S.currency; $("s-tax").value = S.taxRate ?? 28;
   $("s-flip").checked = !!S.flip; $("s-cmpopen").checked = !!S.cmpOpen;
+  $("s-first").checked = !!S.firstPeriod; $("s-inc").value = S.incDate || ""; $("s-inc-wrap").hidden = !S.firstPeriod;
+  renderPY();
+}
+/* ---------- Last year's figures form ---------- */
+const pyFmt = v => v === undefined || v === null || v === "" || !isFinite(Number(v)) ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
+function pyRead() {
+  const py = { scale: Number($("py-scale").value) || 1 };
+  for (const [k] of PY_PL.concat(PY_BS)) { const v = toNum($("py-" + k).value); if (v !== null && v !== 0) py[k] = v; }
+  return py;
+}
+function pyCheck() {
+  const py = pyRead(), box = $("py-check");
+  if (!pyHas(py, PY_PL) && !pyHas(py, PY_BS)) { box.textContent = ""; return; }
+  const r = pyCompute(py), m = Number(py.scale) || 1;
+  const n = v => (v / m).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  let t = `Net profit for last year: ${n(r.np)}.`;
+  if (r.bsOk) { const d = r.ta - r.tel; t += ` Total assets ${n(r.ta)}; total equity and liabilities ${n(r.tel)}. ` + (Math.abs(d) < 0.5 * m ? "The balance sheet ties." : `They differ by ${n(Math.abs(d))}: check each line against the signed accounts.`); }
+  box.textContent = t;
+}
+function renderPYState() {
+  const off = $("py-off"), body = $("py-body");
+  const msg = S.firstPeriod ? "This period is marked as the company's first, so it has no comparative figures. Untick the first-period option in Pack settings to enter last year's figures."
+    : hasCmp() ? "Your trial balance already has a comparative column, so these figures are not used." : "";
+  off.hidden = !msg; off.innerHTML = msg ? `<span>${esc(msg)}</span>` : "";
+  body.hidden = !!msg;
+  $("py-sub").textContent = !hasCmp() && hasPYData() && !S.firstPeriod ? `Used as ${S.cmp}` : "";
+}
+function renderPY() {
+  renderPYState();
+  const py = S.py || {};
+  $("py-scale").value = String(py.scale || 1);
+  const field = ([k, l]) => `<div class="field"><label for="py-${k}">${esc(l)}</label><input id="py-${k}" type="text" inputmode="decimal" value="${esc(pyFmt(py[k]))}"></div>`;
+  $("py-pl").innerHTML = PY_PL.map(field).join("");
+  $("py-bs").innerHTML = PY_BS.map(field).join("");
+  pyCheck();
 }
 function renderAll() { renderSettings(); renderMapping(); renderPack(); renderImportHead(); renderNav(); }
 
@@ -4899,7 +5011,7 @@ async function exportPDF(only) {
     if (note.id === "basis" || note.textOnly) { para(note.text, 9); y += 4; continue; }
     const nCols = [{ t: unitShort(), w: 96 }, { t: S.cur, w: 28, a: "r" }];
     if (cmp) nCols.push({ t: S.cmp, w: 28, a: "r" });
-    const toRows = (rs, single) => rs.map(r => r.head ? { cells: [r.l], i: true, span: true } : { cells: [r.l, r.pct ? pct(r.cur) : amt(r.cur)].concat(cmp && !single ? [r.cmp === null || r.cmp === undefined ? "-" : (r.pct ? pct(r.cmp) : amt(r.cmp))] : []), b: !!(r.sub || r.total), top: !!(r.sub || r.total), dbl: !!r.total });
+    const toRows = (rs, single) => rs.map(r => r.head ? { cells: [r.l], i: true, span: true } : { cells: [r.l, r.pct ? pct(r.cur) : amt(r.cur)].concat(cmp && !single ? [r.cmp === "" ? "" : r.cmp === null || r.cmp === undefined ? "-" : (r.pct ? pct(r.cmp) : amt(r.cmp))] : []), b: !!(r.sub || r.total), top: !!(r.sub || r.total), dbl: !!r.total });
     table(nCols, toRows(note.rows));
     for (const x of note.extra) { font("bold", 8.5); ensure(10); doc.text(plain(x.title), M, y); y += 4.5; table(x.single ? nCols.slice(0, 2) : nCols, toRows(x.rows, x.single)); }
     if (note.text) { para(note.text, 8.6); y += 3; }
@@ -5244,7 +5356,7 @@ async function exportXLSX(only) {
         rows.push(xr("sec", [`${note.n}. ${note.title}`]));
         if (note.id === "basis" || note.textOnly) { for (const l of String(note.text).split("\n")) if (l.trim()) rows.push(xr("text", [l])); rows.push([]); continue; }
         rows.push(xr("colhead", ["", S.cur].concat(cmp ? [S.cmp] : [])));
-        const put = (rs, single) => { for (const r of rs) rows.push(r.head ? xr("grp", [r.l]) : xr(r.total ? "total" : r.sub ? "sub" : "", [r.l, r.pct ? xp(r.cur) : R0(r.cur)].concat(cmp && !single ? [r.pct ? xp(r.cmp) : R0(r.cmp)] : []))); };
+        const put = (rs, single) => { for (const r of rs) rows.push(r.head ? xr("grp", [r.l]) : xr(r.total ? "total" : r.sub ? "sub" : "", [r.l, r.pct ? xp(r.cur) : R0(r.cur)].concat(cmp && !single ? [r.cmp === "" ? "" : r.pct ? xp(r.cmp) : R0(r.cmp)] : []))); };
         put(note.rows);
         for (const x of note.extra) { rows.push(xr("grp", [x.title])); put(x.rows, x.single); }
         if (note.text) rows.push(xr("text", [note.text]));
@@ -5402,6 +5514,7 @@ function readSettingsForm() {
   S.unit = $("s-unit").value;
   S.currency = ($("s-currency").value.trim() || "RWF").toUpperCase();
   S.cmpOpen = $("s-cmpopen").checked;
+  S.firstPeriod = $("s-first").checked; S.incDate = $("s-inc").value || "";
   const tr = parseFloat($("s-tax").value); S.taxRate = isFinite(tr) ? Math.min(100, Math.max(0, tr)) : 28;
   const pl = $("s-period").value.trim(); if (curPeriod() && pl) curPeriod().label = pl;
   return prevKey !== mapKey();
@@ -7081,8 +7194,10 @@ function fpHash(t) {
   return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36);
 }
 function reviewFp() {
-  return fpHash(JSON.stringify([S.company, S.cur, S.cmp, S.opn, S.unit, S.currency, S.months, !!S.flip, !!S.cmpOpen, S.taxRate ?? 28, S.policies || "",
-    A.map(a => [a.code, a.name, a.cat, a.cur, a.cmp, a.opn]), ADJ.map(j => [j.id, j.date, j.ref, j.desc, j.lines]), FSD(), commStored() || ""]));
+  const fp = [S.company, S.cur, S.cmp, S.opn, S.unit, S.currency, S.months, !!S.flip, !!S.cmpOpen, S.taxRate ?? 28, S.policies || "",
+    A.map(a => [a.code, a.name, a.cat, a.cur, a.cmp, a.opn]), ADJ.map(j => [j.id, j.date, j.ref, j.desc, j.lines]), FSD(), commStored() || ""];
+  if (S.firstPeriod || S.py) fp.push(["cmp", !!S.firstPeriod, S.incDate || "", S.py || null]);
+  return fpHash(JSON.stringify(fp));
 }
 function effStatus() {
   if (isSample || !RV) return "draft";
@@ -7113,6 +7228,8 @@ function reviewChecks() {
     { k: "tb", l: "Trial balance balances", ok: !!cur && Math.abs(cur.tb) < 1, why: !cur ? "No trial balance imported yet." : Math.abs(cur.tb) < 1 ? "Debits equal credits after adjustments." : `Out by ${cs(cur.tb)}.`, go: cur && Math.abs(cur.tb) >= 1 ? "data" : "" },
     { k: "mapped", l: "Every account is on a line of the reports", ok: !!A.length && un === 0, why: !A.length ? "" : un ? `${un} account${un > 1 ? "s" : ""} not mapped.` : `All ${A.length} accounts mapped.`, go: un ? "map" : "" },
     { k: "bs", l: "Balance sheet ties", ok: !!cur && Math.abs(cur.ta - cur.tel) < 1, why: !cur ? "" : Math.abs(cur.ta - cur.tel) < 1 ? "Total assets equal equity and liabilities." : `Differs by ${cs(cur.ta - cur.tel)}.` },
+    { k: "cmp", l: "Comparative figures", ok: !cur ? null : S.firstPeriod ? !(hasCmp() || hasPYData()) : hasCmp() || hasPYData(),
+      why: !cur ? "" : S.firstPeriod ? (hasCmp() || hasPYData() ? "First period is ticked, but comparative figures were also loaded. A first period has none: untick the option or remove the figures." : `None needed: these are the first financial statements, from ${incLabel()}.`) : hasCmp() ? "Taken from the comparative column of the trial balance." : hasPYData() ? "Entered from last year's financial statements." : "None loaded. IFRS for SMEs requires them unless this is the company's first period. Enter last year's figures, or tick the first-period option.", go: S.firstPeriod ? (hasCmp() || hasPYData() ? "data" : "") : hasCmp() || hasPYData() ? "" : "data" },
     { k: "cf", l: "Cash flow statement reconciles to cash", ok: cf ? Math.abs(cf.diff) < 1 : null, why: !cur ? "" : !cf ? "Not prepared: no opening balances. Year-end statements need them; a monthly pack can go without." : Math.abs(cf.diff) < 1 ? "Closing cash agrees to the balance sheet." : `Differs from cash by ${cs(cf.diff)}.`, go: cf && Math.abs(cf.diff) < 1 ? "" : "data" }
   ];
   const manual = [
@@ -7621,12 +7738,28 @@ const drop = $("drop");
 ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
-for (const id of ["s-company", "s-period", "s-cur", "s-cmp", "s-bud", "s-opn", "s-months", "s-unit", "s-currency", "s-tax", "s-cmpopen"]) {
+for (const id of ["s-company", "s-period", "s-cur", "s-cmp", "s-bud", "s-opn", "s-months", "s-unit", "s-currency", "s-tax", "s-cmpopen", "s-first", "s-inc"]) {
   $(id).addEventListener("change", () => {
     if (readSettingsForm()) autoMap(true);
+    $("s-inc-wrap").hidden = !S.firstPeriod;
+    renderPYState();
     persist(); renderMapping(); renderPack();
   });
 }
+$("py-body").addEventListener("input", e => { if (e.target.matches("input")) pyCheck(); });
+$("py-scale").addEventListener("change", pyCheck);
+$("py-save").onclick = () => {
+  const py = pyRead();
+  S.py = pyHas(py, PY_PL) || pyHas(py, PY_BS) ? py : null;
+  const ok = persist(); renderPY(); renderPack();
+  $("py-status").textContent = !S.py ? "Nothing to save: every line is blank." : ok === false ? "Not saved on this device: back up now." : `Saved. Shown as ${S.cmp} in the reports.`;
+  if (S.py && /^comparative$/i.test(S.cmp || "")) $("py-status").textContent += " Rename the comparative label in Pack settings, for example to last year's date.";
+};
+$("py-clear").onclick = () => {
+  if (!S.py) { renderPY(); return; }
+  S.py = null; persist(); renderPY(); renderPack();
+  $("py-status").textContent = "Last year's figures cleared.";
+};
 $("s-flip").addEventListener("change", () => {
   const want = $("s-flip").checked; S.flip = !want; flipAllSigns();
   autoMap(true); persist(); renderMapping(); renderPack();
