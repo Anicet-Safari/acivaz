@@ -9,13 +9,13 @@
 <meta property="og:title" content="Acivaz: turn your trial balance into a professional financial reporting pack">
 <meta property="og:description" content="Draft financial statements, notes and management reports for each client and period, with adjustments, a review checklist and PDF or Excel export. Free for 30 days.">
 <meta property="og:url" content="https://anicet-safari.github.io/acivaz/">
-<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-4.png">
-<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-4.png">
+<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-5.png">
+<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-5.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Acivaz: turn your trial balance into a professional financial reporting pack. A statements cover page and a page of management report charts.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#231F1C">
+<meta name="theme-color" content="#24313A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Acivaz">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,33 +27,33 @@
 <script src="vendor/xlsx.bundle.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <style>
-/* Layout: a set of management accounts from a good firm. White paper on a cool grey desk, imigongo red as the house colour on charcoal ink, ruled tables (single rule above subtotals, double rule under totals), serif headings like an annual report. Charts use a distinct palette: green up, brick red down, steel and ochre for comparisons. */
+/* Layout: a set of management accounts from a good firm. White paper on a cool grey desk, dark slate as the house colour with one imigongo terracotta accent, ruled tables (single rule above subtotals, double rule under totals), serif headings like an annual report. Charts use a distinct palette: green up, brick red down, steel and ochre for comparisons. */
 :root {
-  /* Acivaz signature: imigongo red on charcoal ink, warm paper */
-  --brand: #9C3D27;
-  --charcoal: #231F1C;
-  --bg: #F5F2EE;
+  /* Acivaz house colours: a dark slate anchor for headers, tables and main chart bars, imigongo terracotta as the one warm accent, cool grey paper */
+  --brand: #C8542E;
+  --charcoal: #24313A;
+  --bg: #F2F3F5;
   --surface: #FFFFFF;
-  --ink: #1E1A17;
-  --muted: #655D56;
-  --line: #DCD4CC;
-  --line-soft: #ECE6E0;
-  --accent: #9C3D27;
+  --ink: #1D2328;
+  --muted: #5C6670;
+  --line: #D5DAE0;
+  --line-soft: #E7EAEE;
+  --accent: #24313A;
   --accent-ink: #FFFFFF;
-  --accent-soft: #F6E8E3;
-  --total: #3B3531;
-  --good: #2F7A4D;
-  --good-soft: #E8F3EC;
+  --accent-soft: #E6EAEE;
+  --total: #24313A;
+  --good: #2E7D4F;
+  --good-soft: #E7F3EC;
   --warn: #9A6A12;
   --warn-soft: #F7EFDD;
-  --bad: #B23A2C;
-  --bad-soft: #F8E7E4;
-  --bar-total: #B5A89D;
-  --bar-ghost: #C9973A;
-  --pos: #3E7D50;
-  --neg: #C4452E;
-  --seg1: #4F6D8A; --seg2: #C9973A; --seg3: #6E8540; --seg4: #4A4440; --seg5: #A89B90; --seg6: #9C3D27; --seg7: #D9BC80;
-  --g1: #9C3D27; --g2: #4F6D8A; --g3: #548235; --g4: #C9973A; --g5: #7A5A8C; --g6: #3B3531; --g7: #8C8279;
+  --bad: #B42318;
+  --bad-soft: #FBE9E7;
+  --bar-total: #BCC4CB;
+  --bar-ghost: #D49A3A;
+  --pos: #2E7D4F;
+  --neg: #B42318;
+  --seg1: #4F6D8A; --seg2: #D49A3A; --seg3: #6E8540; --seg4: #24313A; --seg5: #A7B0B8; --seg6: #C8542E; --seg7: #D9C38F;
+  --g1: #24313A; --g2: #C8542E; --g3: #4F6D8A; --g4: #548235; --g5: #D49A3A; --g6: #7A5A8C; --g7: #8C96A0;
   --font-display: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -61,22 +61,22 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #141110; --surface: #1D1917; --ink: #EEE8E3; --muted: #A89E96; --line: #3A322D; --line-soft: #2A2421;
-    --accent: #E39278; --accent-ink: #1A0E0A; --accent-soft: #3A221B; --total: #C9C0B8;
-    --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #F08A76; --bad-soft: #3A1D19;
-    --bar-total: #6E625A; --bar-ghost: #D5A24A; --pos: #5DB07E; --neg: #F07A62;
-    --seg1: #7F9FBF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #C9C0B8; --seg5: #847870; --seg6: #E39278; --seg7: #E3CB98;
-    --g1: #E39278; --g2: #7F9FBF; --g3: #93C47D; --g4: #E6B85C; --g5: #B596C7; --g6: #C9C0B8; --g7: #9A9089;
+    --bg: #11161A; --surface: #1A2127; --ink: #E8ECEF; --muted: #9AA5AF; --line: #2F3A43; --line-soft: #232C33;
+    --accent: #A9BCCB; --accent-ink: #10161B; --accent-soft: #22303A; --total: #C3CDD5;
+    --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #F0776A; --bad-soft: #3A1D19;
+    --bar-total: #4A5862; --bar-ghost: #D5A24A; --pos: #5DB07E; --neg: #F0776A; --brand: #E8825F;
+    --seg1: #7F9FBF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #C3CDD5; --seg5: #6B7782; --seg6: #E8825F; --seg7: #E3CB98;
+    --g1: #A9BCCB; --g2: #E8825F; --g3: #7F9FBF; --g4: #93C47D; --g5: #E6B85C; --g6: #B596C7; --g7: #8C96A0;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #141110; --surface: #1D1917; --ink: #EEE8E3; --muted: #A89E96; --line: #3A322D; --line-soft: #2A2421;
-  --accent: #E39278; --accent-ink: #1A0E0A; --accent-soft: #3A221B; --total: #C9C0B8;
-  --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #F08A76; --bad-soft: #3A1D19;
-  --bar-total: #6E625A; --bar-ghost: #D5A24A; --pos: #5DB07E; --neg: #F07A62;
-  --seg1: #7F9FBF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #C9C0B8; --seg5: #847870; --seg6: #E39278; --seg7: #E3CB98;
-  --g1: #E39278; --g2: #7F9FBF; --g3: #93C47D; --g4: #E6B85C; --g5: #B596C7; --g6: #C9C0B8; --g7: #9A9089;
+  --bg: #11161A; --surface: #1A2127; --ink: #E8ECEF; --muted: #9AA5AF; --line: #2F3A43; --line-soft: #232C33;
+  --accent: #A9BCCB; --accent-ink: #10161B; --accent-soft: #22303A; --total: #C3CDD5;
+  --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #F0776A; --bad-soft: #3A1D19;
+  --bar-total: #4A5862; --bar-ghost: #D5A24A; --pos: #5DB07E; --neg: #F0776A; --brand: #E8825F;
+  --seg1: #7F9FBF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #C3CDD5; --seg5: #6B7782; --seg6: #E8825F; --seg7: #E3CB98;
+  --g1: #A9BCCB; --g2: #E8825F; --g3: #7F9FBF; --g4: #93C47D; --g5: #E6B85C; --g6: #B596C7; --g7: #8C96A0;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -270,7 +270,7 @@ textarea#policies { width: 100%; min-height: 220px; resize: vertical; padding: 1
 .comm-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .gl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; }
 @media (max-width: 900px) { .gl-grid { grid-template-columns: 1fr; } }
-.gl-msg { font-family: var(--font-display); font-size: 19px; line-height: 1.45; margin: 6px 0 18px; color: var(--ink); border-left: 3px solid var(--accent); padding-left: 14px; }
+.gl-msg { font-family: var(--font-display); font-size: 19px; line-height: 1.45; margin: 6px 0 18px; color: var(--ink); border-left: 3px solid var(--brand); padding-left: 14px; }
 .gl-watch { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
 .gl-watch li { display: flex; gap: 10px; align-items: baseline; }
 .gl-watch .chip { flex: none; }
@@ -613,7 +613,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .ex-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
 .ex-card .actions { margin-top: auto; }
 .ex-deck { margin-top: 18px; }
-.ex-deck .ex-card { border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 14px 16px; background: var(--surface); }
+.ex-deck .ex-card { border: 1px solid var(--line); border-top: 3px solid var(--brand); padding: 14px 16px; background: var(--surface); }
 .ex-deck .ex-card h4 { margin: 0; font-family: var(--font-display); font-size: 17px; }
 .cfw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; }
 .cfw-grid h4 { font-family: var(--font-body); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
@@ -658,22 +658,22 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 }
 @media (max-width: 640px) { .fp-cta .btn { flex: 1 1 100%; justify-content: center; } }
 
-/* An imigongo-red band with real pages on it: the one place the front page spends colour */
+/* A slate band with real pages on it: the one place the front page spends colour */
 .on-home main { overflow-x: clip; }
-.fp-band { margin: 8px calc(50% - 50vw) 36px; padding: 52px max(16px, calc(50vw - 590px)) 48px; background: #8C3622; color: #F4E4DD; }
+.fp-band { margin: 8px calc(50% - 50vw) 36px; padding: 52px max(16px, calc(50vw - 590px)) 48px; background: #24313A; color: #DCE3E9; }
 .fp-band-in { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); gap: 44px; align-items: center; }
 .fp-band h2 { color: #FFFFFF; font-size: clamp(24px, 2.6vw, 30px); margin: 0 0 12px; }
-.fp-band p { margin: 0; font-size: 15px; line-height: 1.6; color: #F0D9CF; max-width: 40ch; }
+.fp-band p { margin: 0; font-size: 15px; line-height: 1.6; color: #C3CDD6; max-width: 40ch; }
 .fp-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .fp-sheets figure { margin: 0; }
 .fp-sheets img { display: block; width: 100%; height: auto; background: #FFFFFF; box-shadow: 0 18px 36px -14px rgba(0, 0, 0, .55); }
 .fp-sheets .fp-up { margin-top: -18px; }
-.fp-sheets figcaption { font-size: 12.5px; color: #EBCBBE; margin-top: 10px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fp-band { background: #4E2116; } }
-:root[data-theme="dark"] .fp-band { background: #4E2116; }
+.fp-sheets figcaption { font-size: 12.5px; color: #AEBAC5; margin-top: 10px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fp-band { background: #0F151A; } }
+:root[data-theme="dark"] .fp-band { background: #0F151A; }
 /* The imigongo border: a zigzag of signature red, drawn in CSS so it stays crisp at any size */
 .fp-band { position: relative; }
-.fp-band::before, .fp-band::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: linear-gradient(135deg, var(--charcoal) 25%, transparent 25%) 0 0 / 16px 16px, linear-gradient(225deg, var(--charcoal) 25%, transparent 25%) 0 0 / 16px 16px; }
+.fp-band::before, .fp-band::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: linear-gradient(135deg, var(--brand) 25%, transparent 25%) 0 0 / 16px 16px, linear-gradient(225deg, var(--brand) 25%, transparent 25%) 0 0 / 16px 16px; }
 .fp-band::before { top: 0; } .fp-band::after { bottom: 0; transform: scaleY(-1); }
 @media (max-width: 900px) { .fp-band-in { grid-template-columns: 1fr; gap: 24px; } }
 @media (max-width: 560px) { .fp-sheets { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .fp-sheets figure { scroll-snap-align: start; } .fp-sheets .fp-up { margin-top: 0; } }
@@ -695,7 +695,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 @media (max-width: 900px) { .fp-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .fp-tools { grid-template-columns: 1fr; } }
 
-/* Header: a charcoal bar with the brand and the open client and period (click to switch), then one quiet row of tabs */
+/* Header: a slate bar with the brand and the open client and period (click to switch), then one quiet row of tabs */
 .band { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
 .band-top { background: var(--charcoal); color: #FFFFFF; border-bottom: 3px solid var(--brand); }
 .band-top .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
@@ -706,14 +706,14 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .ctx-btn { display: inline-flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); color: #FFFFFF; padding: 5px 12px 5px 14px; border-radius: var(--radius); cursor: pointer; font: inherit; text-align: left; max-width: min(460px, 70vw); }
 .ctx-btn:hover, .ctx-btn[aria-expanded="true"] { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .4); }
 .ctx-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.ctx-client { font-size: 12px; color: #CFC4BB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-client { font-size: 12px; color: #B9C4CE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctx-period { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctx-menu { left: auto; right: 0; width: 340px; color: var(--ink); }
 .caret { width: 10px; height: 6px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 [aria-expanded="true"] > .caret { transform: rotate(180deg); }
 .band-top .rs { background: #FFFFFF; }
 .band-top .rs.draft { color: #4A5563; border-color: #FFFFFF; }
-.band-top .save-chip { color: #CFC4BB; }
+.band-top .save-chip { color: #B9C4CE; }
 .band-top .save-chip.ok::before { color: #8FD4A8; }
 .band-top .save-chip.bad { color: #FFB4A8; }
 .band-top .btn { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, .4); }
@@ -726,8 +726,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .band-nav .tab-sep { height: 20px; margin: 0 8px; }
 .band-nav .tab .tab-cur { display: none; }
 .band-nav .tab-parent { gap: 6px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band-top { background: #0D0B0A; } }
-:root[data-theme="dark"] .band-top { background: #0D0B0A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band-top { background: #0B1014; } }
+:root[data-theme="dark"] .band-top { background: #0B1014; }
 @media (max-width: 640px) {
   .band-top-in { min-height: 50px; }
   .band-top .brand-mark { font-size: 21px; }
@@ -743,7 +743,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <header class="band">
   <div class="band-top gutter">
     <div class="wrap band-top-in">
-      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><svg class="bm-icon" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" fill="#B4472E"/><path d="M16 7.5 24.5 16 16 24.5 7.5 16Z" fill="none" stroke="#F5F2EE" stroke-width="2.2"/><path d="M16 12 20 16 16 20 12 16Z" fill="#F5F2EE"/></svg>Acivaz</button>
+      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><svg class="bm-icon" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" fill="#C8542E"/><path d="M16 7.5 24.5 16 16 24.5 7.5 16Z" fill="none" stroke="#F5F2EE" stroke-width="2.2"/><path d="M16 12 20 16 16 20 12 16Z" fill="#F5F2EE"/></svg>Acivaz</button>
       <div class="ctx">
         <div class="tab-group ctx-group">
           <button class="ctx-btn tab-parent" type="button" id="grp-period" aria-haspopup="true" aria-expanded="false" aria-controls="menu-period" title="Switch client or reporting period"><span class="ctx-text"><span class="ctx-client" id="brand-co"></span><span class="ctx-period" id="period-tab">Period</span></span><span class="tab-cur" hidden></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
@@ -815,8 +815,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <figure class="fp-pages">
           <div class="fp-stack">
-            <img class="fp-p2" src="pdf-profit-or-loss.webp?v=41" width="890" height="900" alt="" loading="eager">
-            <img class="fp-p1" src="pdf-financial-position.webp?v=41" width="890" height="900" alt="Statement of financial position for Acivaz Ltd, with illustrative figures, as at September 2026, with notes and comparatives, as printed in an Acivaz statements PDF" loading="eager">
+            <img class="fp-p2" src="pdf-profit-or-loss.webp?v=42" width="890" height="900" alt="" loading="eager">
+            <img class="fp-p1" src="pdf-financial-position.webp?v=42" width="890" height="900" alt="Statement of financial position for Acivaz Ltd, with illustrative figures, as at September 2026, with notes and comparatives, as printed in an Acivaz statements PDF" loading="eager">
           </div>
           <figcaption>Pages 4 and 5 of a statements PDF from Acivaz, for the example company. Your PDF looks the same, with your figures.</figcaption>
         </figure>
@@ -830,9 +830,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <p>Pages from the PDFs Acivaz made for the example company: the cover of the financial statements, and the charts and ratio scorecard from the management report. Every figure comes from the trial balance.</p>
           </div>
           <div class="fp-sheets">
-            <figure><img src="page-statements-cover.webp?v=41" width="640" height="905" alt="Cover page of the financial statements PDF, with the contents listed by page" loading="lazy"><figcaption>Financial statements, cover</figcaption></figure>
-            <figure class="fp-up"><img src="page-glance.webp?v=41" width="640" height="905" alt="Management report page At a glance: the key message, four key figures, results against budget as bullet charts, what moved profit and cash, what to watch and next steps" loading="lazy"><figcaption>Management report, at a glance</figcaption></figure>
-            <figure><img src="page-charts.webp?v=41" width="640" height="905" alt="Management report page with four colour charts: results against last year, what moved net profit, where each 100 of income went, and how cash moved" loading="lazy"><figcaption>Management report, charts</figcaption></figure>
+            <figure><img src="page-statements-cover.webp?v=42" width="640" height="905" alt="Cover page of the financial statements PDF, with the contents listed by page" loading="lazy"><figcaption>Financial statements, cover</figcaption></figure>
+            <figure class="fp-up"><img src="page-glance.webp?v=42" width="640" height="905" alt="Management report page At a glance: the key message, four key figures, results against budget as bullet charts, what moved profit and cash, what to watch and next steps" loading="lazy"><figcaption>Management report, at a glance</figcaption></figure>
+            <figure><img src="page-charts.webp?v=42" width="640" height="905" alt="Management report page with four colour charts: results against last year, what moved net profit, where each 100 of income went, and how cash moved" loading="lazy"><figcaption>Management report, charts</figcaption></figure>
           </div>
         </div>
       </div>
@@ -844,15 +844,15 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <p class="fp-intro">The bar at the top of Acivaz follows the order you close a client's books: clients, period, import, map, adjust, review, export. Each client keeps its own periods, mappings, adjustments and disclosures, so next month starts where this one ended.</p>
         <div class="fp-shots">
           <figure>
-            <img src="screen-map.webp?v=41" width="1200" height="717" alt="The Map screen, with each account of the trial balance placed on a line of the reports" loading="lazy">
+            <img src="screen-map.webp?v=42" width="1200" height="717" alt="The Map screen, with each account of the trial balance placed on a line of the reports" loading="lazy">
             <figcaption><b>Map.</b> Acivaz suggests a line for each account and remembers your choices for that client.</figcaption>
           </figure>
           <figure>
-            <img src="screen-review.webp?v=41" width="1000" height="911" alt="The review checklist: four checks done by Acivaz and the items a reviewer confirms" loading="lazy">
+            <img src="screen-review.webp?v=42" width="1000" height="911" alt="The review checklist: four checks done by Acivaz and the items a reviewer confirms" loading="lazy">
             <figcaption><b>Review.</b> The checks Acivaz runs itself, and the ones a reviewer confirms before the period is finalised.</figcaption>
           </figure>
           <figure class="fp-wide">
-            <img src="screen-export.webp?v=41" width="1600" height="666" alt="The Export screen with download buttons for each report and the PowerPoint pitchbook and internal presentation" loading="lazy">
+            <img src="screen-export.webp?v=42" width="1600" height="693" alt="The Export screen with download buttons for each report and the PowerPoint pitchbook and internal presentation" loading="lazy">
             <figcaption><b>Export.</b> PDF and Excel. Each download is kept as a version, with the period's status at the time.</figcaption>
           </figure>
         </div>
@@ -862,13 +862,13 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <h2>More tools</h2>
         <p class="fp-intro">When a client needs more than the year-end pack, these work from the same figures. Open them from More tools in the top bar.</p>
         <div class="fp-tools">
-          <button type="button" class="fp-tool" data-goto="books"><img src="tool-books.webp?v=41" width="900" height="540" alt="Books dashboard showing cash in and out month by month" loading="lazy"><b>Books</b><span>Sales, purchases, bank and mobile money, with VAT under RRA rules. Sends a trial balance straight to Import.</span></button>
-          <button type="button" class="fp-tool" data-goto="forecast"><img src="tool-forecast.webp?v=41" width="900" height="451" alt="Closing cash over the forecast years in a base, upside and downside case" loading="lazy"><b>Forecast</b><span>Five years in base, upside and downside cases, with what drives profit.</span></button>
-          <button type="button" class="fp-tool" data-goto="budget"><img src="tool-budget.webp?v=41" width="900" height="488" alt="Monthly revenue and net profit for the budget year" loading="lazy"><b>Budget</b><span>The first forecast year, month by month, phased to the client's seasons, with break-even and margin of safety.</span></button>
-          <button type="button" class="fp-tool" data-goto="valuation"><img src="tool-valuation.webp?v=41" width="900" height="338" alt="Valuation football field: equity value ranges from the discounted cash flow, scenarios and EBITDA multiples" loading="lazy"><b>Valuation</b><span>Discounted cash flow with mid-year discounting, a sensitivity heatmap, an EBITDA multiples cross-check and a football field.</span></button>
-          <button type="button" class="fp-tool" data-goto="appraisal"><img src="tool-loans.webp?v=41" width="900" height="386" alt="Loan repayment schedule with principal and interest by year" loading="lazy"><b>Loans and projects</b><span>Repayment schedules, and the return, payback and net present value of a project.</span></button>
-          <button type="button" class="fp-tool" data-goto="bplan"><img src="tool-bplan.webp?v=41" width="900" height="593" alt="Business plan executive summary with a table of revenue, margin, profit and cash" loading="lazy"><b>Business plan</b><span>A full plan for lenders and investors, with the numbers taken from the forecast.</span></button>
-          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=41" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
+          <button type="button" class="fp-tool" data-goto="books"><img src="tool-books.webp?v=42" width="900" height="540" alt="Books dashboard showing cash in and out month by month" loading="lazy"><b>Books</b><span>Sales, purchases, bank and mobile money, with VAT under RRA rules. Sends a trial balance straight to Import.</span></button>
+          <button type="button" class="fp-tool" data-goto="forecast"><img src="tool-forecast.webp?v=42" width="900" height="451" alt="Closing cash over the forecast years in a base, upside and downside case" loading="lazy"><b>Forecast</b><span>Five years in base, upside and downside cases, with what drives profit.</span></button>
+          <button type="button" class="fp-tool" data-goto="budget"><img src="tool-budget.webp?v=42" width="900" height="488" alt="Monthly revenue and net profit for the budget year" loading="lazy"><b>Budget</b><span>The first forecast year, month by month, phased to the client's seasons, with break-even and margin of safety.</span></button>
+          <button type="button" class="fp-tool" data-goto="valuation"><img src="tool-valuation.webp?v=42" width="900" height="338" alt="Valuation football field: equity value ranges from the discounted cash flow, scenarios and EBITDA multiples" loading="lazy"><b>Valuation</b><span>Discounted cash flow with mid-year discounting, a sensitivity heatmap, an EBITDA multiples cross-check and a football field.</span></button>
+          <button type="button" class="fp-tool" data-goto="appraisal"><img src="tool-loans.webp?v=42" width="900" height="386" alt="Loan repayment schedule with principal and interest by year" loading="lazy"><b>Loans and projects</b><span>Repayment schedules, and the return, payback and net present value of a project.</span></button>
+          <button type="button" class="fp-tool" data-goto="bplan"><img src="tool-bplan.webp?v=42" width="900" height="593" alt="Business plan executive summary with a table of revenue, margin, profit and cash" loading="lazy"><b>Business plan</b><span>A full plan for lenders and investors, with the numbers taken from the forecast.</span></button>
+          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=42" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
         </div>
       </div>
 
@@ -975,7 +975,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <div>
             <div class="eyebrow">Results against target</div>
             <div class="chart-box" id="gl-bullets"></div>
-            <p class="help" style="margin:4px 0 0">The bar is the actual. The red mark is the target: the budget where there is one, otherwise last year, and for cash the opening balance. Shaded bands show up to 80% of target, 80 to 100%, and beyond. For operating costs, lower is better.</p>
+            <p class="help" style="margin:4px 0 0">The bar is the actual. The orange mark is the target: the budget where there is one, otherwise last year, and for cash the opening balance. Shaded bands show up to 80% of target, 80 to 100%, and beyond. For operating costs, lower is better.</p>
           </div>
         </div>
       </div>
@@ -3528,7 +3528,7 @@ function renderCostLines(cur, cmp) {
   $("costlines").innerHTML = `<div class="hbars">${h}</div>`;
   $("costlines-note").textContent = `Costs before tax took ${(totC * 100).toFixed(1)} of every 100 of revenue${totP !== null ? `, against ${(totP * 100).toFixed(1)} in ${S.cmp}` : ""}. Solid bars are ${S.cur}${cmp ? `, faint bars ${S.cmp}. A red change means the line took a bigger share of revenue` : ""}.`;
 }
-const PDF_SEG = [[91, 130, 176], [192, 138, 43], [110, 133, 64], [89, 89, 89], [154, 165, 177], [166, 71, 59], [217, 188, 128], [63, 138, 92]];
+const PDF_SEG = [[79, 109, 138], [212, 154, 58], [110, 133, 64], [36, 49, 58], [167, 176, 184], [200, 84, 46], [217, 195, 143], [46, 125, 79]];
 const PDF_ST = { good: [47, 122, 77], warn: [154, 106, 18], bad: [178, 58, 44] };
 const PDF_ZONE = { good: [208, 230, 214], warn: [240, 225, 196], bad: [240, 208, 202] };
 function pdfScorecard(doc, X, Y, Wd, cur, cmp) {
@@ -3538,7 +3538,7 @@ function pdfScorecard(doc, X, Y, Wd, cur, cmp) {
   let lx = X;
   for (const [k, l] of [["good", "Healthy"], ["warn", "Watch"], ["bad", "Act"]]) { doc.setFillColor(...PDF_ZONE[k]); doc.rect(lx, Y - 2.2, 4, 2.4, "F"); doc.text(l, lx + 5, Y); lx += 7 + doc.getTextWidth(l); }
   doc.setFillColor(...PC.brand); doc.circle(lx + 1.3, Y - 1, 1.3, "F"); doc.text(plain(S.cur), lx + 3.6, Y); lx += 7 + doc.getTextWidth(plain(S.cur));
-  if (cmp) { doc.setDrawColor(120, 112, 105); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(lx + 1.1, Y - 1, 1.05, "FD"); doc.text(plain(S.cmp), lx + 3.4, Y); }
+  if (cmp) { doc.setDrawColor(110, 120, 130); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(lx + 1.1, Y - 1, 1.05, "FD"); doc.text(plain(S.cmp), lx + 3.4, Y); }
   doc.setFont("helvetica", "bold"); doc.setTextColor(0, 0, 0);
   doc.text(plain(S.cur), X + Wd - 36, Y + 6, { align: "right" }); if (cmp) doc.text(plain(S.cmp), X + Wd - 18, Y + 6, { align: "right" }); doc.text("Status", X + Wd - 15, Y + 6);
   let yy = Y + 10;
@@ -3547,7 +3547,7 @@ function pdfScorecard(doc, X, Y, Wd, cur, cmp) {
     doc.setFont("helvetica", "bold"); doc.setFontSize(7.4); doc.setTextColor(0, 0, 0); doc.text(plain(d.l), X, yy + 1.2);
     doc.setFont("helvetica", "normal"); doc.setFontSize(5.9); doc.setTextColor(100, 100, 100); doc.text(plain(d.bench), X, yy + 4.2);
     for (const z of scoreZones(d)) { doc.setFillColor(...PDF_ZONE[z.st]); doc.rect(tx + z.a * tw, yy - 0.8, (z.b - z.a) * tw, 2.8, "F"); }
-    if (c !== null) { doc.setDrawColor(120, 112, 105); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(tx + scPos(d, c) * tw, yy + 0.6, 1.05, "FD"); }
+    if (c !== null) { doc.setDrawColor(110, 120, 130); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(tx + scPos(d, c) * tw, yy + 0.6, 1.05, "FD"); }
     if (v !== null) { doc.setFillColor(...PC.brand); doc.circle(tx + scPos(d, v) * tw, yy + 0.6, 1.4, "F"); }
     doc.setFontSize(7.4); doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "bold"); doc.text(plain(ratioFmt(d, v)), X + Wd - 36, yy + 1.4, { align: "right" });
     doc.setFont("helvetica", "normal"); doc.setTextColor(90, 90, 90); if (cmp) doc.text(plain(ratioFmt(d, c)), X + Wd - 18, yy + 1.4, { align: "right" });
@@ -3755,12 +3755,12 @@ function bulletsSVG(rows, aria) {
     const good = tgt === null ? true : r.dir > 0 ? Math.abs(r.a) >= tgt : Math.abs(r.a) <= tgt;
     svg += `<rect x="${left}" y="${yy + 10}" width="${Math.max(1, x(Math.abs(r.a)) - left).toFixed(1)}" height="8" fill="${r.a < 0 ? "var(--neg)" : "var(--total)"}"><title>${esc(r.l)}: ${esc(amt(r.a))}</title></rect>`;
     if (r.p !== null && r.p !== r.t) svg += `<rect x="${(x(Math.abs(r.p)) - 1).toFixed(1)}" y="${yy + 7}" width="2" height="14" fill="var(--muted)"><title>${esc(S.cmp)}: ${esc(amt(r.p))}</title></rect>`;
-    if (tgt !== null) svg += `<rect x="${(x(tgt) - 1.5).toFixed(1)}" y="${yy + 2}" width="3" height="24" fill="var(--accent)"><title>${esc(r.tl)}: ${esc(amt(r.t))}</title></rect>`;
+    if (tgt !== null) svg += `<rect x="${(x(tgt) - 1.5).toFixed(1)}" y="${yy + 2}" width="3" height="24" fill="var(--brand)"><title>${esc(r.tl)}: ${esc(amt(r.t))}</title></rect>`;
     svg += `<text x="${W - right + 8}" y="${yy + 17}" fill="${tgt === null ? "var(--ink)" : good ? "var(--pos)" : "var(--neg)"}" font-weight="600" style="font-variant-numeric:tabular-nums">${esc(amt(r.a))}</text>`;
   });
   const ly = H - 8;
   svg += `<rect x="${left}" y="${ly - 8}" width="14" height="6" fill="var(--total)"/><text x="${left + 18}" y="${ly - 2}" fill="var(--muted)">Actual</text>`;
-  svg += `<rect x="${left + 70}" y="${ly - 10}" width="3" height="11" fill="var(--accent)"/><text x="${left + 78}" y="${ly - 2}" fill="var(--muted)">${esc(rows[0] && rows[0].tl ? rows[0].tl : "Target")}</text>`;
+  svg += `<rect x="${left + 70}" y="${ly - 10}" width="3" height="11" fill="var(--brand)"/><text x="${left + 78}" y="${ly - 2}" fill="var(--muted)">${esc(rows[0] && rows[0].tl ? rows[0].tl : "Target")}</text>`;
   if (rows.some(r => r.p !== null && r.p !== r.t)) svg += `<rect x="${left + 160}" y="${ly - 9}" width="2" height="9" fill="var(--muted)"/><text x="${left + 167}" y="${ly - 2}" fill="var(--muted)">${esc(S.cmp)}</text>`;
   return svg + `</svg>`;
 }
@@ -4025,8 +4025,8 @@ function footballSVG(rows, mark, aria) {
     svg += `<text x="${(x2 + 5).toFixed(1)}" y="${yy + 23}" fill="var(--muted)" font-size="10.5" style="font-variant-numeric:tabular-nums">${esc(amt(r.hi))}</text>`;
   });
   if (mark !== null) {
-    svg += `<line x1="${x(mark).toFixed(1)}" x2="${x(mark).toFixed(1)}" y1="${top - 4}" y2="${H - 26}" stroke="var(--accent)" stroke-width="2.5"/>`;
-    svg += `<text x="${x(mark).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--accent)" font-weight="600" font-size="11.5" style="font-variant-numeric:tabular-nums">DCF base case ${esc(amt(mark))}</text>`;
+    svg += `<line x1="${x(mark).toFixed(1)}" x2="${x(mark).toFixed(1)}" y1="${top - 4}" y2="${H - 26}" stroke="var(--brand)" stroke-width="2.5"/>`;
+    svg += `<text x="${x(mark).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--brand)" font-weight="600" font-size="11.5" style="font-variant-numeric:tabular-nums">DCF base case ${esc(amt(mark))}</text>`;
   }
   return svg + `</svg>`;
 }
@@ -5001,7 +5001,7 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- PDF ---------- */
-const PC = { brand: [156, 61, 39], steel: [181, 168, 157], green: [62, 125, 80], red: [196, 69, 46], sand: [217, 188, 128], ink: [35, 31, 28] };
+const PC = { brand: [36, 49, 58], accent: [200, 84, 46], steel: [188, 196, 203], green: [46, 125, 79], red: [180, 35, 24], sand: [217, 188, 128], ink: [36, 49, 58] };
 function pdfWaterfall(doc, X, Y, Wd, Ht, title, start, steps, end) {
   const plain = s => String(s).replace(/−/g, "-");
   doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(0, 0, 0); doc.text(plain(title), X, Y);
@@ -5028,7 +5028,7 @@ function pdfWaterfall(doc, X, Y, Wd, Ht, title, start, steps, end) {
     doc.text(lines, x + bw / 2, bot + 3.2, { align: "center" });
   });
   doc.setFontSize(6); doc.setTextColor(90, 90, 90);
-  doc.text("Totals in charcoal. Increases in green, decreases in red.", X, Y + Ht - 1);
+  doc.text("Totals in slate. Increases in green, decreases in red.", X, Y + Ht - 1);
   doc.setTextColor(0, 0, 0);
 }
 function pdfGrouped(doc, X, Y, Wd, Ht, title, cur, cmp, bud) {
@@ -5227,27 +5227,27 @@ async function exportPDF(only) {
   // At a glance: one page that answers what happened, what to worry about and what to do
   { const g = glance(cur, cmp, bud, cf);
     heading("At a glance");
-    doc.setFillColor(...PC.brand); doc.rect(M, y - 3.5, 1.2, 13, "F");
+    doc.setFillColor(...PC.accent); doc.rect(M, y - 3.5, 1.2, 13, "F");
     font("normal", 11); const ml = doc.splitTextToSize(plain(g.msg), R - M - 6); doc.text(ml, M + 4, y); y += ml.length * 5 + 5;
     /* tiles */
     const tiles = [["Revenue", amt(cur.rev), cmp && cmp.rev ? `${cur.rev >= cmp.rev ? "+" : "-"}${Math.abs((cur.rev / cmp.rev - 1) * 100).toFixed(1)}% vs ${S.cmp}` : ""], ["Gross margin", pct(cur.rev ? cur.gp / cur.rev : null), cmp && cmp.rev ? `was ${pct(cmp.gp / cmp.rev)}` : ""], ["Net profit", amt(cur.np), bud ? `budget ${amt(bud.np)}` : cmp ? `was ${amt(cmp.np)}` : ""], ["Cash and bank", amt(cf ? cf.closeCalc : cur.cash), cf ? `opening ${amt(cf.openCash)}` : ""]];
     const tw4 = (R - M - 9) / 4;
-    tiles.forEach(([l, v, sub], i) => { const x0 = M + i * (tw4 + 3); doc.setFillColor(...PC.brand); doc.rect(x0, y, tw4, 0.8, "F"); doc.setDrawColor(226, 220, 214); doc.setLineWidth(0.2); doc.rect(x0, y, tw4, 19); font("bold", 7); doc.setTextColor(90, 90, 90); doc.text(plain(l.toUpperCase()), x0 + 3, y + 5); doc.setTextColor(0, 0, 0); font("bold", 14); doc.text(plain(v), x0 + 3, y + 12.5); font("normal", 7); doc.setTextColor(90, 90, 90); doc.text(plain(sub), x0 + 3, y + 16.8); doc.setTextColor(0, 0, 0); });
+    tiles.forEach(([l, v, sub], i) => { const x0 = M + i * (tw4 + 3); doc.setFillColor(...PC.brand); doc.rect(x0, y, tw4, 0.8, "F"); doc.setDrawColor(220, 224, 230); doc.setLineWidth(0.2); doc.rect(x0, y, tw4, 19); font("bold", 7); doc.setTextColor(90, 90, 90); doc.text(plain(l.toUpperCase()), x0 + 3, y + 5); doc.setTextColor(0, 0, 0); font("bold", 14); doc.text(plain(v), x0 + 3, y + 12.5); font("normal", 7); doc.setTextColor(90, 90, 90); doc.text(plain(sub), x0 + 3, y + 16.8); doc.setTextColor(0, 0, 0); });
     doc.setDrawColor(0, 0, 0); y += 25;
     /* bullet charts */
     font("bold", 9); doc.text(plain(`Results against ${bud ? "budget" : cmp ? S.cmp : "target"}, ${unitText()}`), M, y); y += 3;
     const bl = g.bullets, bx0 = M + 38, bw0 = R - M - 38 - 22, mx = Math.max(1, ...bl.flatMap(r => [r.a, r.t, r.p].filter(v => v !== null && isFinite(v)).map(Math.abs))) * 1.08, X = v => bx0 + Math.max(0, v) / mx * bw0;
     bl.forEach((r, i) => { const yy = y + i * 8.5, tgt = r.t !== null && isFinite(r.t) ? Math.abs(r.t) : null;
       font("normal", 8.4); doc.text(plain(r.l), bx0 - 3, yy + 4.6, { align: "right" });
-      doc.setFillColor(240, 235, 230); doc.rect(bx0, yy + 1, bw0, 5.6, "F");
-      if (tgt) { doc.setFillColor(222, 214, 206); doc.rect(bx0, yy + 1, X(tgt * (r.dir > 0 ? 1 : 1.2)) - bx0, 5.6, "F"); doc.setFillColor(200, 189, 179); doc.rect(bx0, yy + 1, X(tgt * (r.dir > 0 ? 0.8 : 1)) - bx0, 5.6, "F"); }
+      doc.setFillColor(238, 241, 244); doc.rect(bx0, yy + 1, bw0, 5.6, "F");
+      if (tgt) { doc.setFillColor(218, 223, 229); doc.rect(bx0, yy + 1, X(tgt * (r.dir > 0 ? 1 : 1.2)) - bx0, 5.6, "F"); doc.setFillColor(193, 201, 209); doc.rect(bx0, yy + 1, X(tgt * (r.dir > 0 ? 0.8 : 1)) - bx0, 5.6, "F"); }
       doc.setFillColor(...(r.a < 0 ? PC.red : PC.ink)); doc.rect(bx0, yy + 2.8, Math.max(0.4, X(Math.abs(r.a)) - bx0), 2, "F");
-      if (r.p !== null && r.p !== r.t) { doc.setFillColor(110, 104, 98); doc.rect(X(Math.abs(r.p)) - 0.3, yy + 1.9, 0.6, 3.8, "F"); }
-      if (tgt !== null) { doc.setFillColor(...PC.brand); doc.rect(X(tgt) - 0.5, yy + 0.4, 1, 6.8, "F"); }
+      if (r.p !== null && r.p !== r.t) { doc.setFillColor(100, 110, 120); doc.rect(X(Math.abs(r.p)) - 0.3, yy + 1.9, 0.6, 3.8, "F"); }
+      if (tgt !== null) { doc.setFillColor(...PC.accent); doc.rect(X(tgt) - 0.5, yy + 0.4, 1, 6.8, "F"); }
       const good = tgt === null || (r.dir > 0 ? Math.abs(r.a) >= tgt : Math.abs(r.a) <= tgt);
       font("bold", 8.4); doc.setTextColor(...(good ? PC.green : PC.red)); doc.text(plain(amt(r.a)), R, yy + 4.6, { align: "right" }); doc.setTextColor(0, 0, 0); });
     y += bl.length * 8.5 + 1;
-    font("normal", 6.8); doc.setTextColor(90, 90, 90); doc.text(plain(`Bar: actual. Red mark: ${bud ? "budget" : cmp ? S.cmp : "target"}${cmp && bud ? `. Grey tick: ${S.cmp}` : ""}. Bands: up to 80% of target, 80 to 100%, beyond. For operating costs lower is better.`), M, y + 2); doc.setTextColor(0, 0, 0); y += 7;
+    font("normal", 6.8); doc.setTextColor(90, 90, 90); doc.text(plain(`Bar: actual. Orange mark: ${bud ? "budget" : cmp ? S.cmp : "target"}${cmp && bud ? `. Grey tick: ${S.cmp}` : ""}. Bands: up to 80% of target, 80 to 100%, beyond. For operating costs lower is better.`), M, y + 2); doc.setTextColor(0, 0, 0); y += 7;
     /* two small charts */
     const cw2 = (R - M - 8) / 2, ch2 = 56, basel = bud || cmp, basellbl = bud ? (S.bud || "Budget") : S.cmp;
     if (basel) pdfWaterfall(doc, M, y, cw2, ch2, `What moved net profit (vs ${plain(bud ? "budget" : S.cmp)})`, { l: bud ? "Budget" : S.cmp, v: basel.np }, bridgeSteps(cur, basel).map((x, i) => ({ ...x, l: ["Revenue", "Cost of sales", "Staff", "Selling", "Admin", "Deprec.", "Other inc.", "Finance", "Tax"][i] || x.l })), { l: S.cur, v: cur.np });
@@ -5257,7 +5257,7 @@ async function exportPDF(only) {
     const colW = (R - M - 10) / 2, y0 = y;
     font("bold", 9.5); doc.text("What to watch", M, y); doc.text("Next steps", M + colW + 10, y); y += 5;
     let ya = y, yb = y;
-    for (const w of (g.watch.length ? g.watch : [{ st: "good", t: "No ratio is outside its guide this period." }])) { doc.setFillColor(...(w.st === "bad" ? PC.red : w.st === "warn" ? [201, 151, 58] : PC.green)); doc.circle(M + 1.2, ya - 1.1, 1, "F"); font("normal", 8.6); const ls = doc.splitTextToSize(plain(w.t), colW - 5); doc.text(ls, M + 4, ya); ya += ls.length * 3.9 + 1.6; }
+    for (const w of (g.watch.length ? g.watch : [{ st: "good", t: "No ratio is outside its guide this period." }])) { doc.setFillColor(...(w.st === "bad" ? PC.red : w.st === "warn" ? [212, 154, 58] : PC.green)); doc.circle(M + 1.2, ya - 1.1, 1, "F"); font("normal", 8.6); const ls = doc.splitTextToSize(plain(w.t), colW - 5); doc.text(ls, M + 4, ya); ya += ls.length * 3.9 + 1.6; }
     glNext(g).forEach((t, i) => { font("bold", 8.6); doc.text(String(i + 1) + ".", M + colW + 10, yb); font("normal", 8.6); const ls = doc.splitTextToSize(plain(t), colW - 6); doc.text(ls, M + colW + 15, yb); yb += ls.length * 3.9 + 1.6; });
     y = Math.max(ya, yb) + 2;
     doc.addPage(); y = 20;
@@ -5508,9 +5508,9 @@ async function exportPDF(only) {
       a -= a % 3; z += 2 - z % 3;
       const n = z - a + 1, labW = 56, cw = (R - M - labW) / n, rh = 7.5, gh = 12 + gm.length * rh + 4;
       ensure(gh + 8);
-      const top = y + 10, x0 = M + labW, GC = [[156, 61, 39], [79, 109, 138], [84, 130, 53], [201, 151, 58], [122, 90, 140], [59, 53, 49], [140, 130, 121]];
+      const top = y + 10, x0 = M + labW, GC = [[36, 49, 58], [200, 84, 46], [79, 109, 138], [84, 130, 53], [212, 154, 58], [122, 90, 140], [140, 150, 160]];
       for (let i = 0; i < n; i += 3) {
-        if ((i / 3) % 2 === 0) { doc.setFillColor(243, 238, 233); doc.rect(x0 + i * cw, y, cw * 3, gh - 2, "F"); }
+        if ((i / 3) % 2 === 0) { doc.setFillColor(238, 241, 244); doc.rect(x0 + i * cw, y, cw * 3, gh - 2, "F"); }
         font("bold", 8); doc.setTextColor(0, 0, 0); doc.text(`Q${Math.floor(((a + i) % 12) / 3) + 1} ${Math.floor((a + i) / 12)}`, x0 + (i + 1.5) * cw, y + 4.5, { align: "center" });
       }
       if (cw >= 3.5) { font("normal", 6.5); doc.setTextColor(90, 90, 90); for (let i = 0; i < n; i++) doc.text(MONTHS[(a + i) % 12].slice(0, cw >= 9 ? 3 : 1), x0 + (i + 0.5) * cw, y + 8.5, { align: "center" }); doc.setTextColor(0, 0, 0); }
@@ -5519,7 +5519,7 @@ async function exportPDF(only) {
         font("normal", 8.2); const lab = doc.splitTextToSize(plain(m.l || "Untitled"), labW - 3); doc.text(lab[0] + (lab.length > 1 ? "..." : ""), M, yy + 4.3);
         doc.setFillColor(c[0], c[1], c[2]); doc.roundedRect(x0 + s0 * cw + 0.4, yy + 1.2, Math.max(1.5, (e0 - s0 + 1) * cw - 0.8), 4.4, 0.8, 0.8, "F");
         if (m.o) { const inW = (e0 - s0 + 1) * cw, tw = doc.getTextWidth(plain(m.o)) * 0.85; font("normal", 7); if (tw + 4 < inW) { doc.setTextColor(255, 255, 255); doc.text(plain(m.o), x0 + s0 * cw + 2, yy + 4.2); doc.setTextColor(0, 0, 0); } else if (x0 + (e0 + 1) * cw + 2 + tw < R) { doc.setTextColor(90, 90, 90); doc.text(plain(m.o), x0 + (e0 + 1) * cw + 1.5, yy + 4.2); doc.setTextColor(0, 0, 0); } }
-        doc.setDrawColor(226, 220, 214); doc.setLineWidth(0.1); doc.line(M, yy + rh - 0.6, R, yy + rh - 0.6); doc.setDrawColor(0, 0, 0);
+        doc.setDrawColor(220, 224, 230); doc.setLineWidth(0.1); doc.line(M, yy + rh - 0.6, R, yy + rh - 0.6); doc.setDrawColor(0, 0, 0);
       });
       y += gh + 6;
     }
@@ -5665,7 +5665,7 @@ function xlBook({ company, title, period, unit, fs = false, draft = false, statu
     if (tag === "t2") { st.font.sz = 12; st.font.bold = true; }
     if (tag === "t3" || tag === "note") { st.font.italic = true; st.font.color = { rgb: "595959" }; }
     if (tag === "head" || tag === "colhead") { st.font.bold = true; st.border = { bottom: thin }; st.alignment.wrapText = true; }
-    if (tag === "head") st.fill = { patternType: "solid", fgColor: { rgb: "F3EEE9" } };
+    if (tag === "head") st.fill = { patternType: "solid", fgColor: { rgb: "EEF1F4" } };
     if (tag === "sec") { st.font.bold = true; st.font.sz = 11; }
     if (tag === "grp") st.font.italic = true;
     if (tag === "b" || tag === "sub" || tag === "total") st.font.bold = true;
@@ -5831,7 +5831,7 @@ async function exportXLSX(only) {
     X.sheet(tx, "Business plan", [110], { noHead: true, unit: "", desc: "The written plan" });
     X.sheet([["", S.currency], xr("b", ["Funding sought", R0(f.amount || 0)]), ["Form", BP_TYPE[f.type] || ""], [], xr("colhead", ["Use of funds", S.currency])].concat((f.uses || []).filter(u => u.l || u.v).map(u => [u.l, R0(u.v || 0)])).concat([xr("total", ["Total", R0(N.usesTot)]), [], xr("colhead", ["Debt service cover", ...N.labels.slice(1)]), ["Cash available for debt", ...N.dscr.map(d => R0(d.avail))], ["Existing interest and repayments", ...N.dscr.map(d => R0(d.exist))], ["New loan payments", ...N.dscr.map(d => R0(d.add))], xr("b", ["Cover (times)", ...N.dscr.map(d => d.ratio === null ? "" : { v: d.ratio, z: XL.x })])]), "Funding", [40, 18, 16, 16], { desc: "Funding sought, use of funds and debt cover" });
     X.sheet([["Risk", "How we manage it"]].concat((b.risks || []).filter(r => r.r || r.m).map(r => xr("text", [r.r, r.m]))), "Risks", [60, 70], { unit: "", desc: "Main risks and how they are managed" });
-    { const ms = msList(), gm = ms.filter(m => ymOk(m.s)), GX = ["9C3D27", "4F6D8A", "548235", "C9973A", "7A5A8C", "3B3531", "8C8279"];
+    { const ms = msList(), gm = ms.filter(m => ymOk(m.s)), GX = ["24313A", "C8542E", "4F6D8A", "548235", "D49A3A", "7A5A8C", "8C96A0"];
       let a = 0, z = -1;
       if (gm.length) { a = Math.min(...gm.map(m => ymIdx(m.s))); z = Math.max(...gm.map(m => ymIdx(m.e))); a -= a % 3; z += 2 - z % 3; }
       const months = []; for (let i = a; i <= z; i++) months.push(i);
@@ -7828,9 +7828,9 @@ document.addEventListener("click", e => {
 /* ---------- PowerPoint decks: a pitchbook for lenders and investors, and an internal presentation for owners and the board ----------
    Built in the browser with PptxGenJS, so every chart and table stays editable in PowerPoint. The structure follows the
    usual pitchbook order (summary, company, forecast, liquidity, valuation, next steps, appendix) and the
-   "introduction, body, conclusion" shape of a management presentation, in the Acivaz imigongo red on charcoal. */
+   "introduction, body, conclusion" shape of a management presentation, in the Acivaz slate with a terracotta accent. */
 async function loadPptx() { if (!window.PptxGenJS) await loadScript("vendor/pptxgen.bundle.js"); if (!window.PptxGenJS) throw new Error("PptxGenJS did not load"); }
-const DK = { brand: "9C3D27", brandL: "E0866B", soft: "F6E8E3", ink: "231F1C", paper: "F5F2EE", stone: "B5A89D", muted: "655D56", line: "DCD4CC", green: "3E7D50", red: "C4452E", ochre: "C9973A", slate: "4F6D8A", olive: "6E8540", head: "Georgia", body: "Arial" };
+const DK = { brand: "C8542E", brandL: "E8825F", soft: "E6EAEE", ink: "24313A", paper: "F2F3F5", stone: "BCC4CB", muted: "5C6670", line: "D5DAE0", green: "2E7D4F", red: "B42318", ochre: "D49A3A", slate: "4F6D8A", olive: "6E8540", head: "Georgia", body: "Arial" };
 const dkText = t => String(t ?? "").replace(/\s+/g, " ").trim();
 /* Text from the business plan, without starter placeholders still in brackets */
 const dkPlan = (t, n = 2) => { const out = []; for (const x of String(t || "").trim().split(/(?<=[.!?])\s+/)) { if (!x || /\[/.test(x)) continue; out.push(x); if (out.length >= n) break; } return out.join(" "); };
@@ -7862,9 +7862,9 @@ function deckBuild(kind) {
     mark(s, 0.9, 1.25, 0.55);
     s.addText(co, { x: 0.9, y: 2.2, w: 11, h: 1.1, fontFace: DK.head, fontSize: 42, bold: true, color: "FFFFFF", margin: 0 });
     s.addText(title, { x: 0.9, y: 3.3, w: 11, h: 0.6, fontFace: DK.head, fontSize: 24, color: DK.brandL, margin: 0 });
-    s.addText(sub, { x: 0.9, y: 4.0, w: 11, h: 0.5, fontFace: DK.body, fontSize: 14, color: "D9D0C8", margin: 0 });
-    s.addText([{ text: forWho ? `Prepared for ${forWho}` : "Prepared by management", options: { breakLine: true } }, { text: when }], { x: 0.9, y: 5.3, w: 7, h: 0.8, fontFace: DK.body, fontSize: 12, color: "D9D0C8", margin: 0, valign: "top" });
-    s.addText("Strictly private and confidential", { x: 7.4, y: 6.6, w: 5.1, h: 0.35, fontFace: DK.body, fontSize: 10, color: "A89E96", align: "right", margin: 0 });
+    s.addText(sub, { x: 0.9, y: 4.0, w: 11, h: 0.5, fontFace: DK.body, fontSize: 14, color: "C3CDD6", margin: 0 });
+    s.addText([{ text: forWho ? `Prepared for ${forWho}` : "Prepared by management", options: { breakLine: true } }, { text: when }], { x: 0.9, y: 5.3, w: 7, h: 0.8, fontFace: DK.body, fontSize: 12, color: "C3CDD6", margin: 0, valign: "top" });
+    s.addText("Strictly private and confidential", { x: 7.4, y: 6.6, w: 5.1, h: 0.35, fontFace: DK.body, fontSize: 10, color: "9AA5AF", align: "right", margin: 0 });
     page++; return s;
   };
   const divider = (n) => {
@@ -7890,7 +7890,7 @@ function deckBuild(kind) {
   };
   const box = (s, x, y, w, h, head, body, opt = {}) => {
     s.addShape(ST.rect, { x, y, w, h: 0.42, fill: { color: opt.dark === false ? DK.soft : DK.ink }, line: { type: "none" } });
-    s.addText(head, { x: x + 0.15, y, w: w - 0.3, h: 0.42, fontFace: DK.body, fontSize: 12, bold: true, color: opt.dark === false ? DK.brand : "FFFFFF", margin: 0, valign: "middle" });
+    s.addText(head, { x: x + 0.15, y, w: w - 0.3, h: 0.42, fontFace: DK.body, fontSize: 12, bold: true, color: opt.dark === false ? DK.ink : "FFFFFF", margin: 0, valign: "middle" });
     s.addShape(ST.rect, { x, y: y + 0.42, w, h: h - 0.42, fill: { color: "FFFFFF" }, line: { color: DK.line, width: 0.75 } });
     if (body) s.addText(body, { x: x + 0.15, y: y + 0.55, w: w - 0.3, h: h - 0.65, fontFace: DK.body, fontSize: opt.fs || 12, color: DK.ink, valign: "top", margin: 0, paraSpaceAfter: 6 });
   };
@@ -7906,7 +7906,7 @@ function deckBuild(kind) {
       if (sub) s.addText(sub, { x: x + 0.15, y: y + 0.83, w: w - 0.3, h: 0.25, fontFace: DK.body, fontSize: 9.5, color: DK.muted, margin: 0 });
     });
   };
-  /* tables: header row in charcoal, totals bold with a rule above */
+  /* tables: header row in slate, totals bold with a rule above */
   const table = (s, head, rows, o) => {
     const fs = o.fs || 11, al = i => o.align ? (o.align[i] === "l" ? "left" : "right") : i ? "right" : "left";
     const hd = head.map((h, i) => ({ text: h, options: { bold: true, color: "FFFFFF", fill: { color: DK.ink }, align: al(i) } }));
@@ -8025,7 +8025,7 @@ function deckBuild(kind) {
       { x: 0.6, y: 2.0, w: 6.6, colW: [2.1].concat(Array(5).fill(0.9)), fs: 10, rowH: 0.3 });
     const gs = [-2, -1, 0, 1, 2].map(d => m.val.tg + d), ws = [-4, -2, 0, 2, 4].map(d => m.val.wacc + d);
     const grid = ws.map(w => gs.map(gg => dcf(years, m, w, gg).equity)), flat = grid.flat().filter(v => v !== null), gl = Math.min(...flat), gh = Math.max(...flat);
-    const shade = v => { if (v === null || !(gh > gl)) return "FFFFFF"; const t = (v - gl) / (gh - gl), a = [246, 232, 227], z = [196, 128, 110]; return a.map((c, i) => Math.round(c + (z[i] - c) * t).toString(16).padStart(2, "0")).join("").toUpperCase(); };
+    const shade = v => { if (v === null || !(gh > gl)) return "FFFFFF"; const t = (v - gl) / (gh - gl), a = [238, 241, 244], z = [143, 163, 179]; return a.map((c, i) => Math.round(c + (z[i] - c) * t).toString(16).padStart(2, "0")).join("").toUpperCase(); };
     s.addText("Equity value: discount rate (rows) by long-term growth (columns)", { x: 7.45, y: 1.95, w: 5.28, h: 0.3, fontFace: DK.body, fontSize: 10, bold: true, color: DK.ink, margin: 0 });
     table(s, ["WACC"].concat(gs.map(x => x + "%")), ws.map((w, wi) => [{ text: w + "%" }].concat(grid[wi].map((v, gi) => ({ text: v === null ? "–" : amt(v), fill: shade(v), color: w === m.val.wacc && gs[gi] === m.val.tg ? DK.brand : DK.ink })))), { x: 7.45, y: 2.3, w: 5.28, colW: [0.88].concat(Array(5).fill(0.88)), fs: 10, rowH: 0.34 });
     table(s, ["Assumption", ""], [["Discount rate (WACC)", m.val.wacc + "%"], [`Long-term growth after year ${NY}`, m.val.tg + "%"], ["EV/EBITDA cross-check", `${m.val.multLo}x to ${m.val.multHi}x`], ["Tax rate", m.tax + "%"]], { x: 7.45, y: 4.65, w: 5.28, colW: [3.5, 1.78], fs: 10.5, rowH: 0.3 });
@@ -8065,7 +8065,7 @@ function deckBuild(kind) {
     }
     s = slide("Where each 100 of income went", 1, "Each cost as a share of revenue plus other income. The last block is what was left as net profit.");
     const rowsC = [{ l: S.cur, r: cur }].concat(cmp ? [{ l: S.cmp, r: cmp }] : []).concat(bud ? [{ l: "Budget", r: bud }] : []);
-    const segCol = [DK.slate, DK.ochre, DK.olive, "4A4440", "A89B90", DK.brand, "D9BC80", DK.green];
+    const segCol = [DK.slate, DK.ochre, DK.olive, DK.ink, "A7B0B8", DK.brand, "D9C38F", DK.green];
     s.addChart(CT.bar, COST_SEGS.map(([k, l], si) => ({ name: l, labels: rowsC.map(x => x.l), values: rowsC.map(x => Math.round(costShares(x.r)[si] * 1000) / 10) })),
       { ...axis, x: 0.6, y: 1.95, w: 12.13, h: 4.8, barDir: "bar", barGrouping: "stacked", chartColors: segCol.slice(0, COST_SEGS.length), showLegend: true, legendPos: "b", showValue: true, dataLabelFormatCode: "0.0", dataLabelColor: "FFFFFF", dataLabelFontSize: 8, catAxisOrientation: "maxMin", valAxisMaxVal: 100, barGapWidthPct: 45 });
     if (cf) {
