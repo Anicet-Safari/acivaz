@@ -22,7 +22,7 @@ What the reports contain:
 - **Financial statements** in the IFRS for SMEs format: profit or loss, financial position, changes in equity and cash flows, with numbered notes, accounting policies, year-end disclosures, a directors' report and an approval page (Law N° 007/2021 governing companies), plus cash flow workings for the reviewer
 - **Management report**: key figures, charts that explain each movement, a ratio scorecard and a commentary draft
 
-**More tools:** Books (sales, purchases, bank and VAT under RRA rules), a three-year forecast in three scenarios, a monthly budget, a valuation, loan and project schedules, and a business plan.
+**More tools:** Books (sales, purchases, bank and VAT under RRA rules), a five-year forecast in three scenarios side by side, a monthly budget with break-even, a valuation with a sensitivity heatmap, multiples cross-check and football field, loan and project schedules, a business plan, and PowerPoint decks: a pitchbook for lenders and investors and an internal presentation for the board.
 
 Acivaz prepares and checks the pack. Professional review, signing by the directors and any assessment of compliance remain separate steps.
 

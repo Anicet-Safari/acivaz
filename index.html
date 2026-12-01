@@ -9,13 +9,13 @@
 <meta property="og:title" content="Acivaz: turn your trial balance into a professional financial reporting pack">
 <meta property="og:description" content="Draft financial statements, notes and management reports for each client and period, with adjustments, a review checklist and PDF or Excel export. Free for 30 days.">
 <meta property="og:url" content="https://anicet-safari.github.io/acivaz/">
-<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-3.png">
-<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-3.png">
+<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-4.png">
+<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-4.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Acivaz: turn your trial balance into a professional financial reporting pack. A statements cover page and a page of management report charts.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1F3A5F">
+<meta name="theme-color" content="#231F1C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Acivaz">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,29 +27,33 @@
 <script src="vendor/xlsx.bundle.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <style>
-/* Layout: a set of management accounts from a good firm. White paper on a cool grey desk, navy as the house colour, ruled tables (single rule above subtotals, double rule under totals), serif headings like an annual report. Charts use a distinct palette: green up, brick red down, steel and ochre for comparisons. */
+/* Layout: a set of management accounts from a good firm. White paper on a cool grey desk, imigongo red as the house colour on charcoal ink, ruled tables (single rule above subtotals, double rule under totals), serif headings like an annual report. Charts use a distinct palette: green up, brick red down, steel and ochre for comparisons. */
 :root {
-  --bg: #F3F5F8;
+  /* Acivaz signature: imigongo red on charcoal ink, warm paper */
+  --brand: #9C3D27;
+  --charcoal: #231F1C;
+  --bg: #F5F2EE;
   --surface: #FFFFFF;
-  --ink: #141A22;
-  --muted: #5B6573;
-  --line: #D6DBE2;
-  --line-soft: #E8EBF0;
-  --accent: #1F3A5F;
+  --ink: #1E1A17;
+  --muted: #655D56;
+  --line: #DCD4CC;
+  --line-soft: #ECE6E0;
+  --accent: #9C3D27;
   --accent-ink: #FFFFFF;
-  --accent-soft: #E7EDF5;
+  --accent-soft: #F6E8E3;
+  --total: #3B3531;
   --good: #2F7A4D;
   --good-soft: #E8F3EC;
   --warn: #9A6A12;
   --warn-soft: #F7EFDD;
   --bad: #B23A2C;
   --bad-soft: #F8E7E4;
-  --bar-total: #9DB3CC;
-  --bar-ghost: #C9A55E;
-  --pos: #3F8A5C;
-  --neg: #C0503F;
-  --seg1: #5B82B0; --seg2: #C08A2B; --seg3: #6E8540; --seg4: #595959; --seg5: #9AA5B1; --seg6: #A6473B; --seg7: #D9BC80;
-  --g1: #1F3A5F; --g2: #2E75B6; --g3: #548235; --g4: #C55A11; --g5: #BF9000; --g6: #9E2A2B; --g7: #595959;
+  --bar-total: #B5A89D;
+  --bar-ghost: #C9973A;
+  --pos: #3E7D50;
+  --neg: #C4452E;
+  --seg1: #4F6D8A; --seg2: #C9973A; --seg3: #6E8540; --seg4: #4A4440; --seg5: #A89B90; --seg6: #9C3D27; --seg7: #D9BC80;
+  --g1: #9C3D27; --g2: #4F6D8A; --g3: #548235; --g4: #C9973A; --g5: #7A5A8C; --g6: #3B3531; --g7: #8C8279;
   --font-display: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -57,22 +61,22 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0E131A; --surface: #161D27; --ink: #E7ECF2; --muted: #9AA6B5; --line: #2C3644; --line-soft: #212935;
-    --accent: #8FB0D9; --accent-ink: #0E1726; --accent-soft: #1C2A3D;
-    --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #EE8A7C; --bad-soft: #3A1D19;
-    --bar-total: #4D6A8F; --bar-ghost: #C9A55E; --pos: #5DB07E; --neg: #E0705F;
-    --seg1: #7FA3CF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #BFBFBF; --seg5: #7D8896; --seg6: #D0705F; --seg7: #E3CB98;
-    --g1: #8FB0D9; --g2: #6FA8DC; --g3: #93C47D; --g4: #F0A35E; --g5: #E6C34A; --g6: #E07A6F; --g7: #BFBFBF;
+    --bg: #141110; --surface: #1D1917; --ink: #EEE8E3; --muted: #A89E96; --line: #3A322D; --line-soft: #2A2421;
+    --accent: #E39278; --accent-ink: #1A0E0A; --accent-soft: #3A221B; --total: #C9C0B8;
+    --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #F08A76; --bad-soft: #3A1D19;
+    --bar-total: #6E625A; --bar-ghost: #D5A24A; --pos: #5DB07E; --neg: #F07A62;
+    --seg1: #7F9FBF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #C9C0B8; --seg5: #847870; --seg6: #E39278; --seg7: #E3CB98;
+    --g1: #E39278; --g2: #7F9FBF; --g3: #93C47D; --g4: #E6B85C; --g5: #B596C7; --g6: #C9C0B8; --g7: #9A9089;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0E131A; --surface: #161D27; --ink: #E7ECF2; --muted: #9AA6B5; --line: #2C3644; --line-soft: #212935;
-  --accent: #8FB0D9; --accent-ink: #0E1726; --accent-soft: #1C2A3D;
-  --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #EE8A7C; --bad-soft: #3A1D19;
-  --bar-total: #4D6A8F; --bar-ghost: #C9A55E; --pos: #5DB07E; --neg: #E0705F;
-  --seg1: #7FA3CF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #BFBFBF; --seg5: #7D8896; --seg6: #D0705F; --seg7: #E3CB98;
-  --g1: #8FB0D9; --g2: #6FA8DC; --g3: #93C47D; --g4: #F0A35E; --g5: #E6C34A; --g6: #E07A6F; --g7: #BFBFBF;
+  --bg: #141110; --surface: #1D1917; --ink: #EEE8E3; --muted: #A89E96; --line: #3A322D; --line-soft: #2A2421;
+  --accent: #E39278; --accent-ink: #1A0E0A; --accent-soft: #3A221B; --total: #C9C0B8;
+  --good: #7CC79A; --good-soft: #17291F; --warn: #E2B45E; --warn-soft: #2D2414; --bad: #F08A76; --bad-soft: #3A1D19;
+  --bar-total: #6E625A; --bar-ghost: #D5A24A; --pos: #5DB07E; --neg: #F07A62;
+  --seg1: #7F9FBF; --seg2: #D5A24A; --seg3: #93AE5E; --seg4: #C9C0B8; --seg5: #847870; --seg6: #E39278; --seg7: #E3CB98;
+  --g1: #E39278; --g2: #7F9FBF; --g3: #93C47D; --g4: #E6B85C; --g5: #B596C7; --g6: #C9C0B8; --g7: #9A9089;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -264,6 +268,13 @@ table.lines.bp-rows textarea { width: 100%; min-height: 54px; padding: 6px 7px; 
 textarea#policies { width: 100%; min-height: 220px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font-size: 13px; line-height: 1.6; }
 
 .comm-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; }
+@media (max-width: 900px) { .gl-grid { grid-template-columns: 1fr; } }
+.gl-msg { font-family: var(--font-display); font-size: 19px; line-height: 1.45; margin: 6px 0 18px; color: var(--ink); border-left: 3px solid var(--accent); padding-left: 14px; }
+.gl-watch { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 1.45; }
+.gl-watch li { display: flex; gap: 10px; align-items: baseline; }
+.gl-watch .chip { flex: none; }
+textarea#gl-next { width: 100%; resize: vertical; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); line-height: 1.6; font: inherit; font-size: 14px; color: var(--ink); }
 textarea#commentary { width: 100%; min-height: 300px; resize: vertical; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); line-height: 1.6; font-size: 14px; }
 .status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .empty { padding: 18px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font-size: 13px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
@@ -313,6 +324,8 @@ table.map select.unset { border-color: var(--bad); }
 .kpis.small .kpi { padding: 10px 12px; }
 .kpis.small .kpi .v { font-size: 22px; }
 table.st td.hl { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+table.st td.heat { color: var(--ink); }
+table.st td.heat.hl { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 700; }
 table.st td.dim, table.st th.dim { color: var(--muted); }
 details.sched summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 6px; }
 .bk-nav { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); }
@@ -599,6 +612,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .ex-card { display: flex; flex-direction: column; gap: 10px; }
 .ex-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
 .ex-card .actions { margin-top: auto; }
+.ex-deck { margin-top: 18px; }
+.ex-deck .ex-card { border: 1px solid var(--line); border-top: 3px solid var(--accent); padding: 14px 16px; background: var(--surface); }
+.ex-deck .ex-card h4 { margin: 0; font-family: var(--font-display); font-size: 17px; }
 .cfw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; }
 .cfw-grid h4 { font-family: var(--font-body); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 
@@ -642,19 +658,23 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 }
 @media (max-width: 640px) { .fp-cta .btn { flex: 1 1 100%; justify-content: center; } }
 
-/* A navy band with real pages on it: the one place the front page spends colour */
+/* An imigongo-red band with real pages on it: the one place the front page spends colour */
 .on-home main { overflow-x: clip; }
-.fp-band { margin: 8px calc(50% - 50vw) 36px; padding: 52px max(16px, calc(50vw - 590px)) 48px; background: #1F3A5F; color: #DCE5F0; }
+.fp-band { margin: 8px calc(50% - 50vw) 36px; padding: 52px max(16px, calc(50vw - 590px)) 48px; background: #8C3622; color: #F4E4DD; }
 .fp-band-in { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 2fr); gap: 44px; align-items: center; }
 .fp-band h2 { color: #FFFFFF; font-size: clamp(24px, 2.6vw, 30px); margin: 0 0 12px; }
-.fp-band p { margin: 0; font-size: 15px; line-height: 1.6; color: #C4D2E2; max-width: 40ch; }
+.fp-band p { margin: 0; font-size: 15px; line-height: 1.6; color: #F0D9CF; max-width: 40ch; }
 .fp-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .fp-sheets figure { margin: 0; }
 .fp-sheets img { display: block; width: 100%; height: auto; background: #FFFFFF; box-shadow: 0 18px 36px -14px rgba(0, 0, 0, .55); }
 .fp-sheets .fp-up { margin-top: -18px; }
-.fp-sheets figcaption { font-size: 12.5px; color: #AFC0D4; margin-top: 10px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fp-band { background: #13243A; } }
-:root[data-theme="dark"] .fp-band { background: #13243A; }
+.fp-sheets figcaption { font-size: 12.5px; color: #EBCBBE; margin-top: 10px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fp-band { background: #4E2116; } }
+:root[data-theme="dark"] .fp-band { background: #4E2116; }
+/* The imigongo border: a zigzag of signature red, drawn in CSS so it stays crisp at any size */
+.fp-band { position: relative; }
+.fp-band::before, .fp-band::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: linear-gradient(135deg, var(--charcoal) 25%, transparent 25%) 0 0 / 16px 16px, linear-gradient(225deg, var(--charcoal) 25%, transparent 25%) 0 0 / 16px 16px; }
+.fp-band::before { top: 0; } .fp-band::after { bottom: 0; transform: scaleY(-1); }
 @media (max-width: 900px) { .fp-band-in { grid-template-columns: 1fr; gap: 24px; } }
 @media (max-width: 560px) { .fp-sheets { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .fp-sheets figure { scroll-snap-align: start; } .fp-sheets .fp-up { margin-top: 0; } }
 
@@ -667,27 +687,33 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .fp-tool:hover img { border-color: var(--accent); }
 .fp-tool b { font-size: 15.5px; font-weight: 600; color: var(--accent); }
 .fp-tool:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.fp-tool.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.fp-tool.wide img { aspect-ratio: auto; margin: 0; }
+.fp-wide-t { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 700px) { .fp-tool.wide { grid-template-columns: 1fr; } }
 .fp-tool span { font-size: 14px; line-height: 1.55; color: var(--muted); }
 @media (max-width: 900px) { .fp-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .fp-tools { grid-template-columns: 1fr; } }
 
-/* Header: a navy bar with the brand and the open client and period (click to switch), then one quiet row of tabs */
+/* Header: a charcoal bar with the brand and the open client and period (click to switch), then one quiet row of tabs */
 .band { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
-.band-top { background: #1F3A5F; color: #FFFFFF; }
+.band-top { background: var(--charcoal); color: #FFFFFF; border-bottom: 3px solid var(--brand); }
+.band-top .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+.bm-icon { flex: none; }
 .band-top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 56px; padding-block: 6px; flex-wrap: wrap; }
 .band-top .brand-mark { color: #FFFFFF; font-size: 24px; }
 .ctx { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
 .ctx-btn { display: inline-flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); color: #FFFFFF; padding: 5px 12px 5px 14px; border-radius: var(--radius); cursor: pointer; font: inherit; text-align: left; max-width: min(460px, 70vw); }
 .ctx-btn:hover, .ctx-btn[aria-expanded="true"] { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .4); }
 .ctx-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.ctx-client { font-size: 12px; color: #B9C8DA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-client { font-size: 12px; color: #CFC4BB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctx-period { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctx-menu { left: auto; right: 0; width: 340px; color: var(--ink); }
 .caret { width: 10px; height: 6px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 [aria-expanded="true"] > .caret { transform: rotate(180deg); }
 .band-top .rs { background: #FFFFFF; }
 .band-top .rs.draft { color: #4A5563; border-color: #FFFFFF; }
-.band-top .save-chip { color: #B9C8DA; }
+.band-top .save-chip { color: #CFC4BB; }
 .band-top .save-chip.ok::before { color: #8FD4A8; }
 .band-top .save-chip.bad { color: #FFB4A8; }
 .band-top .btn { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, .4); }
@@ -700,8 +726,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .band-nav .tab-sep { height: 20px; margin: 0 8px; }
 .band-nav .tab .tab-cur { display: none; }
 .band-nav .tab-parent { gap: 6px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band-top { background: #13243A; } }
-:root[data-theme="dark"] .band-top { background: #13243A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band-top { background: #0D0B0A; } }
+:root[data-theme="dark"] .band-top { background: #0D0B0A; }
 @media (max-width: 640px) {
   .band-top-in { min-height: 50px; }
   .band-top .brand-mark { font-size: 21px; }
@@ -717,7 +743,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <header class="band">
   <div class="band-top gutter">
     <div class="wrap band-top-in">
-      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home">Acivaz</button>
+      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><svg class="bm-icon" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" fill="#B4472E"/><path d="M16 7.5 24.5 16 16 24.5 7.5 16Z" fill="none" stroke="#F5F2EE" stroke-width="2.2"/><path d="M16 12 20 16 16 20 12 16Z" fill="#F5F2EE"/></svg>Acivaz</button>
       <div class="ctx">
         <div class="tab-group ctx-group">
           <button class="ctx-btn tab-parent" type="button" id="grp-period" aria-haspopup="true" aria-expanded="false" aria-controls="menu-period" title="Switch client or reporting period"><span class="ctx-text"><span class="ctx-client" id="brand-co"></span><span class="ctx-period" id="period-tab">Period</span></span><span class="tab-cur" hidden></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
@@ -756,7 +782,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <button class="tab tab-parent" type="button" id="grp-plan" aria-haspopup="true" aria-expanded="false" aria-controls="menu-plan">More tools <span class="tab-cur"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
         <div class="tab-menu" id="menu-plan" hidden>
           <button class="tab-item" type="button" id="tab-books" data-view="books"><span class="step">·</span><span><b>Books</b><small>Keep a client's books here: sales, purchases, bank and VAT, feeding Import directly</small></span></button>
-          <button class="tab-item" type="button" id="tab-forecast" data-view="forecast"><span class="step">·</span><span><b>Forecast</b><small>Three years, three scenarios, what drives profit</small></span></button>
+          <button class="tab-item" type="button" id="tab-forecast" data-view="forecast"><span class="step">·</span><span><b>Forecast</b><small>Five years, three scenarios, what drives profit</small></span></button>
           <button class="tab-item" type="button" id="tab-budget" data-view="budget"><span class="step">·</span><span><b>Budget</b><small>The first forecast year, month by month</small></span></button>
           <button class="tab-item" type="button" id="tab-valuation" data-view="valuation"><span class="step">·</span><span><b>Valuation</b><small>Discounted cash flow and sensitivity</small></span></button>
           <button class="tab-item" type="button" id="tab-appraisal" data-view="appraisal"><span class="step">·</span><span><b>Loans and projects</b><small>Repayment schedules and project returns</small></span></button>
@@ -789,8 +815,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <figure class="fp-pages">
           <div class="fp-stack">
-            <img class="fp-p2" src="pdf-profit-or-loss.webp?v=34" width="890" height="900" alt="" loading="eager">
-            <img class="fp-p1" src="pdf-financial-position.webp?v=34" width="890" height="900" alt="Statement of financial position for Acivaz Ltd, with illustrative figures, as at September 2026, with notes and comparatives, as printed in an Acivaz statements PDF" loading="eager">
+            <img class="fp-p2" src="pdf-profit-or-loss.webp?v=41" width="890" height="900" alt="" loading="eager">
+            <img class="fp-p1" src="pdf-financial-position.webp?v=41" width="890" height="900" alt="Statement of financial position for Acivaz Ltd, with illustrative figures, as at September 2026, with notes and comparatives, as printed in an Acivaz statements PDF" loading="eager">
           </div>
           <figcaption>Pages 4 and 5 of a statements PDF from Acivaz, for the example company. Your PDF looks the same, with your figures.</figcaption>
         </figure>
@@ -804,9 +830,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <p>Pages from the PDFs Acivaz made for the example company: the cover of the financial statements, and the charts and ratio scorecard from the management report. Every figure comes from the trial balance.</p>
           </div>
           <div class="fp-sheets">
-            <figure><img src="page-statements-cover.webp?v=34" width="640" height="905" alt="Cover page of the financial statements PDF, with the contents listed by page" loading="lazy"><figcaption>Financial statements, cover</figcaption></figure>
-            <figure class="fp-up"><img src="page-charts.webp?v=34" width="640" height="905" alt="Management report page with four colour charts: results against last year, what moved net profit, where each 100 of income went, and how cash moved" loading="lazy"><figcaption>Management report, charts</figcaption></figure>
-            <figure><img src="page-scorecard.webp?v=34" width="640" height="905" alt="Management report page with the ratio scorecard and cost lines per 100 of revenue" loading="lazy"><figcaption>Management report, ratio scorecard</figcaption></figure>
+            <figure><img src="page-statements-cover.webp?v=41" width="640" height="905" alt="Cover page of the financial statements PDF, with the contents listed by page" loading="lazy"><figcaption>Financial statements, cover</figcaption></figure>
+            <figure class="fp-up"><img src="page-glance.webp?v=41" width="640" height="905" alt="Management report page At a glance: the key message, four key figures, results against budget as bullet charts, what moved profit and cash, what to watch and next steps" loading="lazy"><figcaption>Management report, at a glance</figcaption></figure>
+            <figure><img src="page-charts.webp?v=41" width="640" height="905" alt="Management report page with four colour charts: results against last year, what moved net profit, where each 100 of income went, and how cash moved" loading="lazy"><figcaption>Management report, charts</figcaption></figure>
           </div>
         </div>
       </div>
@@ -818,15 +844,15 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <p class="fp-intro">The bar at the top of Acivaz follows the order you close a client's books: clients, period, import, map, adjust, review, export. Each client keeps its own periods, mappings, adjustments and disclosures, so next month starts where this one ended.</p>
         <div class="fp-shots">
           <figure>
-            <img src="screen-map.webp?v=34" width="1200" height="717" alt="The Map screen, with each account of the trial balance placed on a line of the reports" loading="lazy">
+            <img src="screen-map.webp?v=41" width="1200" height="717" alt="The Map screen, with each account of the trial balance placed on a line of the reports" loading="lazy">
             <figcaption><b>Map.</b> Acivaz suggests a line for each account and remembers your choices for that client.</figcaption>
           </figure>
           <figure>
-            <img src="screen-review.webp?v=34" width="1000" height="911" alt="The review checklist: four checks done by Acivaz and the items a reviewer confirms" loading="lazy">
+            <img src="screen-review.webp?v=41" width="1000" height="911" alt="The review checklist: four checks done by Acivaz and the items a reviewer confirms" loading="lazy">
             <figcaption><b>Review.</b> The checks Acivaz runs itself, and the ones a reviewer confirms before the period is finalised.</figcaption>
           </figure>
           <figure class="fp-wide">
-            <img src="screen-export.webp?v=34" width="1600" height="659" alt="The Export screen with download buttons and a list of report versions" loading="lazy">
+            <img src="screen-export.webp?v=41" width="1600" height="666" alt="The Export screen with download buttons for each report and the PowerPoint pitchbook and internal presentation" loading="lazy">
             <figcaption><b>Export.</b> PDF and Excel. Each download is kept as a version, with the period's status at the time.</figcaption>
           </figure>
         </div>
@@ -836,12 +862,13 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <h2>More tools</h2>
         <p class="fp-intro">When a client needs more than the year-end pack, these work from the same figures. Open them from More tools in the top bar.</p>
         <div class="fp-tools">
-          <button type="button" class="fp-tool" data-goto="books"><img src="tool-books.webp?v=34" width="900" height="543" alt="Books dashboard showing cash in and out month by month" loading="lazy"><b>Books</b><span>Sales, purchases, bank and mobile money, with VAT under RRA rules. Sends a trial balance straight to Import.</span></button>
-          <button type="button" class="fp-tool" data-goto="forecast"><img src="tool-forecast.webp?v=34" width="900" height="452" alt="Closing cash over three years in a base, upside and downside case" loading="lazy"><b>Forecast</b><span>Three years in base, upside and downside cases, with what drives profit.</span></button>
-          <button type="button" class="fp-tool" data-goto="budget"><img src="tool-budget.webp?v=34" width="900" height="491" alt="Monthly revenue and net profit for the budget year" loading="lazy"><b>Budget</b><span>The first forecast year, month by month, phased to the client's seasons.</span></button>
-          <button type="button" class="fp-tool" data-goto="valuation"><img src="tool-valuation.webp?v=34" width="900" height="257" alt="Equity value sensitivity table by discount rate and long-term growth" loading="lazy"><b>Valuation</b><span>Discounted cash flow with a sensitivity table, read as a range rather than a price.</span></button>
-          <button type="button" class="fp-tool" data-goto="appraisal"><img src="tool-loans.webp?v=34" width="900" height="629" alt="Loan repayment schedule with principal and interest by year" loading="lazy"><b>Loans and projects</b><span>Repayment schedules, and the return, payback and net present value of a project.</span></button>
-          <button type="button" class="fp-tool" data-goto="bplan"><img src="tool-bplan.webp?v=34" width="900" height="557" alt="Business plan executive summary with a table of revenue, margin, profit and cash" loading="lazy"><b>Business plan</b><span>A full plan for lenders and investors, with the numbers taken from the forecast.</span></button>
+          <button type="button" class="fp-tool" data-goto="books"><img src="tool-books.webp?v=41" width="900" height="540" alt="Books dashboard showing cash in and out month by month" loading="lazy"><b>Books</b><span>Sales, purchases, bank and mobile money, with VAT under RRA rules. Sends a trial balance straight to Import.</span></button>
+          <button type="button" class="fp-tool" data-goto="forecast"><img src="tool-forecast.webp?v=41" width="900" height="451" alt="Closing cash over the forecast years in a base, upside and downside case" loading="lazy"><b>Forecast</b><span>Five years in base, upside and downside cases, with what drives profit.</span></button>
+          <button type="button" class="fp-tool" data-goto="budget"><img src="tool-budget.webp?v=41" width="900" height="488" alt="Monthly revenue and net profit for the budget year" loading="lazy"><b>Budget</b><span>The first forecast year, month by month, phased to the client's seasons, with break-even and margin of safety.</span></button>
+          <button type="button" class="fp-tool" data-goto="valuation"><img src="tool-valuation.webp?v=41" width="900" height="338" alt="Valuation football field: equity value ranges from the discounted cash flow, scenarios and EBITDA multiples" loading="lazy"><b>Valuation</b><span>Discounted cash flow with mid-year discounting, a sensitivity heatmap, an EBITDA multiples cross-check and a football field.</span></button>
+          <button type="button" class="fp-tool" data-goto="appraisal"><img src="tool-loans.webp?v=41" width="900" height="386" alt="Loan repayment schedule with principal and interest by year" loading="lazy"><b>Loans and projects</b><span>Repayment schedules, and the return, payback and net present value of a project.</span></button>
+          <button type="button" class="fp-tool" data-goto="bplan"><img src="tool-bplan.webp?v=41" width="900" height="593" alt="Business plan executive summary with a table of revenue, margin, profit and cash" loading="lazy"><b>Business plan</b><span>A full plan for lenders and investors, with the numbers taken from the forecast.</span></button>
+          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=41" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
         </div>
       </div>
 
@@ -920,6 +947,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             </div>
           </div>
           <div class="pack-nav">
+            <button type="button" data-jump="sec-glance">At a glance</button>
             <button type="button" data-jump="sec-results">Results</button>
             <button type="button" data-jump="sec-charts">Charts</button>
             <button type="button" data-jump="sec-dash">Scorecard</button>
@@ -932,6 +960,25 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 
       <div class="checks" id="checks"></div>
       <div class="kpis" id="kpis"></div>
+
+      <div class="panel glance" id="sec-glance" style="scroll-margin-top:90px">
+        <div class="panel-head"><h3>At a glance</h3><span class="sub" id="gl-sub"></span></div>
+        <div class="gl-grid">
+          <div>
+            <div class="eyebrow">Key message</div>
+            <p class="gl-msg" id="gl-msg"></p>
+            <div class="eyebrow">What to watch</div>
+            <ul class="gl-watch" id="gl-watch"></ul>
+            <div class="panel-head" style="margin:14px 0 6px"><div class="eyebrow" style="margin:0">Next steps</div><button class="linkish" type="button" id="gl-reset">Suggest again</button></div>
+            <textarea id="gl-next" rows="4" aria-label="Next steps"></textarea>
+          </div>
+          <div>
+            <div class="eyebrow">Results against target</div>
+            <div class="chart-box" id="gl-bullets"></div>
+            <p class="help" style="margin:4px 0 0">The bar is the actual. The red mark is the target: the budget where there is one, otherwise last year, and for cash the opening balance. Shaded bands show up to 80% of target, 80 to 100%, and beyond. For operating costs, lower is better.</p>
+          </div>
+        </div>
+      </div>
 
       <div class="panel" id="sec-results" style="scroll-margin-top:90px">
         <div class="panel-head"><h3>Results against budget and last year</h3><span class="sub" id="res-sub"></span></div>
@@ -948,7 +995,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <div class="panel">
           <div class="panel-head"><h3>What moved net profit</h3><span class="sub" id="bridge-sub"></span></div>
           <div class="chart-box" id="bridge"></div>
-          <div class="legend"><span><i style="background:var(--pos)"></i>Raised profit</span><span><i style="background:var(--neg)"></i>Lowered profit</span><span><i style="background:var(--accent)"></i>Net profit</span></div>
+          <div class="legend"><span><i style="background:var(--pos)"></i>Raised profit</span><span><i style="background:var(--neg)"></i>Lowered profit</span><span><i style="background:var(--total)"></i>Net profit</span></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h3>Where each 100 of income went</h3><span class="sub" id="cost-sub"></span></div>
@@ -958,7 +1005,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <div class="panel">
           <div class="panel-head"><h3>How cash moved</h3><span class="sub" id="cash-sub"></span></div>
           <div class="chart-box" id="chart-cash"></div>
-          <div class="legend" id="cash-legend"><span><i style="background:var(--pos)"></i>Cash in</span><span><i style="background:var(--neg)"></i>Cash out</span><span><i style="background:var(--accent)"></i>Cash balance</span></div>
+          <div class="legend" id="cash-legend"><span><i style="background:var(--pos)"></i>Cash in</span><span><i style="background:var(--neg)"></i>Cash out</span><span><i style="background:var(--total)"></i>Cash balance</span></div>
         </div>
       </div>
 
@@ -1211,6 +1258,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
           <div class="actions" id="task-actions">
+            <button class="btn small" type="button" data-deck="pitch" id="btn-task-deck" hidden>Pitchbook (.pptx)</button>
             <button class="btn small" type="button" id="btn-task-xlsx">Excel</button>
             <button class="btn small primary" type="button" id="btn-task-pdf">Download PDF</button>
           </div>
@@ -1262,6 +1310,11 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <div class="panel-head"><h3 id="fc-title">Forecast statements</h3><span class="sub unit-label"></span></div>
           <div class="table-box"><table class="st" id="fc-table"></table></div>
         </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Scenarios side by side</h3><span class="sub unit-label"></span></div>
+          <p class="help" style="margin:0 0 10px">The same five years under each case, with the ratios lenders read first. Set how far the downside and upside move from the base at the bottom of the assumptions.</p>
+          <div class="table-box"><table class="st" id="fc-scen"></table></div>
+        </div>
       </div>
 
       <div id="mv-budget" class="mv" hidden>
@@ -1285,6 +1338,16 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <div class="panel-head"><h3 id="bd-title">Budget</h3><span class="sub unit-label"></span></div>
           <div class="table-box"><table class="st" id="bd-table"></table></div>
         </div>
+        <div class="panel">
+          <div class="panel-head"><h3 id="be-title">Break-even</h3><span class="sub unit-label"></span></div>
+          <div class="kpis" id="be-kpis"></div>
+          <div class="grid-2" style="margin-top:12px">
+            <div class="table-box"><table class="st narrow" id="be-table"></table></div>
+            <div class="chart-box" id="be-chart"></div>
+          </div>
+          <p class="takeaway" id="be-take"></p>
+          <p class="help" style="margin:6px 0 0">Cost of sales and selling costs are treated as variable, moving with revenue. Staff, administration, depreciation and interest are treated as fixed for the year. Operating leverage shows how strongly profit reacts to a change in sales.</p>
+        </div>
       </div>
 
       <div id="mv-valuation" class="mv" hidden>
@@ -1293,7 +1356,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <div class="panel">
             <div class="panel-head"><h3>Assumptions</h3></div>
             <div class="mform" id="mi-valuation"></div>
-            <p class="help" style="margin-top:14px">The discount rate should reflect what lenders and investors expect from a business of this size and risk. With a three-year forecast, most of the value comes from the years after it, so read the result as a range rather than a price.</p>
+            <label class="check" style="margin-top:12px"><input type="checkbox" id="m-mid"><span>Mid-year discounting: cash flows arrive through each year, not all at its end</span></label>
+            <p class="help" style="margin-top:14px">The discount rate should reflect what lenders and investors expect from a business of this size and risk. Much of the value comes from the years after the five-year forecast, so read the result as a range rather than a price. For the multiples, use EV/EBITDA from comparable transactions or listed peers, reduced for the company's smaller size and the difficulty of selling a private stake.</p>
           </div>
           <div class="panel">
             <div class="panel-head"><h3>Free cash flow and value</h3><span class="sub unit-label"></span></div>
@@ -1301,8 +1365,19 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           </div>
         </div>
         <div class="panel">
-          <div class="panel-head"><h3>Equity value sensitivity</h3><span class="sub">Rows are the discount rate, columns the long-term growth rate.</span></div>
-          <div class="table-box"><table class="st narrow" id="val-sens"></table></div>
+          <div class="panel-head"><h3>Valuation summary: football field</h3><span class="sub">Equity value by method, low to high</span></div>
+          <div class="chart-box" id="val-ff"></div>
+          <p class="takeaway" id="val-take"></p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Equity value sensitivity</h3><span class="sub">Rows: discount rate. Columns: long-term growth.</span></div>
+            <div class="table-box"><table class="st narrow" id="val-sens"></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Multiples cross-check</h3><span class="sub unit-label"></span></div>
+            <div class="table-box"><table class="st narrow" id="val-mult"></table></div>
+          </div>
         </div>
       </div>
 
@@ -1385,6 +1460,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <button type="button" data-jump="m-valuation">8 · Valuation</button>
           <button type="button" data-jump="m-appraisal">9 · Loans and projects</button>
           <button type="button" data-jump="m-bplan">10 · Business plan</button>
+          <button type="button" data-jump="m-decks">PowerPoint presentations</button>
           <button type="button" data-jump="m-downloads">Downloads and unlocking</button>
           <button type="button" data-jump="m-privacy">Privacy and your data</button>
           <button type="button" data-jump="m-install">Install and offline use</button>
@@ -1562,6 +1638,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <ul>
               <li><strong>Compare with</strong> switches the comparison between the comparative period and the budget.</li>
               <li><strong>Key figures</strong>: revenue, gross margin, net profit and cash.</li>
+              <li><strong>At a glance</strong>: the one-page summary that also opens the management report PDF. A key message written from the figures says what happened; <strong>What to watch</strong> lists ratios outside their guide and lines more than 5% worse than budget; <strong>Next steps</strong> suggests actions you can rewrite, and your wording is kept for the period. Bullet charts set each result against its target, the budget where there is one, otherwise last year.</li>
               <li><strong>Charts</strong>: each line of the results against the comparison, what moved net profit, where each 100 of income went, and how cash moved. In the first chart the comparison sits behind this period as a dashed ghost, so shortfalls show in red and beats in green, and a written takeaway names what lifted and what dragged profit. The takeaway also goes into the PDF.</li>
               <li><strong>Ratio scorecard</strong>: each ratio placed on a band of Healthy, Watch and Act zones, with this period as a dot and the comparative as a ring, so you can see which way it moved.</li>
               <li><strong>Cost lines per 100 of revenue</strong>: every cost account as a share of revenue, this period against the comparative. A red change means that cost took a bigger share. Both also go into the PDF and Excel.</li>
@@ -1594,20 +1671,21 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 
           <section id="m-forecast">
             <h2>6 · Forecast</h2>
-            <p>A three-year forecast of the profit or loss, balance sheet and cash flow, starting from this year's actuals scaled up to a full year. Every assumption starts from the company's own figures, such as growth, gross margin and debtor days. Change any of them and the forecast updates as you type. <strong>Reset from actuals</strong> puts them back.</p>
-            <p>Choose a <strong>Scenario</strong>: Base, Downside or Upside. The downside and upside cases change growth, gross margin and debtor days by the amounts you set at the bottom of the assumptions. The chart of closing cash shows all three cases together, and a warning appears if cash goes negative in any year, which signals a funding need.</p>
+            <p>A five-year forecast of the profit or loss, balance sheet and cash flow, starting from this year's actuals scaled up to a full year. Every assumption starts from the company's own figures, such as growth, gross margin and debtor days. Change any of them and the forecast updates as you type. <strong>Reset from actuals</strong> puts them back.</p>
+            <p>Choose a <strong>Scenario</strong>: Base, Downside or Upside. The downside and upside cases change growth, gross margin and debtor days by the amounts you set at the bottom of the assumptions. The chart of closing cash shows all three cases together, and a warning appears if cash goes negative in any year, which signals a funding need. <strong>Scenarios side by side</strong> sets the downside, base and upside cases next to each other for all five years, with revenue, net profit, closing cash, margins, interest cover and debt to equity.</p>
             <p><strong>What drives profit</strong> breaks the first forecast year's net profit into its lines, each branch as thick as the money it carries. Move a slider to try a change in growth, gross margin, staff or admin cost growth, selling costs or the interest rate: the tree recolours, the panel ranks the effect of each change, and the takeaway shows the new profit and closing cash. Nothing changes in the forecast until you press <strong>Use in forecast</strong>.</p>
           </section>
 
           <section id="m-budget">
             <h2>7 · Budget</h2>
+            <p><strong>Break-even</strong> sits under the monthly budget. Cost of sales and selling costs are treated as variable, moving with revenue; staff, administration, depreciation and interest as fixed for the year. It shows the contribution margin, the revenue needed to cover all costs, the margin of safety (how far sales can fall before a loss), operating leverage (how strongly profit reacts to sales) and profit if revenue falls 20%, with a break-even chart.</p>
             <p>The budget spreads the first forecast year over twelve months, using the scenario chosen in the Forecast. Choose the month the financial year starts, then give each month a weight for how much of the year's revenue falls in it. Cost of sales, selling costs and other income follow revenue; staff, administration, depreciation, interest and tax are spread evenly. <strong>Spread evenly</strong> resets the weights.</p>
           </section>
 
           <section id="m-valuation">
             <h2>8 · Valuation</h2>
-            <p>A discounted cash flow valuation built on the forecast. Set the <strong>discount rate (WACC)</strong>, meaning the return lenders and investors expect from a business of this size and risk, and the <strong>long-term growth</strong> after year 3.</p>
-            <p>The result shows enterprise value, equity value after deducting borrowings less cash, the share of value coming from after year 3, and value as a multiple of EBITDA. The sensitivity table shows equity value across a range of discount and growth rates. With a three-year forecast, most of the value usually comes from after year 3, so read the result as a range rather than a price.</p>
+            <p>A discounted cash flow valuation built on the forecast. Set the <strong>discount rate (WACC)</strong>, meaning the return lenders and investors expect from a business of this size and risk, and the <strong>long-term growth</strong> after year 5.</p>
+            <p>The result shows enterprise value, equity value after deducting borrowings less cash, the share of value coming from after year 5, and value as a multiple of EBITDA. The sensitivity table shows equity value across a range of discount and growth rates. Even with a five-year forecast, much of the value usually comes from after year 5, so read the result as a range rather than a price. Cash flows are discounted from the middle of each year by default, since they arrive through the year; untick mid-year discounting to discount from year ends. The football field sets the DCF range beside a cross-check using EV/EBITDA multiples you enter, and the sensitivity table is shaded so higher values stand out.</p>
           </section>
 
           <section id="m-appraisal">
@@ -1623,7 +1701,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <ul>
               <li><strong>Sections 2 to 8</strong> (the business, products, market, competition, marketing, operations, team) are yours to write. <strong>Insert starter text</strong> adds a paragraph with the points to cover in square brackets; replace each bracket with the real detail.</li>
               <li><strong>Executive summary</strong>: write it last, or press <strong>Draft from the figures</strong>. It takes the first sentences of your other sections and adds revenue, growth, profit, the funding sought and how it will be repaid. <strong>Undo</strong> brings back what you had.</li>
-              <li><strong>Financial performance to date</strong> and <strong>Financial plan</strong> are built for you: results against the comparative, key assumptions, projected profit or loss, financial position and cash flows for three years, key ratios, break-even revenue and the three scenarios. Change them through Plan, Forecast; the scenario switch at the top applies here too.</li>
+              <li><strong>Financial performance to date</strong> and <strong>Financial plan</strong> are built for you: results against the comparative, key assumptions, projected profit or loss, financial position and cash flows for five years, key ratios, break-even revenue and the three scenarios. Change them through Plan, Forecast; the scenario switch at the top applies here too.</li>
               <li><strong>Funding request</strong>: the amount, its form (loan, equity, grant or a mix) and what it pays for. For a loan, Acivaz checks the debt service cover each year for the amount sought, at the interest rate and term set in Loans and projects. For a mix, enter how much of it is loan. For equity, it shows the share an investor would get at the value from Valuation.</li>
               <li><strong>Risks</strong> and <strong>Milestones</strong> are short tables. <strong>Add risks suggested by the figures</strong> adds risks the numbers point to, such as cash running out in the downside case or slow-paying customers, each with a way to manage it.</li>
             </ul>
@@ -1632,6 +1710,16 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           </section>
 
 
+
+          <section id="m-decks">
+            <h2>Presentations for PowerPoint</h2>
+            <p>In <strong>Export</strong>, two buttons build a PowerPoint file (.pptx) for the open company, ready to edit: every chart and table stays a PowerPoint chart or table. <strong>Prepared for</strong> adds the audience to the cover, for example a bank's credit committee.</p>
+            <ul>
+              <li><strong>Pitchbook</strong>, for a lender, investor or fund: cover and contents, an executive summary in three boxes (why, what is asked for, next steps), company overview and historical performance, the five-year operating forecast, scenarios, funding and the ability to repay, a valuation football field and the discounted cash flow with its sensitivity, risks and mitigants, next steps, and an appendix with the projected statements. The text comes from the business plan; the figures from the accounts and Plan. The Business plan, Forecast and Valuation screens have the same button.</li>
+              <li><strong>Internal presentation</strong>, for owners, management or the board: agenda, at a glance, results against budget and last year, what moved net profit, where each 100 of income went, how cash moved with working capital days, the ratio scorecard, cost lines, the outlook and break-even, the decisions and next steps to agree, and the statements in an appendix.</li>
+            </ul>
+            <p>Both follow the order a reader expects: the message first, then the evidence, then what to do. Check every slide before you send it, and replace any text still in square brackets in the business plan.</p>
+          </section>
 
           <section id="m-downloads">
             <h2>Downloads and unlocking</h2>
@@ -1805,8 +1893,16 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div id="ex-status"></div>
       <div class="ex-grid" id="ex-cards">
         <div class="panel ex-card"><h3>Financial statements</h3><p>Directors' report, the four statements, notes and the approval page, in the IFRS for SMEs format.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:fs">PDF</button><button class="btn small" type="button" data-ex="xlsx:fs">Excel</button></div></div>
-        <div class="panel ex-card"><h3>Management report</h3><p>Key figures, charts, ratio scorecard and commentary for owners and the board.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:mgmt">PDF</button><button class="btn small" type="button" data-ex="xlsx:mgmt">Excel</button></div></div>
+        <div class="panel ex-card"><h3>Management report</h3><p>A one-page summary at a glance, then key figures, charts, ratio scorecard and commentary for owners and the board.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:mgmt">PDF</button><button class="btn small" type="button" data-ex="xlsx:mgmt">Excel</button></div></div>
         <div class="panel ex-card"><h3>Full reporting pack</h3><p>Both reports in one file, with the trial balance, adjustments and cash flow workings in Excel.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:all">PDF</button><button class="btn small" type="button" data-ex="xlsx:all">Excel</button></div></div>
+      </div>
+      <div class="panel ex-deck">
+        <div class="panel-head"><h3>Presentations for PowerPoint</h3><span class="sub">Editable slides: every chart and table can be changed in PowerPoint</span></div>
+        <div class="ex-grid">
+          <div class="ex-card"><h4>Pitchbook</h4><p>For a lender, investor or fund: executive summary, company and results, the five-year forecast and scenarios, funding and ability to repay, a valuation football field and sensitivity, risks, next steps and an appendix. Draws on the business plan and the forecast in Plan.</p><div class="actions"><button class="btn small primary" type="button" data-deck="pitch">Pitchbook (.pptx)</button></div></div>
+          <div class="ex-card"><h4>Internal presentation</h4><p>For owners, management or the board: the key message, results against budget and last year, what moved profit and cash, the ratio scorecard, cost lines, the outlook and break-even, and the decisions and next steps to agree.</p><div class="actions"><button class="btn small primary" type="button" data-deck="internal">Internal presentation (.pptx)</button></div></div>
+        </div>
+        <div class="mfield" style="max-width:420px;margin-top:6px"><label for="deck-for">Prepared for (shown on the cover, optional)</label><input type="text" id="deck-for" placeholder="For example: BRD credit committee"></div>
       </div>
       <p class="help" id="ex-plan"></p>
       <div class="panel">
@@ -3249,7 +3345,7 @@ function waterfallSVG(start, steps, end, aria) {
   bars.forEach((b, i) => {
     const x = left + i * band + (band - bw) / 2;
     let y1, y2, fill, label;
-    if (b.total) { y1 = y(Math.max(0, b.v)); y2 = y(Math.min(0, b.v)); fill = "var(--accent)"; label = amt(b.v); }
+    if (b.total) { y1 = y(Math.max(0, b.v)); y2 = y(Math.min(0, b.v)); fill = "var(--total)"; label = amt(b.v); }
     else { y1 = y(Math.max(b.from, b.to)); y2 = y(Math.min(b.from, b.to)); fill = b.v >= 0 ? "var(--pos)" : "var(--neg)"; label = amt(b.v, { sign: true }); }
     const hgt = Math.max(1.5, y2 - y1);
     svg += `<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${hgt.toFixed(1)}" fill="${fill}"><title>${esc(b.l)}: ${esc(label)} ${esc(unitShort())}</title></rect>`;
@@ -3329,7 +3425,7 @@ function renderResults(cur, base, label) {
       yg = y(x.g); topY = Math.min(topY, yg);
       svg += `<rect x="${(bx - 7).toFixed(1)}" y="${Math.min(yg, y0).toFixed(1)}" width="${(bw + 14).toFixed(1)}" height="${Math.max(1.5, Math.abs(y0 - yg)).toFixed(1)}" fill="var(--bar-ghost)" fill-opacity=".1" stroke="var(--bar-ghost)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
     }
-    svg += `<rect x="${bx.toFixed(1)}" y="${Math.min(ya, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, Math.abs(y0 - ya)).toFixed(1)}" fill="var(--accent)"/>`;
+    svg += `<rect x="${bx.toFixed(1)}" y="${Math.min(ya, y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, Math.abs(y0 - ya)).toFixed(1)}" fill="var(--total)"/>`;
     let diffTxt = "";
     if (base && Math.abs(ya - yg) >= 0.6) {
       const diff = x.a - x.g, good = diff * x.dir > 0, over = Math.abs(x.a) > Math.abs(x.g) && x.a * x.g >= 0;
@@ -3343,7 +3439,7 @@ function renderResults(cur, base, label) {
   });
   svg += `<line x1="${left}" x2="${W - right}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--muted)" stroke-width="1"/>`;
   $("chart-results").innerHTML = svg + `</svg>`;
-  $("results-legend").innerHTML = `<span><i style="background:var(--accent)"></i>${esc(S.cur)}</span>` + (base ? `<span><i class="ghost"></i>${esc(label)}, the ghost</span><span><i style="background:var(--pos)"></i>Better than ${esc(label)}</span><span><i style="background:var(--neg);opacity:.5"></i>Worse</span>` : "");
+  $("results-legend").innerHTML = `<span><i style="background:var(--total)"></i>${esc(S.cur)}</span>` + (base ? `<span><i class="ghost"></i>${esc(label)}, the ghost</span><span><i style="background:var(--pos)"></i>Better than ${esc(label)}</span><span><i style="background:var(--neg);opacity:.5"></i>Worse</span>` : "");
   $("results-take").innerHTML = base ? `<span class="tk">Takeaway</span><span>${ghostTakeaway(cur, base, label)}</span>` : "";
 }
 const COST_SEGS = [["cos", "Cost of sales", "--seg1"], ["staff", "Staff costs", "--seg2"], ["selling", "Selling and distribution", "--seg3"], ["admin", "Administration and other", "--seg4"], ["dep", "Depreciation", "--seg5"], ["fin", "Finance costs", "--seg6"], ["tax", "Income tax", "--seg7"], ["np", "Net profit", "--pos"]];
@@ -3441,8 +3537,8 @@ function pdfScorecard(doc, X, Y, Wd, cur, cmp) {
   doc.setFont("helvetica", "normal"); doc.setFontSize(6.4); doc.setTextColor(90, 90, 90);
   let lx = X;
   for (const [k, l] of [["good", "Healthy"], ["warn", "Watch"], ["bad", "Act"]]) { doc.setFillColor(...PDF_ZONE[k]); doc.rect(lx, Y - 2.2, 4, 2.4, "F"); doc.text(l, lx + 5, Y); lx += 7 + doc.getTextWidth(l); }
-  doc.setFillColor(...PC.navy); doc.circle(lx + 1.3, Y - 1, 1.3, "F"); doc.text(plain(S.cur), lx + 3.6, Y); lx += 7 + doc.getTextWidth(plain(S.cur));
-  if (cmp) { doc.setDrawColor(110, 120, 135); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(lx + 1.1, Y - 1, 1.05, "FD"); doc.text(plain(S.cmp), lx + 3.4, Y); }
+  doc.setFillColor(...PC.brand); doc.circle(lx + 1.3, Y - 1, 1.3, "F"); doc.text(plain(S.cur), lx + 3.6, Y); lx += 7 + doc.getTextWidth(plain(S.cur));
+  if (cmp) { doc.setDrawColor(120, 112, 105); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(lx + 1.1, Y - 1, 1.05, "FD"); doc.text(plain(S.cmp), lx + 3.4, Y); }
   doc.setFont("helvetica", "bold"); doc.setTextColor(0, 0, 0);
   doc.text(plain(S.cur), X + Wd - 36, Y + 6, { align: "right" }); if (cmp) doc.text(plain(S.cmp), X + Wd - 18, Y + 6, { align: "right" }); doc.text("Status", X + Wd - 15, Y + 6);
   let yy = Y + 10;
@@ -3451,8 +3547,8 @@ function pdfScorecard(doc, X, Y, Wd, cur, cmp) {
     doc.setFont("helvetica", "bold"); doc.setFontSize(7.4); doc.setTextColor(0, 0, 0); doc.text(plain(d.l), X, yy + 1.2);
     doc.setFont("helvetica", "normal"); doc.setFontSize(5.9); doc.setTextColor(100, 100, 100); doc.text(plain(d.bench), X, yy + 4.2);
     for (const z of scoreZones(d)) { doc.setFillColor(...PDF_ZONE[z.st]); doc.rect(tx + z.a * tw, yy - 0.8, (z.b - z.a) * tw, 2.8, "F"); }
-    if (c !== null) { doc.setDrawColor(110, 120, 135); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(tx + scPos(d, c) * tw, yy + 0.6, 1.05, "FD"); }
-    if (v !== null) { doc.setFillColor(...PC.navy); doc.circle(tx + scPos(d, v) * tw, yy + 0.6, 1.4, "F"); }
+    if (c !== null) { doc.setDrawColor(120, 112, 105); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.35); doc.circle(tx + scPos(d, c) * tw, yy + 0.6, 1.05, "FD"); }
+    if (v !== null) { doc.setFillColor(...PC.brand); doc.circle(tx + scPos(d, v) * tw, yy + 0.6, 1.4, "F"); }
     doc.setFontSize(7.4); doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "bold"); doc.text(plain(ratioFmt(d, v)), X + Wd - 36, yy + 1.4, { align: "right" });
     doc.setFont("helvetica", "normal"); doc.setTextColor(90, 90, 90); if (cmp) doc.text(plain(ratioFmt(d, c)), X + Wd - 18, yy + 1.4, { align: "right" });
     doc.setFont("helvetica", "bold"); doc.setTextColor(...(st ? PDF_ST[st] : [90, 90, 90])); doc.text(st ? STATUS_TEXT[st] : "n/a", X + Wd - 15, yy + 1.4);
@@ -3530,6 +3626,7 @@ function renderPack() {
   renderDR(cur, cmp, cf);
   $("fs-checks").innerHTML = $("checks").innerHTML + fsDiscChip();
   renderKPIs(cur, base, cmp, cf);
+  renderGlance(cur, cmp, bud, cf);
   renderResults(cur, base, compareTo === "bud" ? (S.bud || "Budget") : S.cmp);
   renderBridge(cur, base);
   renderCost(cur, cmp, bud);
@@ -3610,6 +3707,73 @@ function renderPY() {
 function renderAll() { renderSettings(); renderMapping(); renderPack(); renderImportHead(); renderNav(); }
 
 /* ---------- Commentary ---------- */
+/* ---------- At a glance: the one-page dashboard that opens the management report ---------- */
+const nextKey = () => commKey().replace("comm", "next");
+const GL_LINES = [["rev", "Revenue", 1], ["gp", "Gross profit", 1], ["opex", "Operating costs", -1], ["op", "Operating profit", 1], ["np", "Net profit", 1]];
+function glance(cur, cmp, bud, cf) {
+  const u = unitShort(), chg = (a, b) => b ? (a - b) / Math.abs(b) : null, pc = v => `${Math.abs(v * 100).toFixed(0)}%`;
+  /* key message: one sentence on profit, one on cash */
+  let msg = `Net profit for ${S.cur} is ${u} ${amt(cur.np)}`;
+  const parts = [];
+  if (cmp && cmp.np) { const c = chg(cur.np, cmp.np); parts.push(`${c >= 0 ? "up" : "down"} ${pc(c)} on ${S.cmp}`); }
+  if (bud && bud.np) { const c = chg(cur.np, bud.np); parts.push(Math.abs(c) < 0.02 ? "in line with budget" : `${pc(c)} ${c >= 0 ? "ahead of" : "behind"} budget`); }
+  msg += parts.length ? `, ${parts.join(" and ")}.` : ".";
+  if (cur.rev) msg += ` Revenue of ${amt(cur.rev)} earned a gross margin of ${pct(cur.gp / cur.rev)}.`;
+  if (cf) msg += ` Cash ${cf.closeCalc >= cf.openCash ? "rose" : "fell"} by ${amt(Math.abs(cf.closeCalc - cf.openCash))} to ${amt(cf.closeCalc)}${cf.op < 0 ? ", with operations using cash" : ""}.`;
+  /* what to watch */
+  const watch = [], steps = [];
+  for (const d of RATIOS) {
+    const v = ratioVal(d, cur), st = ratioStatus(d, v); if (!st || st === "good") continue;
+    const pv = cmp ? ratioVal(d, cmp) : null;
+    watch.push({ st, t: `${d.l} is ${ratioFmt(d, v)}${pv !== null ? ` (was ${ratioFmt(d, pv)})` : ""}; guide: ${d.bench.toLowerCase()}.` });
+    const act = { gm: "Review selling prices and the cost of the main inputs.", nm: "Find the two largest cost lines to cut or reprice.", ox: "Set a ceiling for overheads against revenue for next quarter.", cr: "Plan cash for bills due in the next three months.", qr: "Plan cash for bills due without relying on stock.", dd: "Chase overdue customers and tighten credit terms.", id: "Clear slow stock and match buying to sales.", cd: "Agree payment terms with suppliers that fit the cash cycle.", de: "Agree a plan to reduce borrowing or add equity.", ic: "Discuss refinancing or a lower interest rate with the bank." }[d.k];
+    if (act) steps.push(act);
+  }
+  if (bud) for (const [k, l, dir] of GL_LINES) { const v = (cur[k] - bud[k]) * dir; if (bud[k] && v < 0 && Math.abs(v / bud[k]) >= 0.05) watch.push({ st: "warn", t: `${l} is ${amt(Math.abs(cur[k] - bud[k]))} ${dir > 0 ? "below" : "above"} budget (${pc((cur[k] - bud[k]) / Math.abs(bud[k]))}).` }); }
+  if (cf && cf.op < 0) { watch.unshift({ st: "bad", t: `Operations used ${amt(-cf.op)} of cash.` }); steps.unshift("Build a 13-week cash forecast and agree who acts on it."); }
+  watch.sort((a, b) => (a.st === "bad" ? 0 : 1) - (b.st === "bad" ? 0 : 1));
+  if (!steps.length) steps.push("Keep the current plan and review the same measures next month.");
+  /* bullet rows: actual bar, target marker (budget, else last year), last year tick */
+  const bullets = GL_LINES.map(([k, l, dir]) => ({ k, l, dir, a: cur[k], t: bud ? bud[k] : cmp ? cmp[k] : null, p: cmp ? cmp[k] : null, tl: bud ? "Budget" : cmp ? S.cmp : "" }));
+  if (cf) bullets.push({ k: "cash", l: "Cash and bank", dir: 1, a: cf.closeCalc, t: cf.openCash, p: null, tl: "Opening" });
+  return { msg, watch: watch.slice(0, 5), steps: [...new Set(steps)].slice(0, 4), bullets };
+}
+function bulletsSVG(rows, aria) {
+  const W = 560, rh = 40, left = 130, right = 70, top = 8, H = top + rows.length * rh + 26;
+  const max = Math.max(1, ...rows.flatMap(r => [r.a, r.t, r.p].filter(v => v !== null && isFinite(v)).map(Math.abs))) * 1.08;
+  const x = v => left + Math.max(0, v) / max * (W - left - right);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="11">`;
+  rows.forEach((r, i) => {
+    const yy = top + i * rh, tgt = r.t !== null && isFinite(r.t) ? Math.abs(r.t) : null;
+    svg += `<text x="${left - 10}" y="${yy + 17}" text-anchor="end" fill="var(--ink)" font-weight="600">${esc(r.l)}</text>`;
+    /* qualitative bands: up to 80% of target, 80-100%, beyond */
+    if (tgt) { const b1 = tgt * (r.dir > 0 ? 0.8 : 1), b2 = tgt * (r.dir > 0 ? 1 : 1.2);
+      svg += `<rect x="${left}" y="${yy + 4}" width="${(x(max) - left).toFixed(1)}" height="20" fill="var(--line-soft)"/>`;
+      svg += `<rect x="${left}" y="${yy + 4}" width="${(x(b2) - left).toFixed(1)}" height="20" fill="var(--line)"/>`;
+      svg += `<rect x="${left}" y="${yy + 4}" width="${(x(b1) - left).toFixed(1)}" height="20" fill="var(--bar-total)" fill-opacity=".55"/>`; }
+    else svg += `<rect x="${left}" y="${yy + 4}" width="${(x(max) - left).toFixed(1)}" height="20" fill="var(--line-soft)"/>`;
+    const good = tgt === null ? true : r.dir > 0 ? Math.abs(r.a) >= tgt : Math.abs(r.a) <= tgt;
+    svg += `<rect x="${left}" y="${yy + 10}" width="${Math.max(1, x(Math.abs(r.a)) - left).toFixed(1)}" height="8" fill="${r.a < 0 ? "var(--neg)" : "var(--total)"}"><title>${esc(r.l)}: ${esc(amt(r.a))}</title></rect>`;
+    if (r.p !== null && r.p !== r.t) svg += `<rect x="${(x(Math.abs(r.p)) - 1).toFixed(1)}" y="${yy + 7}" width="2" height="14" fill="var(--muted)"><title>${esc(S.cmp)}: ${esc(amt(r.p))}</title></rect>`;
+    if (tgt !== null) svg += `<rect x="${(x(tgt) - 1.5).toFixed(1)}" y="${yy + 2}" width="3" height="24" fill="var(--accent)"><title>${esc(r.tl)}: ${esc(amt(r.t))}</title></rect>`;
+    svg += `<text x="${W - right + 8}" y="${yy + 17}" fill="${tgt === null ? "var(--ink)" : good ? "var(--pos)" : "var(--neg)"}" font-weight="600" style="font-variant-numeric:tabular-nums">${esc(amt(r.a))}</text>`;
+  });
+  const ly = H - 8;
+  svg += `<rect x="${left}" y="${ly - 8}" width="14" height="6" fill="var(--total)"/><text x="${left + 18}" y="${ly - 2}" fill="var(--muted)">Actual</text>`;
+  svg += `<rect x="${left + 70}" y="${ly - 10}" width="3" height="11" fill="var(--accent)"/><text x="${left + 78}" y="${ly - 2}" fill="var(--muted)">${esc(rows[0] && rows[0].tl ? rows[0].tl : "Target")}</text>`;
+  if (rows.some(r => r.p !== null && r.p !== r.t)) svg += `<rect x="${left + 160}" y="${ly - 9}" width="2" height="9" fill="var(--muted)"/><text x="${left + 167}" y="${ly - 2}" fill="var(--muted)">${esc(S.cmp)}</text>`;
+  return svg + `</svg>`;
+}
+function renderGlance(cur, cmp, bud, cf) {
+  const g = glance(cur, cmp, bud, cf);
+  $("gl-msg").textContent = g.msg;
+  $("gl-watch").innerHTML = g.watch.length ? g.watch.map(w => `<li class="${w.st}"><span class="chip ${w.st === "bad" ? "bad" : "warn"}">${w.st === "bad" ? "Act" : "Watch"}</span>${esc(w.t)}</li>`).join("") : `<li><span class="chip good">Healthy</span>No ratio is outside its guide this period.</li>`;
+  const stored = store.get(nextKey());
+  if (document.activeElement !== $("gl-next")) $("gl-next").value = typeof stored === "string" ? stored : g.steps.map(x => "• " + x).join("\n");
+  $("gl-bullets").innerHTML = bulletsSVG(g.bullets, "Key results against target");
+  $("gl-sub").textContent = bud ? `${S.cur} against budget${cmp ? " and " + S.cmp : ""}` : cmp ? `${S.cur} against ${S.cmp}` : S.cur;
+}
+const glNext = (g) => { const st = store.get(nextKey()); return typeof st === "string" ? st.split("\n").map(x => x.replace(/^[•\-*]\s*/, "").trim()).filter(Boolean) : g.steps; };
 const commKey = () => curPeriod() ? "acv:comm:p:" + curPeriod().id : "mpb:comm:" + (S.company || "").toLowerCase() + "|" + (S.cur || "");
 const commStored = () => store.get(commKey()) ?? (curPeriod() && curPeriod().migrated ? store.get("mpb:comm:" + (S.company || "").toLowerCase() + "|" + (S.cur || "")) : null);
 function basicDraft() {
@@ -3707,9 +3871,12 @@ async function draftWithClaude() {
 }
 
 /* ---------- Financial model ---------- */
+/* Forecast horizon in years after the base year */
+const NY = 5;
+const NY_WORD = "Five";
 let modelView = "forecast", modelScen = "base", modelT = null;
 const MODEL_VIEWS = ["forecast", "budget", "valuation", "appraisal", "bplan"];
-const TASK_TITLE = { forecast: "Three-year forecast", budget: "Budget", valuation: "Business valuation", appraisal: "Loans and projects", bplan: "Business plan", mgmt: "Management report", fs: "Financial statements" };
+const TASK_TITLE = { forecast: `${NY_WORD}-year forecast`, budget: "Budget", valuation: "Business valuation", appraisal: "Loans and projects", bplan: "Business plan", mgmt: "Management report", fs: "Financial statements" };
 const taskFileBase = t => `${(S.company || "Company").replace(/[^\w\- ]+/g, "").trim()} - ${TASK_TITLE[t]}`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const SCEN_LABEL = { base: "Base", down: "Downside", up: "Upside" };
@@ -3728,7 +3895,7 @@ function baseYear() {
 function modelYears() {
   const mt = String(S.cur || "").match(/(19|20)\d\d/);
   const y0 = mt ? parseInt(mt[0], 10) : null;
-  return y0 ? [`FY${y0}`, `FY${y0 + 1}`, `FY${y0 + 2}`, `FY${y0 + 3}`] : ["Base year", "Year 1", "Year 2", "Year 3"];
+  return y0 ? Array.from({ length: NY + 1 }, (_, i) => `FY${y0 + i}`) : ["Base year"].concat(Array.from({ length: NY }, (_, i) => `Year ${i + 1}`));
 }
 function modelDefaults() {
   const { b, cur, cmp, open, cf, ann } = baseYear();
@@ -3743,7 +3910,7 @@ function modelDefaults() {
   const scale = Math.max(1e6, roundM(rev * 0.12));
   return {
     v: 1,
-    g: [g1, r05(g1 * 0.8), r05(g1 * 0.6)],
+    g: [g1, r05(g1 * 0.8), r05(g1 * 0.6), r05(g1 * 0.5), r05(g1 * 0.4)],
     gm: r1(b.gp / rev * 100), staffG: 8, adminG: 8,
     sellPct: r1(b.selling / rev * 100), oiPct: r1(b.oi / rev * 100),
     capex: roundM(cf ? Math.max(0, -cf.iv * ann) : b.dep),
@@ -3754,13 +3921,21 @@ function modelDefaults() {
     repay: roundM(Math.min(repayAnn, cur.ncl)), newDebt: 0,
     tax: S.taxRate ?? 28, div: 0,
     scen: { down: { g: -10, gm: -2, dd: 15 }, up: { g: 5, gm: 1, dd: -5 } },
-    val: { wacc: 18, tg: 5 },
+    val: { wacc: 18, tg: 5, mid: true, multLo: 4, multHi: 6 },
     fyStart: 1, season: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     loan: { amt: scale, rate: 16, months: 60, grace: 0, type: "annuity" },
     proj: { inv: scale, life: 7, cf1: roundM(scale * 0.27), growth: 5, salvage: roundM(scale * 0.12), rate: 18 }
   };
 }
-function M() { if (!S.model || S.model.v !== 1) { S.model = modelDefaults(); persist(); } return S.model; }
+function M() {
+  if (!S.model || S.model.v !== 1) { S.model = modelDefaults(); persist(); }
+  const m = S.model;
+  /* Models saved with a three-year horizon get the later years' growth tapered from their last year */
+  if (!Array.isArray(m.g)) m.g = [];
+  if (m.g.length < NY) { while (m.g.length < NY) { const last = Number(m.g[m.g.length - 1]); m.g.push(isFinite(last) ? r05(last * 0.8) : 5); } persist(); }
+  if (m.val && m.val.multLo === undefined) { m.val.multLo = 4; m.val.multHi = 6; if (m.val.mid === undefined) m.val.mid = true; persist(); }
+  return m;
+}
 function runForecast(m, sc) {
   const { b } = baseYear();
   const adj = sc === "base" ? { g: 0, gm: 0, dd: 0 } : m.scen[sc];
@@ -3768,7 +3943,7 @@ function runForecast(m, sc) {
   const kpi = y => { y.gmP = y.rev ? y.gp / y.rev : null; y.nmP = y.rev ? y.np / y.rev : null; y.icov = y.fin ? y.op / y.fin : null; y.de = y.equity ? y.debt / y.equity : null; };
   kpi(y0);
   const years = [y0];
-  for (let t = 1; t <= 3; t++) {
+  for (let t = 1; t <= NY; t++) {
     const p = years[t - 1], y = {};
     const g = (m.g[t - 1] + adj.g) / 100, gm = (m.gm + adj.gm) / 100;
     y.rev = p.rev * (1 + g); y.cos = y.rev * (1 - gm); y.gp = y.rev - y.cos;
@@ -3795,23 +3970,86 @@ function runForecast(m, sc) {
   }
   return years;
 }
+/* Discounted cash flow. Free cash flow arrives through each year, so by default it is discounted from mid-year
+   (t - 0.5); the terminal value is discounted from the end of the last forecast year. */
 function dcf(years, m, wacc, tg) {
-  const w = wacc / 100, g = tg / 100, rows = [];
+  const w = wacc / 100, g = tg / 100, rows = [], mid = !(m.val && m.val.mid === false);
   let sum = 0;
-  for (let t = 1; t <= 3; t++) {
+  for (let t = 1; t <= NY; t++) {
     const y = years[t], p = years[t - 1];
     const nopat = y.op * (1 - m.tax / 100), dNwc = y.nwc - p.nwc;
-    const fcff = nopat + y.dep - y.capex - dNwc, df = 1 / Math.pow(1 + w, t);
+    const fcff = nopat + y.dep - y.capex - dNwc, df = 1 / Math.pow(1 + w, mid ? t - 0.5 : t);
     rows.push({ t, ebit: y.op, nopat, dep: y.dep, capex: y.capex, dNwc, fcff, df, pv: fcff * df });
     sum += fcff * df;
   }
-  const last = rows[2];
+  const last = rows[NY - 1], dfEnd = 1 / Math.pow(1 + w, NY);
   const tv = w > g ? last.fcff * (1 + g) / (w - g) : null;
-  const pvtv = tv === null ? null : tv * last.df;
+  const pvtv = tv === null ? null : tv * dfEnd;
   const ev = tv === null ? null : sum + pvtv;
   const netDebt = years[0].debt - years[0].cash;
-  return { rows, sumPV: sum, tv, pvtv, ev, netDebt, equity: ev === null ? null : ev - netDebt, tvShare: ev ? pvtv / ev : null, evEbitda: ev && years[0].ebitda > 0 ? ev / years[0].ebitda : null };
+  const eN = years[NY].ebitda;
+  return { rows, mid, sumPV: sum, tv, pvtv, ev, netDebt, equity: ev === null ? null : ev - netDebt, tvShare: ev ? pvtv / ev : null, evEbitda: ev && years[0].ebitda > 0 ? ev / years[0].ebitda : null, tvMult: tv !== null && eN > 0 ? tv / eN : null };
 }
+function valRanges(runs, years, m, val) {
+  const out = [];
+  const grid = []; for (const dw of [-2, 0, 2]) for (const dg of [-1, 0, 1]) { const r = dcf(years, m, m.val.wacc + dw, m.val.tg + dg); if (r.equity !== null) grid.push(r.equity); }
+  if (grid.length) out.push({ l: "DCF, discount rate ±2 pts and growth ±1 pt", lo: Math.min(...grid), hi: Math.max(...grid) });
+  const sc = ["down", "base", "up"].map(k => dcf(runs[k], m, m.val.wacc, m.val.tg).equity).filter(v => v !== null);
+  if (sc.length > 1) out.push({ l: "DCF, downside to upside case", lo: Math.min(...sc), hi: Math.max(...sc) });
+  const lo = Number(m.val.multLo) || 0, hi = Number(m.val.multHi) || 0, nd = val.netDebt;
+  if (years[0].ebitda > 0 && hi > 0) out.push({ l: `EV/EBITDA ${lo}× to ${hi}×, ${modelYears()[0]} EBITDA`, lo: years[0].ebitda * Math.min(lo, hi) - nd, hi: years[0].ebitda * Math.max(lo, hi) - nd });
+  if (years[1].ebitda > 0 && hi > 0) out.push({ l: `EV/EBITDA ${lo}× to ${hi}×, ${modelYears()[1]} EBITDA`, lo: years[1].ebitda * Math.min(lo, hi) - nd, hi: years[1].ebitda * Math.max(lo, hi) - nd });
+  return out;
+}
+/* Break-even for a forecast year: cost of sales and selling costs move with revenue; staff, administration,
+   depreciation and interest are fixed for the year. Other income is treated as part of the contribution. */
+function breakEven(y) {
+  const vr = y.rev ? (y.cos + y.selling - y.oi) / y.rev : 0, cm = 1 - vr, fixed = y.staff + y.admin + y.dep + y.fin;
+  const be = cm > 0 ? fixed / cm : null, contrib = y.rev * cm, pbt = contrib - fixed;
+  return { vr, cm, fixed, be, contrib, pbt, mos: be !== null && y.rev ? (y.rev - be) / y.rev : null, mosAmt: be !== null ? y.rev - be : null,
+    lev: pbt > 0 ? contrib / pbt : null, drop20: y.rev * 0.8 * cm - fixed, varCost: y.rev * vr };
+}
+function footballSVG(rows, mark, aria) {
+  if (!rows.length) return "";
+  const W = 760, rowH = 40, top = 14, left = 250, right = 44, H = top + rows.length * rowH + 34;
+  const vals = rows.flatMap(r => [r.lo, r.hi]).concat(mark !== null ? [mark] : []);
+  let lo = Math.min(0, ...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; hi += pad; if (lo < 0) lo -= pad;
+  const x = v => left + (v - lo) / (hi - lo) * (W - left - right);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12">`;
+  if (lo < 0) svg += `<line x1="${x(0)}" x2="${x(0)}" y1="${top - 6}" y2="${H - 26}" stroke="var(--line)"/>`;
+  rows.forEach((r, i) => {
+    const yy = top + i * rowH, x1 = x(r.lo), x2 = x(r.hi);
+    svg += `<text x="${left - 12}" y="${yy + 23}" text-anchor="end" fill="var(--ink)" font-size="10.5">${esc(r.l)}</text>`;
+    svg += `<rect x="${x1.toFixed(1)}" y="${yy + 8}" width="${Math.max(2, x2 - x1).toFixed(1)}" height="22" fill="${i < 2 ? "var(--bar-total)" : "var(--seg5)"}"><title>${esc(r.l)}: ${esc(amt(r.lo))} to ${esc(amt(r.hi))} ${esc(unitShort())}</title></rect>`;
+    svg += `<text x="${(x1 - 5).toFixed(1)}" y="${yy + 23}" text-anchor="end" fill="var(--muted)" font-size="10.5" style="font-variant-numeric:tabular-nums">${esc(amt(r.lo))}</text>`;
+    svg += `<text x="${(x2 + 5).toFixed(1)}" y="${yy + 23}" fill="var(--muted)" font-size="10.5" style="font-variant-numeric:tabular-nums">${esc(amt(r.hi))}</text>`;
+  });
+  if (mark !== null) {
+    svg += `<line x1="${x(mark).toFixed(1)}" x2="${x(mark).toFixed(1)}" y1="${top - 4}" y2="${H - 26}" stroke="var(--accent)" stroke-width="2.5"/>`;
+    svg += `<text x="${x(mark).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--accent)" font-weight="600" font-size="11.5" style="font-variant-numeric:tabular-nums">DCF base case ${esc(amt(mark))}</text>`;
+  }
+  return svg + `</svg>`;
+}
+function breakEvenSVG(b, rev, aria) {
+  if (b.be === null || !(rev > 0)) return "";
+  const W = 760, H = 300, left = 20, right = 150, top = 20, bottom = 40;
+  const xmax = Math.max(rev, b.be) * 1.25, ymax = Math.max(xmax, b.fixed + b.vr * xmax) * 1.05;
+  const x = v => left + v / xmax * (W - left - right), y = v => top + (ymax - v) / ymax * (H - top - bottom);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12">`;
+  svg += `<line x1="${left}" x2="${W - right}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+  svg += `<polygon points="${x(b.be)},${y(b.be)} ${x(xmax)},${y(xmax)} ${x(xmax)},${y(b.fixed + b.vr * xmax)}" fill="var(--pos)" fill-opacity=".14"/>`;
+  svg += `<polygon points="${x(0)},${y(0)} ${x(b.be)},${y(b.be)} ${x(0)},${y(b.fixed)}" fill="var(--neg)" fill-opacity=".12"/>`;
+  svg += `<line x1="${x(0)}" y1="${y(b.fixed)}" x2="${x(xmax)}" y2="${y(b.fixed)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+  svg += `<line x1="${x(0)}" y1="${y(b.fixed)}" x2="${x(xmax)}" y2="${y(b.fixed + b.vr * xmax)}" stroke="var(--total)" stroke-width="2.2"/>`;
+  svg += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(xmax)}" y2="${y(xmax)}" stroke="var(--accent)" stroke-width="2.6"/>`;
+  svg += `<text x="${x(xmax) + 8}" y="${y(xmax) + 4}" fill="var(--accent)" font-weight="600">Revenue</text>`;
+  svg += `<text x="${x(xmax) + 8}" y="${y(b.fixed + b.vr * xmax) + 4}" fill="var(--total)">Total costs</text>`;
+  svg += `<text x="${x(xmax) + 8}" y="${y(b.fixed) + 4}" fill="var(--muted)">Fixed costs</text>`;
+  svg += `<circle cx="${x(b.be)}" cy="${y(b.be)}" r="5" fill="var(--ink)"/><text x="${x(b.be) - 8}" y="${y(b.be) - 10}" text-anchor="end" fill="var(--ink)" font-weight="600" style="font-variant-numeric:tabular-nums">Break-even ${esc(amt(b.be))}</text>`;
+  svg += `<line x1="${x(rev)}" x2="${x(rev)}" y1="${top}" y2="${y(0)}" stroke="var(--ink)" stroke-opacity=".45" stroke-dasharray="2 3"/><text x="${x(rev)}" y="${H - bottom + 22}" text-anchor="middle" fill="var(--ink)" font-size="11" style="font-variant-numeric:tabular-nums">Forecast revenue ${esc(amt(rev))}</text>`;
+  return svg + `</svg>`;
+}
+const SCEN_ROWS = [["rev", "Revenue"], ["np", "Net profit"], ["cash", "Closing cash"], ["gmP", "Gross margin", "pct"], ["nmP", "Net margin", "pct"], ["icov", "Interest cover", "x"], ["de", "Debt to equity", "x"]];
 function budgetMonths(y1, m) {
   let w = m.season.map(v => Math.max(0, Number(v) || 0));
   const s = w.reduce((a, c) => a + c, 0);
@@ -4119,14 +4357,14 @@ const firstSentence = (t, min = 60) => { let out = ""; for (const x of String(t 
 const BP_TYPE = { loan: "a loan", equity: "an equity investment", grant: "a grant", mixed: "a mix of loan and equity" };
 function bpNums() {
   const snap = modelSnapshot(), { m, runs, years, labels, val, loan } = snap, b = BP(), f = b.funding;
-  const y0 = years[0], y1 = years[1], y3 = years[3];
+  const y0 = years[0], y1 = years[1], y3 = years[NY];
   const c = y1.rev ? (y1.gp - y1.selling + y1.oi) / y1.rev : 0, fixed = y1.staff + y1.admin + y1.dep + y1.fin;
   const be = c > 0 ? fixed / c : null, mos = be !== null && y1.rev ? (y1.rev - be) / y1.rev : null;
   const minCash = sc => Math.min(...runs[sc].slice(1).map(y => y.cash));
-  const growth = y0.rev > 0 && y3.rev > 0 ? Math.pow(y3.rev / y0.rev, 1 / 3) - 1 : null;
+  const growth = y0.rev > 0 && y3.rev > 0 ? Math.pow(y3.rev / y0.rev, 1 / NY) - 1 : null;
   const loanAmt = f.type === "loan" ? f.amount : f.type === "mixed" ? Math.min(f.amount, f.loanPart || 0) : 0, eqAmt = f.type === "equity" ? f.amount : f.type === "mixed" ? Math.max(0, f.amount - (f.loanPart || 0)) : 0;
   const pl = loanAmt > 0 ? loanSchedule({ ...m.loan, amt: loanAmt }) : null;
-  const dscr = [1, 2, 3].map(t => {
+  const dscr = Array.from({ length: NY }, (_, i) => i + 1).map(t => {
     const y = years[t], avail = y.ebitda - y.tax, exist = y.fin + (y.repay || 0), add = pl && pl.years[t - 1] ? pl.years[t - 1].pay : 0;
     return { t, avail, exist, add, ratio: exist + add > 0 ? avail / (exist + add) : null };
   });
@@ -4139,7 +4377,7 @@ function bpDraftSummary() {
   const p1 = firstSentence(b.text.business) || `${S.company} [does what, for whom, and where].`;
   const p1b = firstSentence(b.text.products);
   let p2 = `In ${L[0]} the company is on course for revenue of ${money(N.y0.rev)}, annualised from ${S.months} month${Number(S.months) === 1 ? "" : "s"} of actual results, with a gross margin of ${pct(N.y0.rev ? N.y0.gp / N.y0.rev : null)} and net profit of ${money(N.y0.np)}.`;
-  p2 += ` This plan takes revenue to ${money(N.y3.rev)} by ${L[3]}${N.growth !== null ? `, growth of ${(N.growth * 100).toFixed(1)}% a year` : ""}, with net profit of ${money(N.y3.np)} and closing cash of ${money(N.y3.cash)} in the ${scen} case.`;
+  p2 += ` This plan takes revenue to ${money(N.y3.rev)} by ${L[NY]}${N.growth !== null ? `, growth of ${(N.growth * 100).toFixed(1)}% a year` : ""}, with net profit of ${money(N.y3.np)} and closing cash of ${money(N.y3.cash)} in the ${scen} case.`;
   let p3 = "";
   if (f.amount > 0) {
     const uses = (f.uses || []).filter(u => u.l && u.v > 0).sort((a, c) => c.v - a.v).slice(0, 4).map(u => `${u.l.charAt(0).toLowerCase() + u.l.slice(1)} (${money(u.v)})`);
@@ -4324,14 +4562,14 @@ function renderBplanNumbers() {
   const R = bpFinRows(N), m = N.m, scen = SCEN_LABEL[modelScen];
   let h = `<p class="bp-out">${esc(scen)} case. ${esc(L[0])} is the actual year to date annualised from ${S.months} month${Number(S.months) === 1 ? "" : "s"}. Costs are shown in brackets.</p>`;
   h += `<h4>Key assumptions</h4>` + bpTable(["Assumption", "Value"], [
-    { c: ["Revenue growth, years 1 to 3", m.g.map(x => x + "%").join(" / ")] }, { c: ["Gross margin", m.gm + "%"] }, { c: ["Staff and admin cost growth", `${m.staffG}% / ${m.adminG}%`] },
+    { c: [`Revenue growth, years 1 to ${NY}`, m.g.map(x => x + "%").join(" / ")] }, { c: ["Gross margin", m.gm + "%"] }, { c: ["Staff and admin cost growth", `${m.staffG}% / ${m.adminG}%`] },
     { c: ["Capital spending per year", amt(m.capex)] }, { c: ["Debtor, inventory and creditor days", `${m.dd} / ${m.id} / ${m.cd}`] }, { c: ["Interest rate on debt", m.rate + "%"] }, { c: ["Income tax rate", m.tax + "%"] }]);
   h += `<h4>Projected profit or loss</h4><div class="table-box">` + bpTable([unitShort()].concat(head.slice(1)), R.pl.map(r => ({ lvl: r.lvl, c: [r.l].concat(r.v.map(v => fv(v))) }))) + `</div>`;
   h += `<h4>Projected financial position</h4><div class="table-box">` + bpTable([unitShort()].concat(head.slice(1)), R.bs.map(r => ({ lvl: r.lvl, c: [r.l].concat(r.v.map(v => fv(v))) }))) + `</div>`;
   h += `<h4>Projected cash flows</h4><div class="table-box">` + bpTable([unitShort()].concat(head.slice(1)), R.cf.map(r => ({ lvl: r.lvl, c: [r.l].concat(r.v.map(v => fv(v))) }))) + `</div>`;
   h += `<h4>Key ratios</h4><div class="table-box">` + bpTable([""].concat(head.slice(1)), R.ratio.map(r => ({ c: [r.l].concat(r.v.map(v => fv(v, r.f))) }))) + `</div>`;
   h += `<h4>Break-even</h4><p class="bp-out">${N.be === null ? "Break-even cannot be worked out because each sale does not cover its own costs." : `In ${esc(L[1])}, fixed costs of ${esc(money(N.fixed))} (staff, administration, depreciation and interest) are covered once revenue reaches ${esc(money(N.be))}. Forecast revenue is ${esc(money(N.y1.rev))}, a margin of safety of ${pct(N.mos)}${N.mos < 0.1 ? ", which is thin" : ""}.`}</p>`;
-  h += `<h4>Scenarios</h4><div class="table-box">` + bpTable([unitShort(), "Downside", "Base", "Upside"], [["rev", "Revenue, " + L[3]], ["np", "Net profit, " + L[3]], ["cash", "Closing cash, " + L[3]]].map(([k, l]) => ({ c: [l, amt(N.runs.down[3][k]), amt(N.runs.base[3][k]), amt(N.runs.up[3][k])] })).concat([{ c: ["Lowest year-end cash, years 1 to 3", amt(N.minDown), amt(N.minBase), amt(Math.min(...N.runs.up.slice(1).map(y => y.cash)))] }])) + `</div>`;
+  h += `<h4>Scenarios</h4><div class="table-box">` + bpTable([unitShort(), "Downside", "Base", "Upside"], [["rev", "Revenue, " + L[NY]], ["np", "Net profit, " + L[NY]], ["cash", "Closing cash, " + L[NY]]].map(([k, l]) => ({ c: [l, amt(N.runs.down[NY][k]), amt(N.runs.base[NY][k]), amt(N.runs.up[NY][k])] })).concat([{ c: [`Lowest year-end cash, years 1 to ${NY}`, amt(N.minDown), amt(N.minBase), amt(Math.min(...N.runs.up.slice(1).map(y => y.cash)))] }])) + `</div>`;
   $("bp-fin").innerHTML = h;
   let fh = "";
   if (f.amount > 0 && Math.abs(N.usesTot - f.amount) >= 1) fh += `<p class="bp-note" style="color:var(--warn)">The uses add up to ${esc(money(N.usesTot))}, ${N.usesTot > f.amount ? "more" : "less"} than the ${esc(money(f.amount))} sought.</p>`;
@@ -4383,16 +4621,17 @@ $("view-model").addEventListener("click", e => {
   bpSave(); renderBplanToc(); renderBplanNumbers();
 });
 /* model inputs */
-const INPUT_UNITS = { pct: "%", pts: "pts", days: "days", months: "months", years: "years", w: "" };
+const INPUT_UNITS = { pct: "%", pts: "pts", days: "days", months: "months", years: "years", w: "", x: "×" };
 const FC_INPUTS = [
-  { g: "Revenue growth", items: [["g.0", "Year 1", "pct"], ["g.1", "Year 2", "pct"], ["g.2", "Year 3", "pct"]] },
+  { g: "Revenue growth", items: Array.from({ length: NY }, (_, i) => [`g.${i}`, `Year ${i + 1}`, "pct"]) },
   { g: "Margins and costs", items: [["gm", "Gross margin", "pct"], ["staffG", "Staff cost growth", "pct"], ["adminG", "Admin cost growth", "pct"], ["sellPct", "Selling costs, % of revenue", "pct"], ["oiPct", "Other income, % of revenue", "pct"]] },
   { g: "Assets and working capital", items: [["capex", "Capital spending per year", "money"], ["depRate", "Depreciation, % of assets", "pct"], ["dd", "Debtor days", "days"], ["id", "Inventory days", "days"], ["cd", "Creditor days", "days"]] },
   { g: "Financing and tax", items: [["rate", "Interest rate on debt", "pct"], ["repay", "Loan repayments per year", "money"], ["newDebt", "New borrowing per year", "money"], ["tax", "Tax rate", "pct"], ["div", "Dividends, % of profit", "pct"]] },
   { g: "Downside case, change from base", items: [["scen.down.g", "Growth", "pts"], ["scen.down.gm", "Gross margin", "pts"], ["scen.down.dd", "Debtor days", "days"]] },
   { g: "Upside case, change from base", items: [["scen.up.g", "Growth", "pts"], ["scen.up.gm", "Gross margin", "pts"], ["scen.up.dd", "Debtor days", "days"]] }
 ];
-const VAL_INPUTS = [{ g: "Discount rate and growth", items: [["val.wacc", "Discount rate (WACC)", "pct"], ["val.tg", "Long-term growth after year 3", "pct"]] }];
+const VAL_INPUTS = [{ g: "Discount rate and growth", items: [["val.wacc", "Discount rate (WACC)", "pct"], ["val.tg", `Long-term growth after year ${NY}`, "pct"]] },
+  { g: "Multiples cross-check", items: [["val.multLo", "EV/EBITDA multiple, low", "x"], ["val.multHi", "EV/EBITDA multiple, high", "x"]] }];
 const LOAN_INPUTS = [{ g: "Loan terms", items: [["loan.amt", "Amount borrowed", "money"], ["loan.rate", "Interest rate per year", "pct"], ["loan.months", "Term", "months"], ["loan.grace", "Grace period, interest only", "months"]] }];
 const PROJ_INPUTS = [{ g: "Investment", items: [["proj.inv", "Initial investment", "money"], ["proj.life", "Useful life", "years"], ["proj.cf1", "Net cash inflow, year 1", "money"], ["proj.growth", "Inflow growth per year", "pct"], ["proj.salvage", "Value at end of life", "money"], ["proj.rate", "Discount rate", "pct"]] }];
 const moneyIn = v => { const u = UNIT[S.unit] || UNIT.m, f = Math.pow(10, u.dp); return Math.round(v / u.div * f) / f; };
@@ -4411,6 +4650,7 @@ function renderModel() {
   M();
   for (const v of MODEL_VIEWS) $("mv-" + v).hidden = v !== modelView;
   $("m-pdf-wrap").hidden = modelView === "bplan";
+  $("btn-task-deck").hidden = !["bplan", "valuation", "forecast"].includes(modelView);
   document.querySelectorAll("#scen-nav [data-sc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sc === modelScen));
   $("scen-wrap").hidden = modelView === "appraisal";
   $("m-pdf").checked = S.pdfModel === true;
@@ -4444,7 +4684,7 @@ function modelSnapshot() {
 function renderModelResults() {
   const { m, runs, years, labels, val, budget, loan, proj } = modelSnapshot();
   const scen = SCEN_LABEL[modelScen];
-  const titles = { forecast: "Three-year forecast", budget: `Budget for ${labels[1]}`, valuation: "Business valuation", appraisal: "Loans and projects", bplan: "Business plan" };
+  const titles = { forecast: `${NY_WORD}-year forecast`, budget: `Budget for ${labels[1]}`, valuation: "Business valuation", appraisal: "Loans and projects", bplan: "Business plan" };
   $("model-eyebrow").textContent = { forecast: "Step 6 · Forecast", budget: "Step 7 · Budget", valuation: "Step 8 · Valuation", appraisal: "Step 9 · Loans and projects", bplan: "Step 10 · Business plan" }[modelView];
   $("model-title").textContent = titles[modelView];
   $("model-sub").textContent = modelView === "appraisal" ? `${S.company} · amounts in ${unitText()}` : `${S.company} · ${scen} case · built from ${S.cur}, annualised from ${S.months} month${Number(S.months) === 1 ? "" : "s"}`;
@@ -4466,7 +4706,7 @@ function renderModelResults() {
   $("fc-title").textContent = `Forecast statements, ${scen.toLowerCase()} case`;
   let h = `<thead><tr><th></th><th class="n dim">${esc(labels[0])} actual, annualised</th>${labels.slice(1).map(l => `<th class="n">${esc(l)}</th>`).join("")}</tr></thead><tbody>`;
   for (const r of FC_ROWS) {
-    if (r.h) { h += `<tr class="sec"><td colspan="5">${esc(r.h)}</td></tr>`; continue; }
+    if (r.h) { h += `<tr class="sec"><td colspan="${years.length + 1}">${esc(r.h)}</td></tr>`; continue; }
     const [k, l, lvl, f] = r;
     h += `<tr class="${lvl === 2 ? "total" : lvl === 1 ? "sub" : ""}"><td class="lbl">${esc(l)}</td>${years.map((y, i) => `<td class="n ${i === 0 ? "dim" : ""} ${k === "cash" && y.cash < 0 ? "adv" : ""}">${fmtRow(y[k], f)}</td>`).join("")}</tr>`;
   }
@@ -4475,11 +4715,17 @@ function renderModelResults() {
   $("fc-cash").innerHTML = linesSVG(labels, [
     { l: "Upside", vals: runs.up.map(y => y.cash), stroke: "var(--pos)", dash: "7 4", bold: modelScen === "up" },
     { l: "Base", vals: runs.base.map(y => y.cash), stroke: "var(--accent)", bold: modelScen === "base" },
-    { l: "Downside", vals: runs.down.map(y => y.cash), stroke: "var(--neg)", dash: "3 3", bold: modelScen === "down" }
+    { l: "Downside", vals: runs.down.map(y => y.cash), stroke: "var(--total)", dash: "3 3", bold: modelScen === "down" }
   ], "Closing cash by scenario");
   $("fc-rn-sub").textContent = `${scen} case, ${unitText()}`;
   $("fc-rn").innerHTML = groupedBarsSVG(labels, [{ l: "Revenue", vals: years.map(y => y.rev), fill: "var(--bar-total)" }, { l: "Net profit", vals: years.map(y => y.np), fill: "var(--accent)" }], "Revenue and net profit by year");
   renderDriverTree(labels);
+  let sh = `<thead><tr><th></th>${labels.map((l, i) => `<th class="n ${i === 0 ? "dim" : ""}">${esc(l)}${i === 0 ? " (ann.)" : ""}</th>`).join("")}</tr></thead><tbody>`;
+  for (const sc of ["down", "base", "up"]) {
+    sh += `<tr class="sec"><td colspan="${labels.length + 1}">${esc(SCEN_LABEL[sc])} case${sc === modelScen ? " (shown above)" : ""}</td></tr>`;
+    for (const [k, l, f] of SCEN_ROWS) sh += `<tr class="${k === "np" ? "sub" : ""}"><td class="lbl">${esc(l)}</td>${runs[sc].map((y, i) => `<td class="n ${i === 0 ? "dim" : ""} ${k === "cash" && y.cash < 0 ? "adv" : ""}">${fmtRow(y[k], f)}</td>`).join("")}</tr>`;
+  }
+  $("fc-scen").innerHTML = sh + "</tbody>";
   // budget
   $("bd-title").textContent = `Monthly budget for ${labels[1]}, ${scen.toLowerCase()} case`;
   $("bd-sub").textContent = unitText();
@@ -4487,28 +4733,69 @@ function renderModelResults() {
   b += `<tr><td class="lbl dim">Share of revenue</td>${budget.map(x => `<td class="n dim">${pct(x.share, 1)}</td>`).join("")}<td class="n dim">100.0%</td></tr>`;
   for (const [k, l, lvl] of BUDGET_ROWS) b += `<tr class="${lvl === 2 ? "total" : lvl === 1 ? "sub" : ""}"><td class="lbl">${esc(l)}</td>${budget.map(x => `<td class="n">${amt(x[k])}</td>`).join("")}<td class="n">${amt(budget.reduce((t, x) => t + x[k], 0))}</td></tr>`;
   $("bd-table").innerHTML = b + "</tbody>";
+  const be = breakEven(years[1]), y1r = years[1].rev;
+  $("be-title").textContent = `Break-even for ${labels[1]}, ${scen.toLowerCase()} case`;
+  $("be-kpis").innerHTML = [
+    { l: "Break-even revenue", v: be.be === null ? "–" : amt(be.be), s: unitShort() },
+    { l: "Margin of safety", v: be.mos === null ? "–" : (be.mos * 100).toFixed(1), s: "%" },
+    { l: "Contribution margin", v: (be.cm * 100).toFixed(1), s: "%" },
+    { l: "Operating leverage", v: be.lev === null ? "–" : be.lev.toFixed(1), s: "×" }
+  ].map(t => `<div class="kpi"><span class="eyebrow">${esc(t.l)}</span><span class="v">${t.v}<small>${esc(t.s)}</small></span></div>`).join("");
+  $("be-table").innerHTML = `<tbody>
+    <tr><td class="lbl">Revenue</td><td class="n">${amt(y1r)}</td></tr>
+    <tr><td class="lbl">Variable costs: cost of sales and selling, less other income</td><td class="n">${amt(-be.varCost)}</td></tr>
+    <tr class="sub"><td class="lbl">Contribution (${(be.cm * 100).toFixed(1)}% of revenue)</td><td class="n">${amt(be.contrib)}</td></tr>
+    <tr><td class="lbl">Fixed costs: staff, administration, depreciation and interest</td><td class="n">${amt(-be.fixed)}</td></tr>
+    <tr class="total"><td class="lbl">Profit before tax</td><td class="n">${amt(be.pbt)}</td></tr>
+    <tr class="sec"><td colspan="2">What it means</td></tr>
+    <tr><td class="lbl">Revenue needed to cover all costs</td><td class="n">${be.be === null ? "Not reached" : amt(be.be)}</td></tr>
+    <tr><td class="lbl">Revenue can fall by this much before a loss</td><td class="n">${be.mosAmt === null ? "–" : amt(be.mosAmt)}</td></tr>
+    <tr><td class="lbl">Profit before tax if revenue falls 20%</td><td class="n ${be.drop20 < 0 ? "adv" : ""}">${amt(be.drop20)}</td></tr>
+  </tbody>`;
+  $("be-chart").innerHTML = breakEvenSVG(be, y1r, "Break-even chart: revenue against fixed and total costs");
+  $("be-take").textContent = be.be === null ? "Each sale does not cover its own variable costs, so no level of sales breaks even. Look at prices and the cost of sales first." : `Fixed costs of ${amt(be.fixed)} ${unitShort()} are covered once revenue reaches ${amt(be.be)} ${unitShort()}. Forecast revenue is ${be.mos >= 0 ? (be.mos * 100).toFixed(0) + "% above" : (-be.mos * 100).toFixed(0) + "% below"} that${be.mos !== null && be.mos >= 0 && be.mos < 0.15 ? ", a thin cushion" : ""}.${be.lev !== null ? ` Each 1% change in revenue moves profit by about ${be.lev.toFixed(1)}%.` : ""}`;
   $("bd-chart").innerHTML = groupedBarsSVG(budget.map(x => x.label), [{ l: "Revenue", vals: budget.map(x => x.rev), fill: "var(--bar-total)" }, { l: "Net profit", vals: budget.map(x => x.np), fill: "var(--accent)" }], "Monthly revenue and net profit");
   // valuation
   $("val-kpis").innerHTML = [
     { l: "Enterprise value", v: val.ev === null ? "–" : amt(val.ev), s: unitShort() },
     { l: "Equity value", v: val.equity === null ? "–" : amt(val.equity), s: unitShort() },
-    { l: "Value from after year 3", v: val.tvShare === null ? "–" : (val.tvShare * 100).toFixed(0), s: "%" },
+    { l: `Value from after year ${NY}`, v: val.tvShare === null ? "–" : (val.tvShare * 100).toFixed(0), s: "%" },
     { l: `EV to ${labels[0]} EBITDA`, v: val.evEbitda === null ? "–" : val.evEbitda.toFixed(1), s: "×" }
   ].map(t => `<div class="kpi"><span class="eyebrow">${esc(t.l)}</span><span class="v">${t.v}<small>${esc(t.s)}</small></span></div>`).join("");
   let v = `<thead><tr><th></th>${val.rows.map(r => `<th class="n">${esc(labels[r.t])}</th>`).join("")}</tr></thead><tbody>`;
   const vr = [["ebit", "Operating profit"], ["nopat", `After tax at ${m.tax}%`], ["dep", "Add back depreciation"], ["capex", "Less capital spending", -1], ["dNwc", "Less increase in working capital", -1], ["fcff", "Free cash flow", 1], ["df", "Discount factor", 0, "df"], ["pv", "Present value", 1]];
   for (const [k, l, s, f] of vr) v += `<tr class="${s === 1 ? "sub" : ""}"><td class="lbl">${esc(l)}</td>${val.rows.map(r => `<td class="n">${f === "df" ? r.df.toFixed(3) : amt(s === -1 ? -r[k] : r[k])}</td>`).join("")}</tr>`;
-  v += `<tr class="sec"><td colspan="4">Value</td></tr>`;
-  v += `<tr><td class="lbl">Present value of years 1 to 3</td><td class="n" colspan="3">${amt(val.sumPV)}</td></tr>`;
-  v += `<tr><td class="lbl">Present value after year 3</td><td class="n" colspan="3">${val.pvtv === null ? "Discount rate must exceed growth" : amt(val.pvtv)}</td></tr>`;
-  v += `<tr class="sub"><td class="lbl">Enterprise value</td><td class="n" colspan="3">${val.ev === null ? "–" : amt(val.ev)}</td></tr>`;
-  v += `<tr><td class="lbl">Less net debt (borrowings less cash)</td><td class="n" colspan="3">${amt(-val.netDebt)}</td></tr>`;
-  v += `<tr class="total"><td class="lbl">Equity value</td><td class="n" colspan="3">${val.equity === null ? "–" : amt(val.equity)}</td></tr>`;
+  const vc = val.rows.length;
+  v += `<tr class="sec"><td colspan="${vc + 1}">Value</td></tr>`;
+  v += `<tr><td class="lbl">Present value of years 1 to ${NY}</td><td class="n" colspan="${vc}">${amt(val.sumPV)}</td></tr>`;
+  v += `<tr><td class="lbl">Present value after year ${NY}</td><td class="n" colspan="${vc}">${val.pvtv === null ? "Discount rate must exceed growth" : amt(val.pvtv)}</td></tr>`;
+  v += `<tr class="sub"><td class="lbl">Enterprise value</td><td class="n" colspan="${vc}">${val.ev === null ? "–" : amt(val.ev)}</td></tr>`;
+  v += `<tr><td class="lbl">Less net debt (borrowings less cash)</td><td class="n" colspan="${vc}">${amt(-val.netDebt)}</td></tr>`;
+  v += `<tr class="total"><td class="lbl">Equity value</td><td class="n" colspan="${vc}">${val.equity === null ? "–" : amt(val.equity)}</td></tr>`;
+  v += `<tr><td class="lbl dim">Terminal value as a multiple of ${esc(labels[NY])} EBITDA</td><td class="n dim" colspan="${vc}">${val.tvMult === null ? "–" : val.tvMult.toFixed(1) + "×"}</td></tr>`;
   $("val-table").innerHTML = v + "</tbody>";
   const ws = [-4, -2, 0, 2, 4].map(d => m.val.wacc + d), gs = [-2, -1, 0, 1, 2].map(d => m.val.tg + d);
   let sx = `<thead><tr><th>WACC \\ growth</th>${gs.map(g => `<th class="n">${g}%</th>`).join("")}</tr></thead><tbody>`;
-  for (const w of ws) sx += `<tr><td class="lbl">${w}%</td>${gs.map(g => { const r = dcf(years, m, w, g); return `<td class="n ${w === m.val.wacc && g === m.val.tg ? "hl" : ""}">${r.equity === null ? "–" : amt(r.equity)}</td>`; }).join("")}</tr>`;
+  const grid = ws.map(w => gs.map(g => dcf(years, m, w, g).equity)), fl = grid.flat().filter(x => x !== null);
+  const gLo = Math.min(...fl), gHi = Math.max(...fl);
+  /* Heatmap: the higher the value, the stronger the tint, so the spread reads at a glance */
+  const heat = vv => vv === null || !(gHi > gLo) ? "" : `background:color-mix(in srgb, var(--accent) ${Math.round(4 + (vv - gLo) / (gHi - gLo) * 38)}%, transparent)`;
+  ws.forEach((w, wi) => { sx += `<tr><td class="lbl">${w}%</td>${gs.map((g, gi) => { const vv = grid[wi][gi]; return `<td class="n heat ${w === m.val.wacc && g === m.val.tg ? "hl" : ""}" style="${heat(vv)}">${vv === null ? "–" : amt(vv)}</td>`; }).join("")}</tr>`; });
   $("val-sens").innerHTML = sx + "</tbody>";
+  $("m-mid").checked = val.mid;
+  const ranges = valRanges(runs, years, m, val);
+  $("val-ff").innerHTML = footballSVG(ranges, val.equity, "Football field: equity value ranges by method");
+  const e0 = years[0].ebitda, e1 = years[1].ebitda, lo = Number(m.val.multLo) || 0, hi = Number(m.val.multHi) || 0;
+  $("val-mult").innerHTML = `<thead><tr><th></th><th class="n">${esc(labels[0])} (ann.)</th><th class="n">${esc(labels[1])}</th></tr></thead><tbody>
+    <tr><td class="lbl">EBITDA</td><td class="n">${amt(e0)}</td><td class="n">${amt(e1)}</td></tr>
+    <tr><td class="lbl">Enterprise value at ${lo}×</td><td class="n">${amt(e0 * lo)}</td><td class="n">${amt(e1 * lo)}</td></tr>
+    <tr><td class="lbl">Enterprise value at ${hi}×</td><td class="n">${amt(e0 * hi)}</td><td class="n">${amt(e1 * hi)}</td></tr>
+    <tr><td class="lbl">Less net debt</td><td class="n">${amt(-val.netDebt)}</td><td class="n">${amt(-val.netDebt)}</td></tr>
+    <tr class="total"><td class="lbl">Equity value range</td><td class="n">${amt(e0 * lo - val.netDebt)} to ${amt(e0 * hi - val.netDebt)}</td><td class="n">${amt(e1 * lo - val.netDebt)} to ${amt(e1 * hi - val.netDebt)}</td></tr>
+    <tr><td class="lbl dim">DCF enterprise value as a multiple</td><td class="n dim">${val.ev !== null && e0 > 0 ? (val.ev / e0).toFixed(1) + "×" : "–"}</td><td class="n dim">${val.ev !== null && e1 > 0 ? (val.ev / e1).toFixed(1) + "×" : "–"}</td></tr>
+  </tbody>`;
+  const inRange = val.evEbitda !== null && val.evEbitda >= Math.min(lo, hi) && val.evEbitda <= Math.max(lo, hi);
+  $("val-take").textContent = val.ev === null ? "The discount rate must be higher than the long-term growth rate for a value." : `The DCF puts equity at ${amt(val.equity)} ${unitShort()}, ${val.evEbitda !== null ? `${val.evEbitda.toFixed(1)} times ${labels[0]} EBITDA` : "with no positive EBITDA to compare"}${val.evEbitda !== null ? (inRange ? `, inside the ${lo}× to ${hi}× multiples range` : `, ${val.evEbitda > Math.max(lo, hi) ? "above" : "below"} the ${lo}× to ${hi}× multiples range: check the growth and discount rate`) : ""}. ${val.tvShare !== null ? `${(val.tvShare * 100).toFixed(0)}% of the value comes from after year ${NY}.` : ""}`;
   // loan
   $("loan-kpis").innerHTML = [
     { l: m.loan.type === "equal" ? "First instalment" : "Monthly instalment", v: amt(loan.firstPay), s: unitShort() },
@@ -4714,7 +5001,7 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- PDF ---------- */
-const PC = { navy: [31, 58, 95], steel: [157, 179, 204], green: [63, 138, 92], red: [192, 80, 63], sand: [217, 188, 128] };
+const PC = { brand: [156, 61, 39], steel: [181, 168, 157], green: [62, 125, 80], red: [196, 69, 46], sand: [217, 188, 128], ink: [35, 31, 28] };
 function pdfWaterfall(doc, X, Y, Wd, Ht, title, start, steps, end) {
   const plain = s => String(s).replace(/−/g, "-");
   doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(0, 0, 0); doc.text(plain(title), X, Y);
@@ -4730,7 +5017,7 @@ function pdfWaterfall(doc, X, Y, Wd, Ht, title, start, steps, end) {
   bars.forEach((b, i) => {
     const x = X + i * band + (band - bw) / 2;
     let y1, y2, c, label;
-    if (b.total) { y1 = y(Math.max(0, b.v)); y2 = y(Math.min(0, b.v)); c = PC.navy; label = amt(b.v); }
+    if (b.total) { y1 = y(Math.max(0, b.v)); y2 = y(Math.min(0, b.v)); c = PC.ink; label = amt(b.v); }
     else { y1 = y(Math.max(b.from, b.to)); y2 = y(Math.min(b.from, b.to)); c = b.v >= 0 ? PC.green : PC.red; label = amt(b.v, { sign: true }); }
     doc.setFillColor(...c);
     doc.rect(x, y1, bw, Math.max(0.4, y2 - y1), "F");
@@ -4741,12 +5028,12 @@ function pdfWaterfall(doc, X, Y, Wd, Ht, title, start, steps, end) {
     doc.text(lines, x + bw / 2, bot + 3.2, { align: "center" });
   });
   doc.setFontSize(6); doc.setTextColor(90, 90, 90);
-  doc.text("Totals in dark blue. Increases in green, decreases in red.", X, Y + Ht - 1);
+  doc.text("Totals in charcoal. Increases in green, decreases in red.", X, Y + Ht - 1);
   doc.setTextColor(0, 0, 0);
 }
 function pdfGrouped(doc, X, Y, Wd, Ht, title, cur, cmp, bud) {
   doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.text(title, X, Y);
-  const series = [{ r: cur, l: S.cur, c: PC.navy }]; if (cmp) series.push({ r: cmp, l: S.cmp, c: PC.steel }); if (bud) series.push({ r: bud, l: "Budget", c: PC.sand });
+  const series = [{ r: cur, l: S.cur, c: PC.brand }]; if (cmp) series.push({ r: cmp, l: S.cmp, c: PC.steel }); if (bud) series.push({ r: bud, l: "Budget", c: PC.sand });
   const vals = []; for (const s of series) for (const [k] of RESULT_KEYS) vals.push(s.r[k]);
   const hi = Math.max(0, ...vals) * 1.15 || 1, lo = Math.min(0, ...vals) * 1.15;
   const top = Y + 6, bot = Y + Ht - 12, y = v => top + (hi - v) / (hi - lo) * (bot - top);
@@ -4810,7 +5097,7 @@ function pdfGhost(doc, X, Y, Wd, Ht, title, cur, base, label) {
   L.forEach((x, i) => {
     const cx = X + gw * (i + .5), bx = cx - bw / 2, ya = y(x.a);
     let topY = Math.min(ya, y0);
-    doc.setFillColor(...PC.navy); doc.rect(bx, Math.min(ya, y0), bw, Math.max(0.4, Math.abs(y0 - ya)), "F");
+    doc.setFillColor(...PC.ink); doc.rect(bx, Math.min(ya, y0), bw, Math.max(0.4, Math.abs(y0 - ya)), "F");
     const lines = doc.splitTextToSize(x.l, gw - 0.6).slice(0, 2);
     if (base) {
       const yg = y(x.g), diff = x.a - x.g, good = diff * x.dir > 0, over = Math.abs(x.a) > Math.abs(x.g) && x.a * x.g >= 0;
@@ -4937,6 +5224,44 @@ async function exportPDF(only) {
   };
   const part = !only ? "all" : only === "mgmt" || only === "fs" ? only : null;
   if (part === "all" || part === "mgmt") {
+  // At a glance: one page that answers what happened, what to worry about and what to do
+  { const g = glance(cur, cmp, bud, cf);
+    heading("At a glance");
+    doc.setFillColor(...PC.brand); doc.rect(M, y - 3.5, 1.2, 13, "F");
+    font("normal", 11); const ml = doc.splitTextToSize(plain(g.msg), R - M - 6); doc.text(ml, M + 4, y); y += ml.length * 5 + 5;
+    /* tiles */
+    const tiles = [["Revenue", amt(cur.rev), cmp && cmp.rev ? `${cur.rev >= cmp.rev ? "+" : "-"}${Math.abs((cur.rev / cmp.rev - 1) * 100).toFixed(1)}% vs ${S.cmp}` : ""], ["Gross margin", pct(cur.rev ? cur.gp / cur.rev : null), cmp && cmp.rev ? `was ${pct(cmp.gp / cmp.rev)}` : ""], ["Net profit", amt(cur.np), bud ? `budget ${amt(bud.np)}` : cmp ? `was ${amt(cmp.np)}` : ""], ["Cash and bank", amt(cf ? cf.closeCalc : cur.cash), cf ? `opening ${amt(cf.openCash)}` : ""]];
+    const tw4 = (R - M - 9) / 4;
+    tiles.forEach(([l, v, sub], i) => { const x0 = M + i * (tw4 + 3); doc.setFillColor(...PC.brand); doc.rect(x0, y, tw4, 0.8, "F"); doc.setDrawColor(226, 220, 214); doc.setLineWidth(0.2); doc.rect(x0, y, tw4, 19); font("bold", 7); doc.setTextColor(90, 90, 90); doc.text(plain(l.toUpperCase()), x0 + 3, y + 5); doc.setTextColor(0, 0, 0); font("bold", 14); doc.text(plain(v), x0 + 3, y + 12.5); font("normal", 7); doc.setTextColor(90, 90, 90); doc.text(plain(sub), x0 + 3, y + 16.8); doc.setTextColor(0, 0, 0); });
+    doc.setDrawColor(0, 0, 0); y += 25;
+    /* bullet charts */
+    font("bold", 9); doc.text(plain(`Results against ${bud ? "budget" : cmp ? S.cmp : "target"}, ${unitText()}`), M, y); y += 3;
+    const bl = g.bullets, bx0 = M + 38, bw0 = R - M - 38 - 22, mx = Math.max(1, ...bl.flatMap(r => [r.a, r.t, r.p].filter(v => v !== null && isFinite(v)).map(Math.abs))) * 1.08, X = v => bx0 + Math.max(0, v) / mx * bw0;
+    bl.forEach((r, i) => { const yy = y + i * 8.5, tgt = r.t !== null && isFinite(r.t) ? Math.abs(r.t) : null;
+      font("normal", 8.4); doc.text(plain(r.l), bx0 - 3, yy + 4.6, { align: "right" });
+      doc.setFillColor(240, 235, 230); doc.rect(bx0, yy + 1, bw0, 5.6, "F");
+      if (tgt) { doc.setFillColor(222, 214, 206); doc.rect(bx0, yy + 1, X(tgt * (r.dir > 0 ? 1 : 1.2)) - bx0, 5.6, "F"); doc.setFillColor(200, 189, 179); doc.rect(bx0, yy + 1, X(tgt * (r.dir > 0 ? 0.8 : 1)) - bx0, 5.6, "F"); }
+      doc.setFillColor(...(r.a < 0 ? PC.red : PC.ink)); doc.rect(bx0, yy + 2.8, Math.max(0.4, X(Math.abs(r.a)) - bx0), 2, "F");
+      if (r.p !== null && r.p !== r.t) { doc.setFillColor(110, 104, 98); doc.rect(X(Math.abs(r.p)) - 0.3, yy + 1.9, 0.6, 3.8, "F"); }
+      if (tgt !== null) { doc.setFillColor(...PC.brand); doc.rect(X(tgt) - 0.5, yy + 0.4, 1, 6.8, "F"); }
+      const good = tgt === null || (r.dir > 0 ? Math.abs(r.a) >= tgt : Math.abs(r.a) <= tgt);
+      font("bold", 8.4); doc.setTextColor(...(good ? PC.green : PC.red)); doc.text(plain(amt(r.a)), R, yy + 4.6, { align: "right" }); doc.setTextColor(0, 0, 0); });
+    y += bl.length * 8.5 + 1;
+    font("normal", 6.8); doc.setTextColor(90, 90, 90); doc.text(plain(`Bar: actual. Red mark: ${bud ? "budget" : cmp ? S.cmp : "target"}${cmp && bud ? `. Grey tick: ${S.cmp}` : ""}. Bands: up to 80% of target, 80 to 100%, beyond. For operating costs lower is better.`), M, y + 2); doc.setTextColor(0, 0, 0); y += 7;
+    /* two small charts */
+    const cw2 = (R - M - 8) / 2, ch2 = 56, basel = bud || cmp, basellbl = bud ? (S.bud || "Budget") : S.cmp;
+    if (basel) pdfWaterfall(doc, M, y, cw2, ch2, `What moved net profit (vs ${plain(bud ? "budget" : S.cmp)})`, { l: bud ? "Budget" : S.cmp, v: basel.np }, bridgeSteps(cur, basel).map((x, i) => ({ ...x, l: ["Revenue", "Cost of sales", "Staff", "Selling", "Admin", "Deprec.", "Other inc.", "Finance", "Tax"][i] || x.l })), { l: S.cur, v: cur.np });
+    if (cf) pdfWaterfall(doc, basel ? M + cw2 + 8 : M, y, cw2, ch2, "How cash moved", { l: "Opening", v: cf.openCash }, [{ l: "Operating", v: cf.op }, { l: "Investing", v: cf.iv }, { l: "Financing", v: cf.fi }], { l: "Closing", v: cf.closeCalc });
+    if (basel || cf) y += ch2 + 6;
+    /* watch and next steps side by side */
+    const colW = (R - M - 10) / 2, y0 = y;
+    font("bold", 9.5); doc.text("What to watch", M, y); doc.text("Next steps", M + colW + 10, y); y += 5;
+    let ya = y, yb = y;
+    for (const w of (g.watch.length ? g.watch : [{ st: "good", t: "No ratio is outside its guide this period." }])) { doc.setFillColor(...(w.st === "bad" ? PC.red : w.st === "warn" ? [201, 151, 58] : PC.green)); doc.circle(M + 1.2, ya - 1.1, 1, "F"); font("normal", 8.6); const ls = doc.splitTextToSize(plain(w.t), colW - 5); doc.text(ls, M + 4, ya); ya += ls.length * 3.9 + 1.6; }
+    glNext(g).forEach((t, i) => { font("bold", 8.6); doc.text(String(i + 1) + ".", M + colW + 10, yb); font("normal", 8.6); const ls = doc.splitTextToSize(plain(t), colW - 6); doc.text(ls, M + colW + 15, yb); yb += ls.length * 3.9 + 1.6; });
+    y = Math.max(ya, yb) + 2;
+    doc.addPage(); y = 20;
+  }
   // Key figures
   heading("Key figures");
   table([{ t: "", w: 62 }, { t: S.cur, w: 34, a: "r" }, { t: cmp ? S.cmp : "", w: 34, a: "r" }, { t: bud ? "Budget" : "", w: 34, a: "r" }], [
@@ -5131,7 +5456,7 @@ async function exportPDF(only) {
     };
     const textOr = k => String(b.text[k] || "").trim() || "To be completed.";
     const sec = id => BP_SECS.find(x => x.id === id);
-    const yc = [{ t: unitShort(), w: 70 }].concat(L.map((l, i) => ({ t: i === 0 ? l + " (ann.)" : l, w: 26, a: "r" })));
+    const yc = [{ t: unitShort(), w: 60 }].concat(L.map((l, i) => ({ t: i === 0 ? l + " (ann.)" : l, w: 114 / L.length, a: "r" })));
     const fv = (v, f2) => v === null || v === undefined || !isFinite(v) ? "-" : f2 === "pct" ? pct(v) : f2 === "x" ? v.toFixed(2) + "x" : amt(v);
     heading(`1. ${sec("summary").t}`); para(textOr("summary")); y += 3;
     subheading("Highlights");
@@ -5146,7 +5471,7 @@ async function exportPDF(only) {
     heading(`${sec("finplan").n}. ${sec("finplan").t}`, true);
     para(`${scen} case. ${L[0]} is the actual year to date annualised from ${S.months} months. Costs are shown in brackets. All projections are management estimates.`, 9); y += 3;
     subheading("Key assumptions");
-    table([{ t: "", w: 84 }, { t: "Value", w: 44, a: "r" }], [["Revenue growth, years 1 to 3", m.g.map(x2 => x2 + "%").join(" / ")], ["Gross margin", m.gm + "%"], ["Staff and admin cost growth", `${m.staffG}% / ${m.adminG}%`], ["Capital spending per year", amt(m.capex)], ["Debtor, inventory and creditor days", `${m.dd} / ${m.id} / ${m.cd}`], ["Interest rate on debt", m.rate + "%"], ["Income tax rate", m.tax + "%"]].map(c => ({ cells: c })));
+    table([{ t: "", w: 84 }, { t: "Value", w: 44, a: "r" }], [[`Revenue growth, years 1 to ${NY}`, m.g.map(x2 => x2 + "%").join(" / ")], ["Gross margin", m.gm + "%"], ["Staff and admin cost growth", `${m.staffG}% / ${m.adminG}%`], ["Capital spending per year", amt(m.capex)], ["Debtor, inventory and creditor days", `${m.dd} / ${m.id} / ${m.cd}`], ["Interest rate on debt", m.rate + "%"], ["Income tax rate", m.tax + "%"]].map(c => ({ cells: c })));
     subheading("Projected profit or loss");
     table(yc, FR.pl.map(r => ({ cells: [r.l].concat(r.v.map(v => fv(v))), b: r.lvl > 0, top: r.lvl > 0, dbl: r.lvl === 2 })));
     subheading("Projected financial position");
@@ -5159,7 +5484,7 @@ async function exportPDF(only) {
     para(N.be === null ? "Break-even cannot be worked out because each sale does not cover its own costs." : `In ${L[1]}, fixed costs of ${money(N.fixed)} (staff, administration, depreciation and interest) are covered once revenue reaches ${money(N.be)}. Forecast revenue is ${money(N.y1.rev)}, a margin of safety of ${pct(N.mos)}.`, 9.4); y += 3;
     subheading("Scenarios");
     table([{ t: unitShort(), w: 76 }, { t: "Downside", w: 30, a: "r" }, { t: "Base", w: 30, a: "r" }, { t: "Upside", w: 30, a: "r" }],
-      [["rev", "Revenue, " + L[3]], ["np", "Net profit, " + L[3]], ["cash", "Closing cash, " + L[3]]].map(([k, l]) => ({ cells: [l, amt(N.runs.down[3][k]), amt(N.runs.base[3][k]), amt(N.runs.up[3][k])] })).concat([{ cells: ["Lowest year-end cash", amt(N.minDown), amt(N.minBase), amt(Math.min(...N.runs.up.slice(1).map(yy => yy.cash)))] }]));
+      [["rev", "Revenue, " + L[NY]], ["np", "Net profit, " + L[NY]], ["cash", "Closing cash, " + L[NY]]].map(([k, l]) => ({ cells: [l, amt(N.runs.down[NY][k]), amt(N.runs.base[NY][k]), amt(N.runs.up[NY][k])] })).concat([{ cells: ["Lowest year-end cash", amt(N.minDown), amt(N.minBase), amt(Math.min(...N.runs.up.slice(1).map(yy => yy.cash)))] }]));
     heading(`${sec("funding").n}. ${sec("funding").t}`, true);
     para(f.amount > 0 ? `We are seeking ${money(f.amount)} as ${BP_TYPE[f.type]}${f.type === "mixed" ? `: ${money(N.loanAmt)} of loan and ${money(N.eqAmt)} of equity` : ""}.` : "To be completed."); y += 3;
     const uses = (f.uses || []).filter(u => u.l || u.v);
@@ -5168,7 +5493,7 @@ async function exportPDF(only) {
       const ln = m.loan;
       subheading("Ability to repay");
       para(`Based on a loan of ${money(N.loanAmt)} at ${ln.rate}% a year over ${ln.months} months${ln.grace ? `, with ${ln.grace} months interest only` : ""}. Cash available is operating profit before depreciation, less tax. Lenders usually look for cover of at least 1.25 times.`, 9.2); y += 2;
-      table([{ t: unitShort(), w: 76 }].concat(L.slice(1).map(l => ({ t: l, w: 30, a: "r" }))), [
+      table([{ t: unitShort(), w: 64 }].concat(L.slice(1).map(l => ({ t: l, w: 110 / NY, a: "r" }))), [
         { cells: ["Cash available for debt"].concat(N.dscr.map(d => amt(d.avail))) }, { cells: ["Existing interest and repayments"].concat(N.dscr.map(d => amt(d.exist))) },
         { cells: ["New loan payments"].concat(N.dscr.map(d => amt(d.add))) }, { cells: ["Debt service cover"].concat(N.dscr.map(d => d.ratio === null ? "-" : d.ratio.toFixed(2) + "x")), b: true, top: true }]);
     }
@@ -5183,9 +5508,9 @@ async function exportPDF(only) {
       a -= a % 3; z += 2 - z % 3;
       const n = z - a + 1, labW = 56, cw = (R - M - labW) / n, rh = 7.5, gh = 12 + gm.length * rh + 4;
       ensure(gh + 8);
-      const top = y + 10, x0 = M + labW, GC = [[31, 58, 95], [46, 117, 182], [84, 130, 53], [197, 90, 17], [191, 144, 0], [158, 42, 43], [89, 89, 89]];
+      const top = y + 10, x0 = M + labW, GC = [[156, 61, 39], [79, 109, 138], [84, 130, 53], [201, 151, 58], [122, 90, 140], [59, 53, 49], [140, 130, 121]];
       for (let i = 0; i < n; i += 3) {
-        if ((i / 3) % 2 === 0) { doc.setFillColor(238, 241, 245); doc.rect(x0 + i * cw, y, cw * 3, gh - 2, "F"); }
+        if ((i / 3) % 2 === 0) { doc.setFillColor(243, 238, 233); doc.rect(x0 + i * cw, y, cw * 3, gh - 2, "F"); }
         font("bold", 8); doc.setTextColor(0, 0, 0); doc.text(`Q${Math.floor(((a + i) % 12) / 3) + 1} ${Math.floor((a + i) / 12)}`, x0 + (i + 1.5) * cw, y + 4.5, { align: "center" });
       }
       if (cw >= 3.5) { font("normal", 6.5); doc.setTextColor(90, 90, 90); for (let i = 0; i < n; i++) doc.text(MONTHS[(a + i) % 12].slice(0, cw >= 9 ? 3 : 1), x0 + (i + 0.5) * cw, y + 8.5, { align: "center" }); doc.setTextColor(0, 0, 0); }
@@ -5194,7 +5519,7 @@ async function exportPDF(only) {
         font("normal", 8.2); const lab = doc.splitTextToSize(plain(m.l || "Untitled"), labW - 3); doc.text(lab[0] + (lab.length > 1 ? "..." : ""), M, yy + 4.3);
         doc.setFillColor(c[0], c[1], c[2]); doc.roundedRect(x0 + s0 * cw + 0.4, yy + 1.2, Math.max(1.5, (e0 - s0 + 1) * cw - 0.8), 4.4, 0.8, 0.8, "F");
         if (m.o) { const inW = (e0 - s0 + 1) * cw, tw = doc.getTextWidth(plain(m.o)) * 0.85; font("normal", 7); if (tw + 4 < inW) { doc.setTextColor(255, 255, 255); doc.text(plain(m.o), x0 + s0 * cw + 2, yy + 4.2); doc.setTextColor(0, 0, 0); } else if (x0 + (e0 + 1) * cw + 2 + tw < R) { doc.setTextColor(90, 90, 90); doc.text(plain(m.o), x0 + (e0 + 1) * cw + 1.5, yy + 4.2); doc.setTextColor(0, 0, 0); } }
-        doc.setDrawColor(220, 224, 230); doc.setLineWidth(0.1); doc.line(M, yy + rh - 0.6, R, yy + rh - 0.6); doc.setDrawColor(0, 0, 0);
+        doc.setDrawColor(226, 220, 214); doc.setLineWidth(0.1); doc.line(M, yy + rh - 0.6, R, yy + rh - 0.6); doc.setDrawColor(0, 0, 0);
       });
       y += gh + 6;
     }
@@ -5208,8 +5533,8 @@ async function exportPDF(only) {
     if (only !== "appraisal") para(`Forecast built from ${S.cur}, annualised from ${S.months} months. ${scen} case shown. All assumptions are management estimates and should be reviewed before use.`, 9);
     y += 3;
     if (want("forecast")) {
-    subheading(`Three-year forecast, ${scen.toLowerCase()} case`);
-    const yc = [{ t: unitShort(), w: 70 }].concat(labels.map((l, i) => ({ t: i === 0 ? l + " (ann.)" : l, w: 26, a: "r" })));
+    subheading(`${NY_WORD}-year forecast, ${scen.toLowerCase()} case`);
+    const yc = [{ t: unitShort(), w: 56 }].concat(labels.map((l, i) => ({ t: i === 0 ? l + " (ann.)" : l, w: 114 / labels.length, a: "r" })));
     const fcRows = [];
     for (const r of FC_ROWS) {
       if (r.h) { fcRows.push({ cells: [r.h.toUpperCase()], b: true, span: true }); continue; }
@@ -5219,33 +5544,52 @@ async function exportPDF(only) {
     table(yc, fcRows);
     subheading("Key assumptions");
     table([{ t: "", w: 84 }, { t: "Value", w: 40, a: "r" }], [
-      ["Revenue growth, years 1 to 3", m.g.map(x => x + "%").join(" / ")], ["Gross margin", m.gm + "%"], ["Staff and admin cost growth", `${m.staffG}% / ${m.adminG}%`],
+      [`Revenue growth, years 1 to ${NY}`, m.g.map(x => x + "%").join(" / ")], ["Gross margin", m.gm + "%"], ["Staff and admin cost growth", `${m.staffG}% / ${m.adminG}%`],
       ["Capital spending per year", amt(m.capex)], ["Debtor, inventory and creditor days", `${m.dd} / ${m.id} / ${m.cd}`], ["Interest rate on debt", m.rate + "%"],
       ["Loan repayments per year", amt(m.repay)], ["Tax rate", m.tax + "%"], ["Downside: growth, margin, debtor days", `${m.scen.down.g} pts / ${m.scen.down.gm} pts / ${m.scen.down.dd} days`], ["Upside: growth, margin, debtor days", `+${m.scen.up.g} pts / +${m.scen.up.gm} pts / ${m.scen.up.dd} days`]
     ].map(c => ({ cells: c })));
-    subheading(`Scenarios in ${labels[3]}`);
-    table([{ t: unitShort(), w: 70 }, { t: "Downside", w: 30, a: "r" }, { t: "Base", w: 30, a: "r" }, { t: "Upside", w: 30, a: "r" }],
-      [["rev", "Revenue"], ["np", "Net profit"], ["cash", "Closing cash"], ["debt", "Borrowings"]].map(([k, l]) => ({ cells: [l, amt(runs.down[3][k]), amt(runs.base[3][k]), amt(runs.up[3][k])] })));
+    subheading("Scenarios side by side");
+    const scRows = [];
+    for (const sc of ["down", "base", "up"]) { scRows.push({ cells: [SCEN_LABEL[sc].toUpperCase() + " CASE"], b: true, span: true }); for (const [k, l, f] of SCEN_ROWS) scRows.push({ cells: [l].concat(runs[sc].map(yy => fmtRow(yy[k], f))), b: k === "np" }); }
+    table(yc, scRows);
     }
     if (want("budget")) {
     subheading(`Budget for ${labels[1]} by quarter`);
     const q = [0, 1, 2, 3].map(i => budget.slice(i * 3, i * 3 + 3));
     table([{ t: unitShort(), w: 54 }].concat(q.map((qq, i) => ({ t: `Q${i + 1} (${qq[0].label}-${qq[2].label})`, w: 24, a: "r" }))).concat([{ t: "Total", w: 24, a: "r" }]),
       BUDGET_ROWS.map(([k, l, lvl]) => ({ cells: [l].concat(q.map(qq => amt(qq.reduce((t, x) => t + x[k], 0)))).concat([amt(budget.reduce((t, x) => t + x[k], 0))]), b: lvl > 0, top: lvl > 0, dbl: lvl === 2 })));
+    const be = breakEven(years[1]);
+    subheading(`Break-even for ${labels[1]}`);
+    table([{ t: unitShort(), w: 110 }, { t: "", w: 34, a: "r" }], [
+      { cells: ["Revenue", amt(years[1].rev)] },
+      { cells: ["Variable costs: cost of sales and selling, less other income", amt(-be.varCost)] },
+      { cells: [`Contribution (${(be.cm * 100).toFixed(1)}% of revenue)`, amt(be.contrib)], b: true, top: true },
+      { cells: ["Fixed costs: staff, administration, depreciation and interest", amt(-be.fixed)] },
+      { cells: ["Profit before tax", amt(be.pbt)], b: true, top: true, dbl: true },
+      { cells: ["Break-even revenue", be.be === null ? "Not reached" : amt(be.be)] },
+      { cells: ["Margin of safety", be.mos === null ? "–" : pct(be.mos)] },
+      { cells: ["Operating leverage", be.lev === null ? "–" : be.lev.toFixed(1) + "×"] },
+      { cells: ["Profit before tax if revenue falls 20%", amt(be.drop20)] }
+    ]);
     }
     if (want("valuation")) {
-    subheading(`Valuation: discounted cash flow at ${m.val.wacc}%, long-term growth ${m.val.tg}%`);
-    table([{ t: unitShort(), w: 76 }].concat(val.rows.map(r => ({ t: labels[r.t], w: 28, a: "r" }))), [
+    subheading(`Valuation: discounted cash flow at ${m.val.wacc}%, long-term growth ${m.val.tg}%${val.mid ? ", mid-year discounting" : ""}`);
+    table([{ t: unitShort(), w: 56 }].concat(val.rows.map(r => ({ t: labels[r.t], w: 24, a: "r" }))), [
       { cells: ["Free cash flow"].concat(val.rows.map(r => amt(r.fcff))) },
       { cells: ["Present value"].concat(val.rows.map(r => amt(r.pv))) }
     ]);
     table([{ t: "", w: 96 }, { t: unitShort(), w: 32, a: "r" }], [
-      { cells: ["Present value of years 1 to 3", amt(val.sumPV)] },
-      { cells: ["Present value after year 3", val.pvtv === null ? "n/a" : amt(val.pvtv)] },
+      { cells: [`Present value of years 1 to ${NY}`, amt(val.sumPV)] },
+      { cells: [`Present value after year ${NY}`, val.pvtv === null ? "n/a" : amt(val.pvtv)] },
       { cells: ["Enterprise value", val.ev === null ? "n/a" : amt(val.ev)], b: true, top: true },
       { cells: ["Less net debt", amt(-val.netDebt)] },
       { cells: ["Equity value", val.equity === null ? "n/a" : amt(val.equity)], b: true, top: true, dbl: true }
     ]);
+    const rg = valRanges(runs, years, m, val);
+    if (rg.length) { subheading("Valuation summary: equity value by method"); table([{ t: unitShort(), w: 100 }, { t: "Low", w: 30, a: "r" }, { t: "High", w: 30, a: "r" }], rg.map(r => ({ cells: [r.l, amt(r.lo), amt(r.hi)] }))); }
+    const gs2 = [-2, -1, 0, 1, 2].map(d => m.val.tg + d);
+    subheading("Equity value sensitivity: discount rate (rows) by long-term growth (columns)");
+    table([{ t: "", w: 24 }].concat(gs2.map(g => ({ t: g + "%", w: 26, a: "r" }))), [-4, -2, 0, 2, 4].map(d => m.val.wacc + d).map(w => ({ cells: [w + "%"].concat(gs2.map(g => { const r = dcf(years, m, w, g); return r.equity === null ? "–" : amt(r.equity); })), b: w === m.val.wacc })));
     }
     if (want("appraisal")) {
     subheading("Loan repayment schedule");
@@ -5321,7 +5665,7 @@ function xlBook({ company, title, period, unit, fs = false, draft = false, statu
     if (tag === "t2") { st.font.sz = 12; st.font.bold = true; }
     if (tag === "t3" || tag === "note") { st.font.italic = true; st.font.color = { rgb: "595959" }; }
     if (tag === "head" || tag === "colhead") { st.font.bold = true; st.border = { bottom: thin }; st.alignment.wrapText = true; }
-    if (tag === "head") st.fill = { patternType: "solid", fgColor: { rgb: "EEF1F5" } };
+    if (tag === "head") st.fill = { patternType: "solid", fgColor: { rgb: "F3EEE9" } };
     if (tag === "sec") { st.font.bold = true; st.font.sz = 11; }
     if (tag === "grp") st.font.italic = true;
     if (tag === "b" || tag === "sub" || tag === "total") st.font.bold = true;
@@ -5487,7 +5831,7 @@ async function exportXLSX(only) {
     X.sheet(tx, "Business plan", [110], { noHead: true, unit: "", desc: "The written plan" });
     X.sheet([["", S.currency], xr("b", ["Funding sought", R0(f.amount || 0)]), ["Form", BP_TYPE[f.type] || ""], [], xr("colhead", ["Use of funds", S.currency])].concat((f.uses || []).filter(u => u.l || u.v).map(u => [u.l, R0(u.v || 0)])).concat([xr("total", ["Total", R0(N.usesTot)]), [], xr("colhead", ["Debt service cover", ...N.labels.slice(1)]), ["Cash available for debt", ...N.dscr.map(d => R0(d.avail))], ["Existing interest and repayments", ...N.dscr.map(d => R0(d.exist))], ["New loan payments", ...N.dscr.map(d => R0(d.add))], xr("b", ["Cover (times)", ...N.dscr.map(d => d.ratio === null ? "" : { v: d.ratio, z: XL.x })])]), "Funding", [40, 18, 16, 16], { desc: "Funding sought, use of funds and debt cover" });
     X.sheet([["Risk", "How we manage it"]].concat((b.risks || []).filter(r => r.r || r.m).map(r => xr("text", [r.r, r.m]))), "Risks", [60, 70], { unit: "", desc: "Main risks and how they are managed" });
-    { const ms = msList(), gm = ms.filter(m => ymOk(m.s)), GX = ["1F3A5F", "2E75B6", "548235", "C55A11", "BF9000", "9E2A2B", "595959"];
+    { const ms = msList(), gm = ms.filter(m => ymOk(m.s)), GX = ["9C3D27", "4F6D8A", "548235", "C9973A", "7A5A8C", "3B3531", "8C8279"];
       let a = 0, z = -1;
       if (gm.length) { a = Math.min(...gm.map(m => ymIdx(m.s))); z = Math.max(...gm.map(m => ymIdx(m.e))); a -= a % 3; z += 2 - z % 3; }
       const months = []; for (let i = a; i <= z; i++) months.push(i);
@@ -5501,10 +5845,10 @@ async function exportXLSX(only) {
     const xv = (v, f) => v === null || v === undefined || !isFinite(v) ? "" : f === "pct" ? { v, z: XL.pct } : f === "x" ? { v, z: XL.x } : Math.round(v);
     const fRows = [["", labels[0] + " annualised"].concat(labels.slice(1))];
     for (const r of FC_ROWS) { if (r.h) { fRows.push(xr("sec", [r.h])); continue; } const [k, l, , f] = r; fRows.push([l].concat(years.map(yy => xv(yy[k], f)))); }
-    if (want("forecast")) X.sheet(fRows, "Forecast", [36, 18, 16, 16, 16], { title: `Three-year forecast, ${scen} case`, desc: `Profit, balance sheet and cash flow, ${scen} case` });
+    if (want("forecast")) X.sheet(fRows, "Forecast", [36, 18].concat(Array(NY).fill(16)), { title: `${NY_WORD}-year forecast, ${scen} case`, desc: `Profit, balance sheet and cash flow, ${scen} case` });
     const sRows = [[""].concat(labels)];
-    for (const sc of ["down", "base", "up"]) { sRows.push(xr("sec", [SCEN_LABEL[sc] + " case"])); for (const [k, l] of [["rev", "Revenue"], ["np", "Net profit"], ["cash", "Closing cash"], ["debt", "Borrowings"]]) sRows.push([l].concat(runs[sc].map(yy => xv(yy[k])))); }
-    if (want("forecast")) X.sheet(sRows, "Scenarios", [28, 16, 16, 16, 16], { title: "Scenario comparison", desc: "Downside, base and upside cases" });
+    for (const sc of ["down", "base", "up"]) { sRows.push(xr("sec", [SCEN_LABEL[sc] + " case"])); for (const [k, l, f] of SCEN_ROWS.concat([["debt", "Borrowings"]])) sRows.push([l].concat(runs[sc].map(yy => xv(yy[k], f)))); }
+    if (want("forecast")) X.sheet(sRows, "Scenarios", [28].concat(Array(NY + 1).fill(16)), { title: "Scenario comparison", desc: "Downside, base and upside cases" });
     const aRows = [["Assumption", "Value", "Unit"]];
     for (const gr of FC_INPUTS.concat(VAL_INPUTS)) { aRows.push(xr("sec", [gr.g])); for (const [p, l, k] of gr.items) aRows.push([l, getPath(m, p), k === "money" ? S.currency : INPUT_UNITS[k]]); }
     if (want("forecast") || want("valuation")) X.sheet(aRows, "Assumptions", [40, 16, 12], { unit: "", desc: "Every assumption behind the forecast" });
@@ -5513,10 +5857,13 @@ async function exportXLSX(only) {
     if (want("budget")) X.sheet(bRows, "Budget", [26].concat(Array(13).fill(12)), { title: `Budget ${labels[1]}, ${scen} case`, desc: "Month by month" });
     const vRows = [[""].concat(val.rows.map(r => labels[r.t]))];
     for (const [k, l] of [["ebit", "Operating profit"], ["nopat", "After tax"], ["dep", "Depreciation"], ["capex", "Capital spending"], ["dNwc", "Increase in working capital"], ["fcff", "Free cash flow"], ["df", "Discount factor"], ["pv", "Present value"]]) vRows.push([l].concat(val.rows.map(r => k === "df" ? { v: r.df, z: "0.000" } : R0(r[k]))));
-    vRows.push([], ["Present value of years 1 to 3", R0(val.sumPV)], ["Present value after year 3", R0(val.pvtv)], xr("b", ["Enterprise value", R0(val.ev)]), ["Net debt", R0(val.netDebt)], xr("total", ["Equity value", R0(val.equity)]), []);
+    vRows.push([], [`Present value of years 1 to ${NY}`, R0(val.sumPV)], [`Present value after year ${NY}`, R0(val.pvtv)], xr("b", ["Enterprise value", R0(val.ev)]), ["Net debt", R0(val.netDebt)], xr("total", ["Equity value", R0(val.equity)]), []);
     const gs = [-2, -1, 0, 1, 2].map(d => m.val.tg + d);
     vRows.push(xr("colhead", ["Equity value: discount rate (rows) by long-term growth (columns)"].concat(gs.map(g => ({ v: g / 100, z: "0%" })))));
     for (const w of [-4, -2, 0, 2, 4].map(d => m.val.wacc + d)) vRows.push([{ v: w / 100, z: "0%" }].concat(gs.map(g => { const r = dcf(years, m, w, g); return R0(r.equity); })));
+    vRows.push([], xr("colhead", ["Equity value by method", "Low", "High"]));
+    for (const r of valRanges(runs, years, m, val)) vRows.push([r.l, R0(r.lo), R0(r.hi)]);
+    vRows.push([], [`Discounting: ${val.mid ? "mid-year" : "end of year"}`]);
     if (want("valuation")) X.sheet(vRows, "Valuation", [44, 16, 16, 16, 16, 16], { title: `Valuation at ${m.val.wacc}% discount rate, ${m.val.tg}% long-term growth`, desc: "Discounted cash flow and sensitivity" });
     const lRows = [["Month", "Opening", "Interest", "Principal", "Instalment", "Closing"]].concat(loan.rows.map(x => [x.i, R0(x.open), R0(x.interest), R0(x.principal), R0(x.pay), R0(x.close)]));
     lRows.push(xr("total", ["Total", "", R0(loan.totInt), R0(loan.totPay - loan.totInt), R0(loan.totPay), ""]));
@@ -6114,7 +6461,7 @@ function cashRiverSVG(cats, open, ends, F, buffer) {
   });
   const topE = pts.map((v, i) => [X(i), cy - ws[i] / 2]), botE = pts.map((v, i) => [X(i), cy + ws[i] / 2]).reverse();
   const river = rvSmooth(topE) + " " + rvSmooth(botE).replace("M", "L") + " Z";
-  svg += `<path d="${river}" fill="var(--accent)"/><path d="${river}" fill="var(--bad)" clip-path="url(#${id})"/>`;
+  svg += `<path d="${river}" fill="var(--total)"/><path d="${river}" fill="var(--bad)" clip-path="url(#${id})"/>`;
   const bh = buffer / maxBal * 150 / 2;
   if (bh > 2.5) svg += [cy - bh, cy + bh].map(yy => `<line x1="${L}" x2="${W - R}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="var(--bad)" stroke-width="1" stroke-dasharray="3 4" opacity=".75"/>`).join("");
   svg += `<text x="${L - 12}" y="${cy - 5}" text-anchor="end" fill="var(--muted)" font-size="11">Start</text><text x="${L - 12}" y="${cy + 12}" text-anchor="end" fill="var(--ink)" font-weight="600" style="font-variant-numeric:tabular-nums">${esc(fmtM(open))}</text>`;
@@ -7478,6 +7825,297 @@ document.addEventListener("click", e => {
   persist(); renderReview();
 });
 
+/* ---------- PowerPoint decks: a pitchbook for lenders and investors, and an internal presentation for owners and the board ----------
+   Built in the browser with PptxGenJS, so every chart and table stays editable in PowerPoint. The structure follows the
+   usual pitchbook order (summary, company, forecast, liquidity, valuation, next steps, appendix) and the
+   "introduction, body, conclusion" shape of a management presentation, in the Acivaz imigongo red on charcoal. */
+async function loadPptx() { if (!window.PptxGenJS) await loadScript("vendor/pptxgen.bundle.js"); if (!window.PptxGenJS) throw new Error("PptxGenJS did not load"); }
+const DK = { brand: "9C3D27", brandL: "E0866B", soft: "F6E8E3", ink: "231F1C", paper: "F5F2EE", stone: "B5A89D", muted: "655D56", line: "DCD4CC", green: "3E7D50", red: "C4452E", ochre: "C9973A", slate: "4F6D8A", olive: "6E8540", head: "Georgia", body: "Arial" };
+const dkText = t => String(t ?? "").replace(/\s+/g, " ").trim();
+/* Text from the business plan, without starter placeholders still in brackets */
+const dkPlan = (t, n = 2) => { const out = []; for (const x of String(t || "").trim().split(/(?<=[.!?])\s+/)) { if (!x || /\[/.test(x)) continue; out.push(x); if (out.length >= n) break; } return out.join(" "); };
+function deckBuild(kind) {
+  const pptx = new PptxGenJS();
+  pptx.layout = "LAYOUT_WIDE"; /* 13.33 x 7.5 in */
+  const W = 13.333, Hh = 7.5, co = S.company || "Your company", u = unitShort(), nv = v => v === null || v === undefined || !isFinite(v) ? 0 : moneyIn(v);
+  pptx.author = "Prepared with Acivaz"; pptx.company = co; pptx.title = `${co} · ${kind === "pitch" ? "Pitchbook" : "Management presentation"}`;
+  const { cur, cmp, bud, cf } = snapshot(), g = glance(cur, cmp, bud, cf), ms = modelSnapshot(), N = bpNums(), b = BP(), f = b.funding || {};
+  const { m, runs, years, labels, val } = ms, scen = SCEN_LABEL[modelScen];
+  const forWho = String(S.deckFor || "").trim(), when = niceDate(new Date());
+  const ST = pptx.ShapeType, CT = pptx.ChartType;
+  const sections = kind === "pitch" ? ["Executive summary", "Company and performance", "Forecast and funding", "Valuation", "Risks and next steps"] : ["Overview", "Results", "Cash and position", "Outlook", "Decisions"];
+  let page = 0;
+  const zigzag = (s, y, h, color, flip) => { /* the imigongo border: one custom shape, a row of triangles */
+    const n = 48, step = W / n, pts = [{ x: 0, y: flip ? 0 : h }];
+    for (let i = 0; i < n; i++) { pts.push({ x: i * step + step / 2, y: flip ? h : 0 }); pts.push({ x: (i + 1) * step, y: flip ? 0 : h }); }
+    pts.push({ x: W, y: flip ? 0 : h }, { close: true });
+    s.addShape(ST.custGeom, { x: 0, y, w: W, h, fill: { color }, line: { type: "none" }, points: pts });
+  };
+  const mark = (s, x, y, d) => { /* concentric diamonds, after imigongo panels */
+    s.addShape(ST.diamond, { x, y, w: d, h: d, fill: { color: DK.brand }, line: { type: "none" } });
+    s.addShape(ST.diamond, { x: x + d * 0.2, y: y + d * 0.2, w: d * 0.6, h: d * 0.6, fill: { type: "none" }, line: { color: DK.paper, width: Math.max(1, d * 2.2) } });
+    s.addShape(ST.diamond, { x: x + d * 0.38, y: y + d * 0.38, w: d * 0.24, h: d * 0.24, fill: { color: DK.paper }, line: { type: "none" } });
+  };
+  const cover = (title, sub) => {
+    const s = pptx.addSlide(); s.background = { color: DK.ink };
+    zigzag(s, 0, 0.22, DK.brand, true); zigzag(s, Hh - 0.22, 0.22, DK.brand, false);
+    mark(s, 0.9, 1.25, 0.55);
+    s.addText(co, { x: 0.9, y: 2.2, w: 11, h: 1.1, fontFace: DK.head, fontSize: 42, bold: true, color: "FFFFFF", margin: 0 });
+    s.addText(title, { x: 0.9, y: 3.3, w: 11, h: 0.6, fontFace: DK.head, fontSize: 24, color: DK.brandL, margin: 0 });
+    s.addText(sub, { x: 0.9, y: 4.0, w: 11, h: 0.5, fontFace: DK.body, fontSize: 14, color: "D9D0C8", margin: 0 });
+    s.addText([{ text: forWho ? `Prepared for ${forWho}` : "Prepared by management", options: { breakLine: true } }, { text: when }], { x: 0.9, y: 5.3, w: 7, h: 0.8, fontFace: DK.body, fontSize: 12, color: "D9D0C8", margin: 0, valign: "top" });
+    s.addText("Strictly private and confidential", { x: 7.4, y: 6.6, w: 5.1, h: 0.35, fontFace: DK.body, fontSize: 10, color: "A89E96", align: "right", margin: 0 });
+    page++; return s;
+  };
+  const divider = (n) => {
+    const s = pptx.addSlide(); s.background = { color: DK.ink }; page++;
+    zigzag(s, Hh - 0.22, 0.22, DK.brand, false);
+    s.addText(String(n + 1), { x: 0.9, y: 2.2, w: 2, h: 1.6, fontFace: DK.head, fontSize: 96, bold: true, color: DK.brandL, margin: 0 });
+    s.addText(sections[n], { x: 0.9, y: 3.9, w: 11, h: 0.9, fontFace: DK.head, fontSize: 34, color: "FFFFFF", margin: 0 });
+    return s;
+  };
+  /* A content slide: title top left, a short red rule, the section tracker and a footer */
+  const slide = (title, sec, lead) => {
+    const s = pptx.addSlide(); s.background = { color: "FFFFFF" }; page++;
+    s.addText(title, { x: 0.6, y: 0.35, w: 10.2, h: 0.65, fontFace: DK.head, fontSize: 26, bold: true, color: DK.ink, margin: 0, valign: "bottom" });
+    s.addShape(ST.rect, { x: 0.6, y: 1.08, w: 0.9, h: 0.06, fill: { color: DK.brand }, line: { type: "none" } });
+    if (sec !== null && sec !== undefined) s.addText(sections[sec].toUpperCase(), { x: 9.0, y: 0.45, w: 3.75, h: 0.3, fontFace: DK.body, fontSize: 9, color: DK.muted, align: "right", charSpacing: 1.5, margin: 0 });
+    if (lead) s.addText(lead, { x: 0.6, y: 1.25, w: 12.1, h: 0.6, fontFace: DK.body, fontSize: 13, color: DK.muted, margin: 0, valign: "top" });
+    s.addShape(ST.line, { x: 0.6, y: 6.92, w: 12.13, h: 0, line: { color: DK.line, width: 0.75 } });
+    mark(s, 0.6, 7.02, 0.2);
+    s.addText(`${co} · ${S.cur}${kind === "pitch" ? " · Confidential" : ""}`, { x: 0.9, y: 7.0, w: 6, h: 0.25, fontFace: DK.body, fontSize: 8.5, color: DK.muted, margin: 0 });
+    sections.forEach((_, i) => s.addShape(ST.rect, { x: 10.9 + i * 0.27, y: 7.07, w: 0.17, h: 0.13, fill: { color: i === sec ? DK.brand : DK.line }, line: { type: "none" } }));
+    s.addText(String(page), { x: 12.3, y: 7.0, w: 0.43, h: 0.25, fontFace: DK.body, fontSize: 8.5, color: DK.muted, align: "right", margin: 0 });
+    return s;
+  };
+  const box = (s, x, y, w, h, head, body, opt = {}) => {
+    s.addShape(ST.rect, { x, y, w, h: 0.42, fill: { color: opt.dark === false ? DK.soft : DK.ink }, line: { type: "none" } });
+    s.addText(head, { x: x + 0.15, y, w: w - 0.3, h: 0.42, fontFace: DK.body, fontSize: 12, bold: true, color: opt.dark === false ? DK.brand : "FFFFFF", margin: 0, valign: "middle" });
+    s.addShape(ST.rect, { x, y: y + 0.42, w, h: h - 0.42, fill: { color: "FFFFFF" }, line: { color: DK.line, width: 0.75 } });
+    if (body) s.addText(body, { x: x + 0.15, y: y + 0.55, w: w - 0.3, h: h - 0.65, fontFace: DK.body, fontSize: opt.fs || 12, color: DK.ink, valign: "top", margin: 0, paraSpaceAfter: 6 });
+  };
+  const bullets = items => items.map((t, i) => ({ text: dkText(t), options: { bullet: { code: "25A0" }, breakLine: i < items.length - 1 } }));
+  const tiles = (s, y, items) => {
+    const w = (12.13 - (items.length - 1) * 0.2) / items.length;
+    items.forEach(([l, v, sub], i) => {
+      const x = 0.6 + i * (w + 0.2);
+      s.addShape(ST.rect, { x, y, w, h: 1.15, fill: { color: DK.paper }, line: { type: "none" } });
+      s.addShape(ST.rect, { x, y, w, h: 0.06, fill: { color: DK.brand }, line: { type: "none" } });
+      s.addText(l.toUpperCase(), { x: x + 0.15, y: y + 0.12, w: w - 0.3, h: 0.25, fontFace: DK.body, fontSize: 9, color: DK.muted, charSpacing: 1, margin: 0 });
+      s.addText(v, { x: x + 0.15, y: y + 0.38, w: w - 0.3, h: 0.45, fontFace: DK.head, fontSize: 24, bold: true, color: DK.ink, margin: 0 });
+      if (sub) s.addText(sub, { x: x + 0.15, y: y + 0.83, w: w - 0.3, h: 0.25, fontFace: DK.body, fontSize: 9.5, color: DK.muted, margin: 0 });
+    });
+  };
+  /* tables: header row in charcoal, totals bold with a rule above */
+  const table = (s, head, rows, o) => {
+    const fs = o.fs || 11, al = i => o.align ? (o.align[i] === "l" ? "left" : "right") : i ? "right" : "left";
+    const hd = head.map((h, i) => ({ text: h, options: { bold: true, color: "FFFFFF", fill: { color: DK.ink }, align: al(i) } }));
+    const body = rows.map(r => (r.cells || r).map((c, i) => {
+      const cell = typeof c === "object" && c !== null && c.text !== undefined ? c : { text: String(c ?? "") };
+      return { text: cell.text, options: { bold: !!r.b, align: al(i), color: cell.color || (r.dim ? DK.muted : DK.ink), fill: cell.fill ? { color: cell.fill } : r.sec ? { color: DK.paper } : undefined, border: r.b ? [{ type: "solid", pt: 1, color: DK.ink }, { type: "none" }, { type: "solid", pt: 0.5, color: DK.line }, { type: "none" }] : [{ type: "none" }, { type: "none" }, { type: "solid", pt: 0.5, color: DK.line }, { type: "none" }] } };
+    }));
+    s.addTable((head.some(h => String(h).trim()) ? [hd] : []).concat(body), { x: o.x, y: o.y, w: o.w, colW: o.colW, fontFace: DK.body, fontSize: fs, rowH: o.rowH || 0.3, margin: [2, 5, 2, 5], valign: "middle", autoPage: false });
+  };
+  const axis = { catAxisLabelFontFace: DK.body, catAxisLabelFontSize: 10, catAxisLabelColor: DK.muted, valAxisLabelFontFace: DK.body, valAxisLabelFontSize: 9, valAxisLabelColor: DK.muted, valGridLine: { color: "ECE6E0", size: 0.5 }, catAxisLineShow: true, valAxisLineShow: false, catAxisLineColor: DK.stone, legendFontFace: DK.body, legendFontSize: 10, legendColor: DK.muted, dataLabelFontFace: DK.body, dataLabelFontSize: 9, dataLabelColor: DK.ink, dataLabelFormatCode: u.endsWith("m") ? "#,##0.0;(#,##0.0)" : "#,##0;(#,##0)", valAxisLabelFormatCode: "#,##0" };
+  /* Waterfall drawn as a stacked column: an invisible base and the visible step */
+  const waterfall = (s, o, start, steps, end) => {
+    const L = [start.l].concat(steps.map(x => x.l)).concat([end.l]);
+    let run = nv(start.v); const base = [0], up = [0], dn = [0], tot = [run];
+    for (const st of steps) { const v = nv(st.v), to = run + v; base.push(Math.max(0, Math.min(run, to))); up.push(v > 0 ? v : 0); dn.push(v < 0 ? -v : 0); tot.push(0); run = to; }
+    base.push(0); up.push(0); dn.push(0); tot.push(nv(end.v));
+    const ok = [nv(start.v)].concat(tot).every(v => v >= 0) && base.every(v => v >= 0);
+    if (!ok) { s.addChart(CT.bar, [{ name: "Change", labels: L.slice(1, -1), values: steps.map(x => nv(x.v)) }], { ...axis, x: o.x, y: o.y, w: o.w, h: o.h, barDir: "col", chartColors: [DK.ink], showValue: true, showLegend: false }); return; }
+    const LV = L.map((l, i) => { const raw = i === 0 ? start.v : i === L.length - 1 ? end.v : steps[i - 1].v; return `${l}\n${i > 0 && i < L.length - 1 && raw > 0 ? "+" : ""}${amt(raw)}`; });
+    s.addChart(CT.bar, [{ name: "base", labels: LV, values: base }, { name: "Total", labels: LV, values: tot }, { name: "Increase", labels: LV, values: up }, { name: "Decrease", labels: LV, values: dn }],
+      { ...axis, x: o.x, y: o.y, w: o.w, h: o.h, barDir: "col", barGrouping: "stacked", chartColors: ["FFFFFF", DK.ink, DK.green, DK.red], barGapWidthPct: 40, showLegend: false, valAxisHidden: true, valGridLine: { style: "none" }, catAxisLabelFontSize: 9 });
+  };
+  const fmtR = (v, f) => fmtRow(v, f).replace(/×/g, "x");
+  const kpiTiles = [["Revenue", amt(cur.rev), cmp && cmp.rev ? `${cur.rev >= cmp.rev ? "+" : "−"}${Math.abs((cur.rev / cmp.rev - 1) * 100).toFixed(1)}% on ${S.cmp}` : u], ["Gross margin", pct(cur.rev ? cur.gp / cur.rev : null), cmp && cmp.rev ? `${S.cmp}: ${pct(cmp.gp / cmp.rev)}` : ""], ["Net profit", amt(cur.np), bud ? `Budget ${amt(bud.np)}` : cmp ? `${S.cmp}: ${amt(cmp.np)}` : u], ["Cash and bank", amt(cf ? cf.closeCalc : cur.cash), cf ? `Opening ${amt(cf.openCash)}` : u]];
+  const isTable = (s, o) => {
+    const head = [u, S.cur].concat(bud ? [S.bud || "Budget", "Variance"] : []).concat(cmp ? [S.cmp, "Change"] : []);
+    const rows = IS_LINES.map(L => { const c = isDisp(L, cur), cells = [L.l, amt(c)];
+      if (bud) { const d = c - isDisp(L, bud); cells.push(amt(isDisp(L, bud)), { text: amt(d, { sign: true }), color: Math.abs(d) < 0.0005 ? DK.muted : d > 0 ? DK.green : DK.red }); }
+      if (cmp) { const d = c - isDisp(L, cmp); cells.push(amt(isDisp(L, cmp)), { text: amt(d, { sign: true }), color: Math.abs(d) < 0.0005 ? DK.muted : d > 0 ? DK.green : DK.red }); }
+      return { cells, b: !!(L.sub || L.total) }; });
+    const n = head.length - 1;
+    table(s, head, rows, { x: o.x, y: o.y, w: o.w, colW: [o.w - n * (o.cw || 1.35)].concat(Array(n).fill(o.cw || 1.35)), fs: o.fs || 11, rowH: o.rowH || 0.31 });
+  };
+  const fcTable = (s, keys, o) => table(s, [u].concat(labels.map((l, i) => i === 0 ? l + " (ann.)" : l)), keys.map(([k, l, lvl, f]) => ({ cells: [l].concat(years.map(y => fmtR(y[k], f))), b: lvl > 0 })), { x: 0.6, y: o.y, w: 12.13, colW: [12.13 - 6 * 1.45].concat(Array(6).fill(1.45)), fs: o.fs || 10.5, rowH: o.rowH || 0.27 });
+  const fcChart = (s, o) => s.addChart(CT.bar, [{ name: "Revenue", labels, values: years.map(y => nv(y.rev)) }, { name: "EBITDA", labels, values: years.map(y => nv(y.ebitda)) }, { name: "Net profit", labels, values: years.map(y => nv(y.np)) }],
+    { ...axis, x: o.x, y: o.y, w: o.w, h: o.h, barDir: "col", barGrouping: "clustered", chartColors: [DK.stone, DK.ink, DK.brand], showValue: o.labels !== false, dataLabelFontSize: 8, showLegend: true, legendPos: "b", barGapWidthPct: 60 });
+  const scenTable = (s, o) => {
+    const rows = [];
+    for (const sc of ["down", "base", "up"]) { rows.push({ cells: [`${SCEN_LABEL[sc]} case`, "", "", "", "", "", ""], sec: true, b: true }); for (const [k, l, f] of SCEN_ROWS.slice(0, o.short ? 3 : 7)) rows.push([l].concat(runs[sc].map(y => fmtR(y[k], f)))); }
+    table(s, [u].concat(labels), rows, { x: o.x, y: o.y, w: o.w, colW: [o.w - 6 * o.cw].concat(Array(6).fill(o.cw)), fs: o.fs || 9.5, rowH: o.rowH || 0.25 });
+  };
+  const cashChart = (s, o) => s.addChart(CT.line, ["up", "base", "down"].map(sc => ({ name: SCEN_LABEL[sc], labels, values: runs[sc].map(y => nv(y.cash)) })),
+    { ...axis, x: o.x, y: o.y, w: o.w, h: o.h, chartColors: [DK.green, DK.brand, DK.ink], lineSize: 2.5, lineDataSymbol: "circle", lineDataSymbolSize: 7, showLegend: true, legendPos: "b" });
+  const notes = (s, t) => s.addNotes(t);
+
+  if (kind === "pitch") {
+    /* 1 Cover and contents */
+    cover(f.type === "equity" ? "Investor presentation" : f.type === "loan" ? "Lender presentation" : "Company presentation", `${S.cur} results and a ${NY_WORD.toLowerCase()}-year plan, amounts in ${unitText()}`);
+    let s = slide("Contents", null);
+    sections.forEach((t, i) => { s.addText(String(i + 1), { x: 0.9, y: 1.6 + i * 0.9, w: 0.7, h: 0.7, fontFace: DK.head, fontSize: 30, bold: true, color: DK.brand, margin: 0 }); s.addText(t, { x: 1.7, y: 1.6 + i * 0.9, w: 5.5, h: 0.7, fontFace: DK.head, fontSize: 20, color: DK.ink, valign: "middle", margin: 0 }); });
+    s.addText("Appendix: forecast statements", { x: 1.7, y: 1.6 + 5 * 0.9, w: 5.5, h: 0.5, fontFace: DK.body, fontSize: 13, color: DK.muted, margin: 0 });
+    box(s, 7.9, 1.6, 4.83, 4.4, "At a glance", null);
+    table(s, ["", u], [["Revenue, " + S.cur, amt(cur.rev)], ["Net profit, " + S.cur, amt(cur.np)], [`Revenue, ${labels[NY]} plan`, amt(years[NY].rev)], [`Funding sought`, f.amount ? amt(f.amount) : "–"], ["Equity value, DCF", val.equity === null ? "–" : amt(val.equity)]], { x: 8.05, y: 2.2, w: 4.53, colW: [3.03, 1.5], fs: 12, rowH: 0.5 });
+    /* 2 Executive summary: why, what, next */
+    divider(0);
+    s = slide("Executive summary", 0, dkText(dkPlan(b.text.summary, 2)) || g.msg);
+    const why = [dkPlan(b.text.business, 1), dkPlan(b.text.market, 1), dkPlan(b.text.competition, 1)].filter(Boolean);
+    if (!why.length) why.push(`${co} earned revenue of ${money(cur.rev)} in ${S.cur}, with a gross margin of ${pct(cur.rev ? cur.gp / cur.rev : null)}.`);
+    const uses = (f.uses || []).filter(x => x.l && x.v).slice(0, 4);
+    const what = f.amount ? [`${money(f.amount)} as ${BP_TYPE[f.type] || "funding"}.`].concat(uses.map(x => `${x.l}: ${money(x.v)}`)) : ["Set the amount sought in Plan, Business plan, Funding."];
+    what.push(`Revenue grows to ${money(years[NY].rev)} by ${labels[NY]} in the ${scen.toLowerCase()} case${N.growth !== null ? `, ${(N.growth * 100).toFixed(1)}% a year` : ""}.`);
+    const nextM = msList().slice(0, 3).map(x => `${whenText(x)}: ${x.l}`);
+    const nxt = nextM.length ? nextM : ["Review the plan and the figures behind it.", "Agree terms and the timetable.", "Complete due diligence."];
+    [["Why", why], ["What", what], ["Next steps", nxt]].forEach(([h, items], i) => box(s, 0.6 + i * 4.11, 2.05, 3.91, 3.15, h, bullets(items), { fs: 12 }));
+    tiles(s, 5.45, kpiTiles);
+    notes(s, "Open with the request, then the reasons. The three boxes follow the order lenders read: why the business deserves support, what is asked for and what it achieves, and what happens next.");
+    /* 3 Company and performance */
+    divider(1);
+    s = slide("Company overview", 1);
+    box(s, 0.6, 1.4, 6.0, 5.3, "The business", bullets([dkPlan(b.text.business, 2), dkPlan(b.text.products, 2), dkPlan(b.text.operations, 1), dkPlan(b.text.team, 1)].filter(Boolean).concat([]).slice(0, 4).length ? [dkPlan(b.text.business, 2), dkPlan(b.text.products, 2), dkPlan(b.text.operations, 1), dkPlan(b.text.team, 1)].filter(Boolean) : ["Describe the business in Plan, Business plan."]), { fs: 12 });
+    box(s, 6.85, 1.4, 5.88, 2.3, "Key facts", null);
+    table(s, ["", ""], [["Reporting period", S.cur], ["Revenue", money(cur.rev)], ["Gross margin", pct(cur.rev ? cur.gp / cur.rev : null)], ["Net profit", money(cur.np)]], { x: 7.0, y: 1.0 + 0.95, w: 5.58, colW: [2.8, 2.78], fs: 11, rowH: 0.36 });
+    const hl = [["rev", "Revenue"], ["gp", "Gross profit"], ["op", "Operating profit"], ["np", "Net profit"]];
+    s.addChart(CT.bar, (cmp ? [{ name: S.cmp, labels: hl.map(x => x[1]), values: hl.map(([k]) => nv(cmp[k])) }] : []).concat([{ name: S.cur, labels: hl.map(x => x[1]), values: hl.map(([k]) => nv(cur[k])) }]),
+      { ...axis, x: 6.85, y: 3.85, w: 5.88, h: 2.85, barDir: "col", chartColors: cmp ? [DK.stone, DK.brand] : [DK.brand], showValue: true, showLegend: !!cmp, legendPos: "b", valAxisHidden: true, valGridLine: { style: "none" } });
+    s = slide("Historical performance", 1, g.msg);
+    isTable(s, { x: 0.6, y: 2.0, w: 12.13, fs: 11, rowH: 0.33 });
+    /* 4 Forecast and funding */
+    divider(2);
+    s = slide("Operating forecast", 2, `${scen} case. ${labels[0]} is annualised from ${S.months} months. Revenue growth of ${m.g.map(x => x + "%").join(", ")} and a gross margin of ${m.gm}%.`);
+    fcChart(s, { x: 0.6, y: 1.9, w: 12.13, h: 2.55 });
+    const opRows = [["rev", "Revenue", 1], ["gmP", "Gross margin", 0, "pct"], ["ebitda", "EBITDA", 1], ["np", "Net profit", 1], ["nmP", "Net margin", 0, "pct"], ["cash", "Closing cash"]];
+    fcTable(s, opRows, { y: 4.6, fs: 10.5, rowH: 0.3 });
+    s = slide("Scenarios", 2, `The same ${NY_WORD.toLowerCase()} years in a downside, base and upside case. Downside: growth ${m.scen.down.g} pts, margin ${m.scen.down.gm} pts, debtor days +${m.scen.down.dd}.`);
+    cashChart(s, { x: 0.6, y: 1.9, w: 5.0, h: 4.8 });
+    scenTable(s, { x: 5.85, y: 1.95, w: 6.88, cw: 0.84, fs: 9, rowH: 0.205 });
+    s = slide("Liquidity and funding", 2);
+    box(s, 0.6, 1.4, 5.9, 2.6, "Funding sought", null);
+    table(s, ["Use of funds", u], (uses.length ? uses.map(x => [x.l, amt(x.v)]) : [["To be set in the business plan", "–"]]).concat([{ cells: ["Total sought", f.amount ? amt(f.amount) : "–"], b: true }]), { x: 0.75, y: 1.95, w: 5.6, colW: [4.2, 1.4], fs: 11, rowH: 0.32 });
+    const be = breakEven(years[1]);
+    box(s, 0.6, 4.2, 5.9, 2.5, `Break-even, ${labels[1]}`, bullets([be.be === null ? "Each sale does not cover its own variable costs." : `Fixed costs of ${money(be.fixed)} are covered at revenue of ${money(be.be)}.`, be.mos === null ? "" : `Margin of safety ${pct(be.mos)}: revenue can fall by ${money(be.mosAmt)} before a loss.`, be.lev === null ? "" : `Operating leverage ${be.lev.toFixed(1)}×: each 1% of sales moves profit by about ${be.lev.toFixed(1)}%.`].filter(Boolean)), { fs: 12 });
+    if (N.loanAmt > 0) {
+      box(s, 6.75, 1.4, 5.98, 5.3, "Ability to repay", null);
+      table(s, [u].concat(labels.slice(1)), [["Cash available", ...N.dscr.map(d => amt(d.avail))], ["Existing debt service", ...N.dscr.map(d => amt(d.exist))], ["New loan payments", ...N.dscr.map(d => amt(d.add))], { cells: ["Debt service cover"].concat(N.dscr.map(d => ({ text: d.ratio === null ? "–" : d.ratio.toFixed(2) + "x", color: d.ratio !== null && d.ratio >= 1.25 ? DK.green : DK.red }))), b: true }],
+        { x: 6.85, y: 1.95, w: 5.78, colW: [1.93].concat(Array(5).fill(0.77)), fs: 9.5, rowH: 0.34 });
+      s.addText(`Lenders usually look for cover of at least 1.25 times. Loan of ${money(N.loanAmt)} at ${m.loan.rate}% over ${m.loan.months} months.`, { x: 6.9, y: 3.85, w: 5.7, h: 0.6, fontFace: DK.body, fontSize: 11, color: DK.muted, margin: 0 });
+      s.addChart(CT.bar, [{ name: "Debt service cover", labels: labels.slice(1), values: N.dscr.map(d => d.ratio === null ? 0 : Math.round(d.ratio * 100) / 100) }], { ...axis, x: 6.85, y: 4.45, w: 5.78, h: 2.2, barDir: "col", chartColors: [DK.ink], showValue: true, dataLabelFormatCode: "0.00\"x\"", showLegend: false, valAxisHidden: true, valGridLine: { style: "none" } });
+    } else {
+      box(s, 6.75, 1.4, 5.98, 5.3, "Closing cash by scenario", null);
+      cashChart(s, { x: 6.85, y: 1.95, w: 5.78, h: 4.65 });
+    }
+    /* 5 Valuation */
+    divider(3);
+    const rg = valRanges(runs, years, m, val);
+    s = slide("Valuation summary", 3, val.ev === null ? "The discount rate must be higher than the long-term growth rate." : `Discounted cash flow at ${m.val.wacc}% with ${m.val.tg}% long-term growth puts equity at ${money(val.equity)}. The football field sets it against a range of methods.`);
+    if (rg.length) {
+      const lo = rg.map(r => Math.max(0, nv(r.lo))), span = rg.map((r, i) => Math.max(0, nv(r.hi) - lo[i]));
+      const rl = rg.map(r => `${r.l}\n${amt(r.lo)} to ${amt(r.hi)}`);
+      s.addChart(CT.bar, [{ name: "Low", labels: rl, values: lo }, { name: "Range", labels: rl, values: span }],
+        { ...axis, x: 0.6, y: 1.95, w: 8.2, h: 4.75, barDir: "bar", barGrouping: "stacked", chartColors: ["FFFFFF", DK.stone], showLegend: false, catAxisOrientation: "maxMin", catAxisLabelFontSize: 10, barGapWidthPct: 70 });
+    }
+    box(s, 9.05, 1.95, 3.68, 4.75, "DCF result", null);
+    table(s, ["", u], [["Enterprise value", val.ev === null ? "–" : amt(val.ev)], ["Less net debt", amt(-val.netDebt)], { cells: ["Equity value", val.equity === null ? "–" : amt(val.equity)], b: true }, [`EV / ${labels[0]} EBITDA`, val.evEbitda === null ? "–" : val.evEbitda.toFixed(1) + "x"], [`Value after year ${NY}`, val.tvShare === null ? "–" : (val.tvShare * 100).toFixed(0) + "%"]], { x: 9.15, y: 2.5, w: 3.48, colW: [2.28, 1.2], fs: 10.5, rowH: 0.42 });
+    s = slide("Valuation analysis", 3, `Free cash flow to the firm, discounted ${val.mid ? "from the middle of each year" : "from each year end"}. Sensitivity of equity value to the discount rate and long-term growth.`);
+    table(s, [u].concat(val.rows.map(r => labels[r.t])), [["Operating profit", ...val.rows.map(r => amt(r.ebit))], [`After tax at ${m.tax}%`, ...val.rows.map(r => amt(r.nopat))], ["Add depreciation", ...val.rows.map(r => amt(r.dep))], ["Less capital spending", ...val.rows.map(r => amt(-r.capex))], ["Less working capital", ...val.rows.map(r => amt(-r.dNwc))], { cells: ["Free cash flow", ...val.rows.map(r => amt(r.fcff))], b: true }, ["Discount factor", ...val.rows.map(r => r.df.toFixed(3))], { cells: ["Present value", ...val.rows.map(r => amt(r.pv))], b: true }],
+      { x: 0.6, y: 2.0, w: 6.6, colW: [2.1].concat(Array(5).fill(0.9)), fs: 10, rowH: 0.3 });
+    const gs = [-2, -1, 0, 1, 2].map(d => m.val.tg + d), ws = [-4, -2, 0, 2, 4].map(d => m.val.wacc + d);
+    const grid = ws.map(w => gs.map(gg => dcf(years, m, w, gg).equity)), flat = grid.flat().filter(v => v !== null), gl = Math.min(...flat), gh = Math.max(...flat);
+    const shade = v => { if (v === null || !(gh > gl)) return "FFFFFF"; const t = (v - gl) / (gh - gl), a = [246, 232, 227], z = [196, 128, 110]; return a.map((c, i) => Math.round(c + (z[i] - c) * t).toString(16).padStart(2, "0")).join("").toUpperCase(); };
+    s.addText("Equity value: discount rate (rows) by long-term growth (columns)", { x: 7.45, y: 1.95, w: 5.28, h: 0.3, fontFace: DK.body, fontSize: 10, bold: true, color: DK.ink, margin: 0 });
+    table(s, ["WACC"].concat(gs.map(x => x + "%")), ws.map((w, wi) => [{ text: w + "%" }].concat(grid[wi].map((v, gi) => ({ text: v === null ? "–" : amt(v), fill: shade(v), color: w === m.val.wacc && gs[gi] === m.val.tg ? DK.brand : DK.ink })))), { x: 7.45, y: 2.3, w: 5.28, colW: [0.88].concat(Array(5).fill(0.88)), fs: 10, rowH: 0.34 });
+    table(s, ["Assumption", ""], [["Discount rate (WACC)", m.val.wacc + "%"], [`Long-term growth after year ${NY}`, m.val.tg + "%"], ["EV/EBITDA cross-check", `${m.val.multLo}x to ${m.val.multHi}x`], ["Tax rate", m.tax + "%"]], { x: 7.45, y: 4.65, w: 5.28, colW: [3.5, 1.78], fs: 10.5, rowH: 0.3 });
+    /* 6 Risks and next steps */
+    divider(4);
+    s = slide("Risks and how they are managed", 4);
+    const risks = (b.risks || []).filter(r => r.r).slice(0, 7);
+    table(s, ["Risk", "How it is managed"], risks.length ? risks.map(r => [dkText(r.r), { text: dkText(r.m), color: DK.ink }]) : [["List the main risks in Plan, Business plan, Risks.", ""]], { x: 0.6, y: 1.45, w: 12.13, colW: [5.2, 6.93], fs: 11, rowH: 0.6, align: ["l", "l"] });
+    s = slide("Next steps", 4, f.amount ? `${co} seeks ${money(f.amount)} as ${BP_TYPE[f.type] || "funding"}.` : "");
+    const mlist = msList().slice(0, 8);
+    table(s, ["When", "Milestone", "Responsible"], mlist.length ? mlist.map(x => [whenText(x), x.l || "", x.o || ""]) : [["", "Add milestones in Plan, Business plan.", ""]], { x: 0.6, y: 2.0, w: 8.2, colW: [1.8, 4.6, 1.8], fs: 11, rowH: 0.42, align: ["l", "l", "l"] });
+    box(s, 9.05, 2.0, 3.68, 4.6, "Contact", [{ text: co, options: { bold: true, breakLine: true } }, { text: forWho ? `Prepared for ${forWho}` : "Management", options: { breakLine: true, color: DK.muted } }, { text: " ", options: { breakLine: true } }, { text: "Name, position, phone and email", options: { color: DK.muted } }], { fs: 12 });
+    /* Appendix */
+    s = slide(`Appendix: projected profit or loss, ${scen.toLowerCase()} case`, null);
+    fcTable(s, FC_ROWS.slice(1, 14).map(r => [r[0], r[1], r[2] || 0, r[3]]), { y: 1.45, fs: 10.5, rowH: 0.34 });
+    s = slide(`Appendix: projected financial position and cash flows`, null);
+    fcTable(s, FC_ROWS.slice(15, 26).concat(FC_ROWS.slice(27, 31)).map(r => [r[0], r[1], r[2] || 0, r[3]]), { y: 1.45, fs: 10, rowH: 0.3 });
+  } else {
+    /* Internal presentation: introduction, body, conclusion */
+    cover("Management review", `${S.cur} · ${S.months} month${Number(S.months) === 1 ? "" : "s"} · amounts in ${unitText()}`);
+    let s = slide("Agenda", null);
+    sections.forEach((t, i) => { s.addText(String(i + 1), { x: 0.9, y: 1.6 + i * 0.95, w: 0.7, h: 0.7, fontFace: DK.head, fontSize: 30, bold: true, color: DK.brand, margin: 0 }); s.addText(t, { x: 1.7, y: 1.6 + i * 0.95, w: 5.5, h: 0.7, fontFace: DK.head, fontSize: 20, color: DK.ink, valign: "middle", margin: 0 }); });
+    box(s, 7.9, 1.6, 4.83, 4.6, "Purpose of this meeting", bullets(["Agree what the results say about the business.", "Decide on the points that need action.", "Confirm owners and dates for the next steps."]), { fs: 13 });
+    s = slide("At a glance", 0, null);
+    s.addShape(ST.rect, { x: 0.6, y: 1.35, w: 0.06, h: 0.95, fill: { color: DK.brand }, line: { type: "none" } });
+    s.addText(g.msg, { x: 0.8, y: 1.3, w: 11.9, h: 1.05, fontFace: DK.head, fontSize: 16, color: DK.ink, margin: 0, valign: "middle" });
+    tiles(s, 2.55, kpiTiles);
+    box(s, 0.6, 3.9, 5.95, 2.85, "What to watch", bullets(g.watch.length ? g.watch.map(w => w.t) : ["No ratio is outside its guide this period."]), { fs: 11.5 });
+    box(s, 6.78, 3.9, 5.95, 2.85, "Next steps", glNext(g).map((t, i, a) => ({ text: `${i + 1}.  ${dkText(t)}`, options: { breakLine: i < a.length - 1 } })), { fs: 11.5 });
+    notes(s, "The key message answers what happened. The left box is what to worry about, the right box what to change.");
+    s = slide(`Results against ${bud ? "budget and " : ""}${cmp ? S.cmp : "plan"}`, 1, "Costs in brackets. A positive variance is favourable.");
+    isTable(s, { x: 0.6, y: 1.85, w: 12.13, fs: 11, rowH: 0.34 });
+    const base = bud || cmp, blbl = bud ? (S.bud || "Budget") : S.cmp;
+    if (base) {
+      s = slide("What moved net profit", 1, untag(ghostTakeaway(cur, base, blbl)));
+      waterfall(s, { x: 0.6, y: 2.0, w: 12.13, h: 4.75 }, { l: blbl, v: base.np }, bridgeSteps(cur, base), { l: S.cur, v: cur.np });
+    }
+    s = slide("Where each 100 of income went", 1, "Each cost as a share of revenue plus other income. The last block is what was left as net profit.");
+    const rowsC = [{ l: S.cur, r: cur }].concat(cmp ? [{ l: S.cmp, r: cmp }] : []).concat(bud ? [{ l: "Budget", r: bud }] : []);
+    const segCol = [DK.slate, DK.ochre, DK.olive, "4A4440", "A89B90", DK.brand, "D9BC80", DK.green];
+    s.addChart(CT.bar, COST_SEGS.map(([k, l], si) => ({ name: l, labels: rowsC.map(x => x.l), values: rowsC.map(x => Math.round(costShares(x.r)[si] * 1000) / 10) })),
+      { ...axis, x: 0.6, y: 1.95, w: 12.13, h: 4.8, barDir: "bar", barGrouping: "stacked", chartColors: segCol.slice(0, COST_SEGS.length), showLegend: true, legendPos: "b", showValue: true, dataLabelFormatCode: "0.0", dataLabelColor: "FFFFFF", dataLabelFontSize: 8, catAxisOrientation: "maxMin", valAxisMaxVal: 100, barGapWidthPct: 45 });
+    if (cf) {
+      s = slide("How cash moved", 2, `Cash ${cf.closeCalc >= cf.openCash ? "rose" : "fell"} from ${money(cf.openCash)} to ${money(cf.closeCalc)}. Operations ${cf.op >= 0 ? "generated" : "used"} ${money(Math.abs(cf.op))}.`);
+      waterfall(s, { x: 0.6, y: 2.0, w: 7.4, h: 4.75 }, { l: "Opening cash", v: cf.openCash }, [{ l: "Operating", v: cf.op }, { l: "Investing", v: cf.iv }, { l: "Financing", v: cf.fi }], { l: "Closing cash", v: cf.closeCalc });
+      const wc = ["dd", "id", "cd", "cr"].map(k => RATIO[k]);
+      table(s, ["Working capital", S.cur].concat(cmp ? [S.cmp] : []), wc.map(d => [d.l, { text: ratioFmt(d, ratioVal(d, cur)).replace("×", "x"), color: { good: DK.green, warn: "9A6A12", bad: DK.red }[ratioStatus(d, ratioVal(d, cur))] || DK.ink }].concat(cmp ? [ratioFmt(d, ratioVal(d, cmp)).replace("×", "x")] : [])), { x: 8.3, y: 2.05, w: 4.43, colW: cmp ? [2.03, 1.2, 1.2] : [3.23, 1.2], fs: 11, rowH: 0.42 });
+    }
+    s = slide("Ratio scorecard", 2, `${S.cur}${cmp ? ` against ${S.cmp}` : ""}, with the guide each ratio is tested against.`);
+    table(s, ["Ratio", S.cur].concat(cmp ? [S.cmp] : []).concat(["Guide", "Status"]), RATIOS.map(d => { const v = ratioVal(d, cur), st = ratioStatus(d, v), col = { good: DK.green, warn: "9A6A12", bad: DK.red }[st] || DK.muted; return [d.l, ratioFmt(d, v).replace("×", "x")].concat(cmp ? [ratioFmt(d, ratioVal(d, cmp)).replace("×", "x")] : []).concat([d.bench, { text: st ? STATUS_TEXT[st] : "n/a", color: col, fill: { good: "E8F3EC", warn: "F7EFDD", bad: "F8E7E4" }[st] }]); }),
+      { x: 0.6, y: 1.85, w: 12.13, colW: cmp ? [3.3, 1.6, 1.6, 4.13, 1.5] : [3.8, 1.8, 5.03, 1.5], fs: 11, rowH: 0.43, align: cmp ? ["l", "r", "r", "l", "l"] : ["l", "r", "l", "l"] });
+    const cl = costLines(cur, cmp).rows.slice(0, 10);
+    if (cl.length && cur.rev) {
+      s = slide("Cost lines per 100 of revenue", 2, "The largest cost accounts, each as a share of revenue.");
+      s.addChart(CT.bar, (cmp ? [{ name: S.cmp, labels: cl.map(r => r.l), values: cl.map(r => r.p === null ? 0 : Math.round(r.p * 1000) / 10) }] : []).concat([{ name: S.cur, labels: cl.map(r => r.l), values: cl.map(r => Math.round((r.c || 0) * 1000) / 10) }]),
+        { ...axis, x: 0.6, y: 1.9, w: 12.13, h: 4.85, barDir: "bar", chartColors: cmp ? [DK.line, DK.ink] : [DK.ink], showValue: true, dataLabelFormatCode: "0.0", showLegend: !!cmp, legendPos: "b", catAxisOrientation: "maxMin", valAxisHidden: true, valGridLine: { style: "none" }, barGapWidthPct: 35 });
+    }
+    s = slide(`Outlook: ${NY_WORD.toLowerCase()}-year forecast`, 3, `${scen} case built from ${S.cur}, annualised. Growth ${m.g.map(x => x + "%").join(", ")}; gross margin ${m.gm}%.`);
+    fcChart(s, { x: 0.6, y: 1.9, w: 6.6, h: 4.85, labels: false });
+    scenTable(s, { x: 7.45, y: 1.95, w: 5.28, cw: 0.63, fs: 9, rowH: 0.3, short: true });
+    const be2 = breakEven(years[1]);
+    s = slide(`Break-even and margin of safety, ${labels[1]}`, 3);
+    tiles(s, 1.45, [["Break-even revenue", be2.be === null ? "–" : amt(be2.be), u], ["Margin of safety", be2.mos === null ? "–" : pct(be2.mos), be2.mosAmt === null ? "" : `${amt(be2.mosAmt)} of revenue`], ["Contribution margin", pct(be2.cm), "after variable costs"], ["Operating leverage", be2.lev === null ? "–" : be2.lev.toFixed(1) + "x", "profit change per 1% of sales"]]);
+    table(s, [u, labels[1]], [["Revenue", amt(years[1].rev)], ["Variable costs", amt(-be2.varCost)], { cells: ["Contribution", amt(be2.contrib)], b: true }, ["Fixed costs", amt(-be2.fixed)], { cells: ["Profit before tax", amt(be2.pbt)], b: true }, ["Profit before tax if revenue falls 20%", { text: amt(be2.drop20), color: be2.drop20 < 0 ? DK.red : DK.ink }]], { x: 0.6, y: 2.9, w: 6.0, colW: [4.4, 1.6], fs: 11.5, rowH: 0.42 });
+    box(s, 6.85, 2.9, 5.88, 3.85, "How to read it", bullets(["Cost of sales and selling costs move with revenue; staff, administration, depreciation and interest are fixed for the year.", "The margin of safety is how far sales can fall before the business makes a loss.", "Operating leverage shows how strongly profit reacts to a change in sales."]), { fs: 11.5 });
+    s = slide("Decisions and next steps", 4, "What the meeting is asked to agree.");
+    const acts = g.watch.filter(w => w.st === "bad");
+    box(s, 0.6, 1.95, 5.95, 4.8, "Decisions needed", bullets(acts.length ? acts.map(w => w.t) : g.watch.length ? g.watch.slice(0, 3).map(w => w.t) : ["Approve the results for the period."]), { fs: 12 });
+    box(s, 6.78, 1.95, 5.95, 4.8, "Next steps", glNext(g).map((t, i, a) => ({ text: `${i + 1}.  ${dkText(t)}`, options: { breakLine: i < a.length - 1 } })), { fs: 12 });
+    s = slide("Appendix: statement of profit or loss", null);
+    isTable(s, { x: 0.6, y: 1.45, w: 12.13, fs: 11, rowH: 0.34 });
+    s = slide("Appendix: statement of financial position", null);
+    const bsl = [["nca", "Non-current assets"], ["inv", "Inventories"], ["rec", "Trade receivables"], ["oca", "Other current assets"], ["cash", "Cash and bank"], ["ta", "Total assets", 1], ["teq", "Total equity", 1], ["ncl", "Non-current liabilities"], ["pay", "Trade payables"], ["ocl", "Other current liabilities"], ["tl", "Total liabilities", 1], ["tel", "Total equity and liabilities", 1]];
+    table(s, [u, S.cur].concat(cmp && cmp.bsOk ? [S.cmp] : []), bsl.map(([k, l, t]) => ({ cells: [l, amt(cur[k])].concat(cmp && cmp.bsOk ? [amt(cmp[k])] : []), b: !!t })), { x: 0.6, y: 1.45, w: 8.0, colW: cmp && cmp.bsOk ? [4.8, 1.6, 1.6] : [6.4, 1.6], fs: 11, rowH: 0.36 });
+  }
+  return pptx;
+}
+async function exportDeck(kind) {
+  if (!A.length) { toast("Load a trial balance first."); return; }
+  if (!(await canDownload())) return;
+  try { await loadPptx(); } catch (err) { toast("The PowerPoint tool didn't load. Check your connection and reload."); return; }
+  let blob;
+  try { blob = await deckBuild(kind).write({ outputType: "blob" }); }
+  catch (err) { console.error(err); toast("The presentation couldn't be built: " + (err && err.message ? err.message : "unknown error")); return; }
+  const name = `${(S.company || "Company").replace(/[^\w\- ]+/g, "").trim()} - ${kind === "pitch" ? "Pitchbook" : "Management presentation"} - ${String(S.cur).replace(/[^\w\- ]+/g, "").trim()}.pptx`;
+  if (!(await saveFile(name, blob))) return;
+  track(`download-pptx-${kind}`);
+  noteDownload();
+}
+
 /* ---------- Export ---------- */
 const REP_LABEL = { all: "Full reporting pack", fs: "Financial statements", mgmt: "Management report" };
 const isRepExport = only => !only || only === "fs" || only === "mgmt";
@@ -7499,6 +8137,7 @@ function renderExport() {
   $("ex-status").innerHTML = st === "final"
     ? `<div class="notice good"><span><strong>Finalised</strong> ${esc(niceStamp(RV.finalAt))}${RV.finalBy ? " by " + esc(RV.finalBy) : ""}. Downloads are recorded as final versions.</span></div>`
     : `<div class="notice warn"><span><strong>${esc(RS_TEXT[st])}.</strong> This period is not finalised yet. Downloads are recorded with this status in the list of versions below.</span>${isSample ? "" : `<button class="linkish" type="button" data-view="review">Go to Review</button>`}</div>`;
+  if (document.activeElement !== $("deck-for")) $("deck-for").value = S.deckFor || "";
   $("ex-plan").innerHTML = PW_ON ? `${$("plan-status").innerHTML || ""} · <button class="linkish" type="button" data-goto-pricing>Pricing and licence policy</button>` : "";
   const v = (RV && RV.versions) || [];
   $("ex-versions").innerHTML = v.length ? `<table class="ex-ver"><thead><tr><th>Version</th><th>When</th><th>Report</th><th>Format</th><th>Status</th><th>By</th></tr></thead><tbody>${v.map(x => `<tr><td class="n">${x.n}</td><td style="white-space:nowrap">${esc(niceStamp(x.at))}</td><td>${esc(REP_LABEL[x.what] || x.what)}</td><td>${x.fmt === "pdf" ? "PDF" : "Excel"}</td><td>${rsChip(x.status)}</td><td>${esc(x.by || "–")}</td></tr>`).join("")}</tbody></table>` : `<p class="help">${isSample ? "Versions are recorded for your own clients." : "No downloads from this period yet."}</p>`;
@@ -7508,6 +8147,8 @@ document.addEventListener("click", e => {
   const [fmt, what] = b.dataset.ex.split(":"), only = what === "all" ? undefined : what;
   if (fmt === "pdf") exportPDF(only); else exportXLSX(only);
 });
+document.addEventListener("click", e => { const d = e.target.closest("[data-deck]"); if (d) exportDeck(d.dataset.deck); });
+$("deck-for").addEventListener("input", e => { S.deckFor = e.target.value; clearTimeout(window.deckT); window.deckT = setTimeout(persist, 400); });
 document.addEventListener("click", e => {
   if (!e.target.closest("[data-goto-pricing]")) return;
   show("home"); setTimeout(() => { const el = $("hm-pricing"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "instant" }); }, 60);
@@ -7895,6 +8536,8 @@ $("cmp-bud").onclick = () => { compareTo = "bud"; renderPack(); };
 $("btn-basic").onclick = () => { $("commentary").value = basicDraft(); store.set(commKey(), $("commentary").value); $("comm-status").textContent = "Basic draft rebuilt from the figures. Fill in the bracketed notes."; };
 $("btn-claude").onclick = draftWithClaude;
 $("btn-stop").onclick = () => ctl && ctl.abort();
+$("gl-next").addEventListener("input", () => { clearTimeout(window.glT); window.glT = setTimeout(() => store.set(nextKey(), $("gl-next").value), 400); });
+$("gl-reset").onclick = () => { store.set(nextKey(), null); renderPack(); };
 $("commentary").addEventListener("input", () => { clearTimeout(draftT); draftT = setTimeout(() => store.set(commKey(), $("commentary").value), 400); });
 $("btn-pdf").onclick = () => exportPDF();
 $("btn-xlsx").onclick = () => exportXLSX();
@@ -7967,6 +8610,7 @@ $("view-model").addEventListener("input", e => {
   clearTimeout(modelT); modelT = setTimeout(persist, 400);
   renderModelResults();
 });
+$("m-mid").addEventListener("change", e => { M().val.mid = e.target.checked; persist(); renderModelResults(); });
 $("btn-task-pdf").onclick = () => exportPDF(modelView);
 $("btn-task-xlsx").onclick = () => exportXLSX(modelView);
 $("scen-nav").addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (b) { modelScen = b.dataset.sc; document.querySelectorAll("#scen-nav [data-sc]").forEach(x => x.setAttribute("aria-pressed", x.dataset.sc === modelScen)); renderModelResults(); } });
