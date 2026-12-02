@@ -634,8 +634,6 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .fp-pages figcaption { margin-left: auto; max-width: 520px !important; }
 .fp-pages figcaption, .fp-shots figcaption { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: 10px; max-width: 60ch; }
 .fp-shots figcaption b { color: var(--ink); font-weight: 600; }
-.fp-season { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); font-size: 14px; }
-.fp-season b { font-weight: 600; }
 .fp-sec { padding: 52px 0 0; }
 .fp-sec h2 { margin: 0 0 10px; }
 .fp-sec h3 { font-size: 16px; margin: 22px 0 6px; }
@@ -834,7 +832,6 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
       </div>
 
-      <div class="fp-season" id="hm-season"></div>
 
       <div class="fp-sec">
         <h2>How a close runs</h2>
@@ -8612,9 +8609,6 @@ $("btn-remap").onclick = () => { autoMap(false); persist(); renderMapping(); toa
 
 /* ---------- Welcome page ---------- */
 function renderHome() {
-  const now = new Date(), y = now.getFullYear(), ye = now <= new Date(y, 6, 31, 23, 59, 59) ? y - 1 : y;
-  const due = new Date(ye + 1, 6, 31, 23, 59, 59), left = Math.ceil((due - now) / 864e5);
-  $("hm-season").innerHTML = `<b>Filing season.</b><span>Private companies with a 31 December ${ye} year end send signed accounts, the auditor's report and the directors' report to shareholders and RDB by <strong>31 July ${ye + 1}</strong>, ${left} day${left === 1 ? "" : "s"} from today.</span><button class="linkish" type="button" data-goto="clients">Start a year-end period</button>`;
   $("hm-open").textContent = WS.clients.length ? `Open your clients (${WS.clients.length})` : "Add your first client";
   $("hm-install").hidden = !installEvt;
 }
