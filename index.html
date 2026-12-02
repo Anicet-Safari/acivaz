@@ -9,8 +9,8 @@
 <meta property="og:title" content="Acivaz: turn your trial balance into a professional financial reporting pack">
 <meta property="og:description" content="Draft financial statements, notes and management reports for each client and period, with adjustments, a review checklist and PDF or Excel export. Free for 30 days.">
 <meta property="og:url" content="https://anicet-safari.github.io/acivaz/">
-<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-5.png">
-<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-5.png">
+<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-6.png">
+<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-6.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Acivaz: turn your trial balance into a professional financial reporting pack. A statements cover page and a page of management report charts.">
@@ -27,9 +27,9 @@
 <script src="vendor/xlsx.bundle.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <style>
-/* Layout: a set of management accounts from a good firm. White paper on a cool grey desk, dark slate as the house colour with one imigongo terracotta accent, ruled tables (single rule above subtotals, double rule under totals), serif headings like an annual report. Charts use a distinct palette: green up, brick red down, steel and ochre for comparisons. */
+/* Layout: a set of management accounts from a good firm. White paper on a cool grey desk, dark slate as the house colour with one terracotta accent, ruled tables (single rule above subtotals, double rule under totals), serif headings like an annual report. Charts use a distinct palette: green up, brick red down, steel and ochre for comparisons. */
 :root {
-  /* Acivaz house colours: a dark slate anchor for headers, tables and main chart bars, imigongo terracotta as the one warm accent, cool grey paper */
+  /* Acivaz house colours: a dark slate anchor for headers, tables and main chart bars, terracotta as the one warm accent, cool grey paper */
   --brand: #C8542E;
   --charcoal: #24313A;
   --bg: #F2F3F5;
@@ -671,10 +671,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .fp-sheets figcaption { font-size: 12.5px; color: #AEBAC5; margin-top: 10px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fp-band { background: #0F151A; } }
 :root[data-theme="dark"] .fp-band { background: #0F151A; }
-/* The imigongo border: a zigzag of signature red, drawn in CSS so it stays crisp at any size */
-.fp-band { position: relative; }
-.fp-band::before, .fp-band::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: linear-gradient(135deg, var(--brand) 25%, transparent 25%) 0 0 / 16px 16px, linear-gradient(225deg, var(--brand) 25%, transparent 25%) 0 0 / 16px 16px; }
-.fp-band::before { top: 0; } .fp-band::after { bottom: 0; transform: scaleY(-1); }
+.fp-band { border-top: 4px solid var(--brand); }
 @media (max-width: 900px) { .fp-band-in { grid-template-columns: 1fr; gap: 24px; } }
 @media (max-width: 560px) { .fp-sheets { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .fp-sheets figure { scroll-snap-align: start; } .fp-sheets .fp-up { margin-top: 0; } }
 
@@ -699,7 +696,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .band { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
 .band-top { background: var(--charcoal); color: #FFFFFF; border-bottom: 3px solid var(--brand); }
 .band-top .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
-.bm-icon { flex: none; }
+.bm-icon { flex: none; width: 24px; height: 24px; border-radius: 5px; background: var(--brand); color: #fff; display: inline-grid; place-items: center; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1; }
 .band-top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 56px; padding-block: 6px; flex-wrap: wrap; }
 .band-top .brand-mark { color: #FFFFFF; font-size: 24px; }
 .ctx { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
@@ -743,7 +740,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <header class="band">
   <div class="band-top gutter">
     <div class="wrap band-top-in">
-      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><svg class="bm-icon" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" fill="#C8542E"/><path d="M16 7.5 24.5 16 16 24.5 7.5 16Z" fill="none" stroke="#F5F2EE" stroke-width="2.2"/><path d="M16 12 20 16 16 20 12 16Z" fill="#F5F2EE"/></svg>Acivaz</button>
+      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><span class="bm-icon" aria-hidden="true">A</span>Acivaz</button>
       <div class="ctx">
         <div class="tab-group ctx-group">
           <button class="ctx-btn tab-parent" type="button" id="grp-period" aria-haspopup="true" aria-expanded="false" aria-controls="menu-period" title="Switch client or reporting period"><span class="ctx-text"><span class="ctx-client" id="brand-co"></span><span class="ctx-period" id="period-tab">Period</span></span><span class="tab-cur" hidden></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
@@ -868,7 +865,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <button type="button" class="fp-tool" data-goto="valuation"><img src="tool-valuation.webp?v=42" width="900" height="338" alt="Valuation football field: equity value ranges from the discounted cash flow, scenarios and EBITDA multiples" loading="lazy"><b>Valuation</b><span>Discounted cash flow with mid-year discounting, a sensitivity heatmap, an EBITDA multiples cross-check and a football field.</span></button>
           <button type="button" class="fp-tool" data-goto="appraisal"><img src="tool-loans.webp?v=42" width="900" height="386" alt="Loan repayment schedule with principal and interest by year" loading="lazy"><b>Loans and projects</b><span>Repayment schedules, and the return, payback and net present value of a project.</span></button>
           <button type="button" class="fp-tool" data-goto="bplan"><img src="tool-bplan.webp?v=42" width="900" height="593" alt="Business plan executive summary with a table of revenue, margin, profit and cash" loading="lazy"><b>Business plan</b><span>A full plan for lenders and investors, with the numbers taken from the forecast.</span></button>
-          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=42" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
+          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=43" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
         </div>
       </div>
 
@@ -7845,20 +7842,14 @@ function deckBuild(kind) {
   const ST = pptx.ShapeType, CT = pptx.ChartType;
   const sections = kind === "pitch" ? ["Executive summary", "Company and performance", "Forecast and funding", "Valuation", "Risks and next steps"] : ["Overview", "Results", "Cash and position", "Outlook", "Decisions"];
   let page = 0;
-  const zigzag = (s, y, h, color, flip) => { /* the imigongo border: one custom shape, a row of triangles */
-    const n = 48, step = W / n, pts = [{ x: 0, y: flip ? 0 : h }];
-    for (let i = 0; i < n; i++) { pts.push({ x: i * step + step / 2, y: flip ? h : 0 }); pts.push({ x: (i + 1) * step, y: flip ? 0 : h }); }
-    pts.push({ x: W, y: flip ? 0 : h }, { close: true });
-    s.addShape(ST.custGeom, { x: 0, y, w: W, h, fill: { color }, line: { type: "none" }, points: pts });
-  };
-  const mark = (s, x, y, d) => { /* concentric diamonds, after imigongo panels */
-    s.addShape(ST.diamond, { x, y, w: d, h: d, fill: { color: DK.brand }, line: { type: "none" } });
-    s.addShape(ST.diamond, { x: x + d * 0.2, y: y + d * 0.2, w: d * 0.6, h: d * 0.6, fill: { type: "none" }, line: { color: DK.paper, width: Math.max(1, d * 2.2) } });
-    s.addShape(ST.diamond, { x: x + d * 0.38, y: y + d * 0.38, w: d * 0.24, h: d * 0.24, fill: { color: DK.paper }, line: { type: "none" } });
+  const bar = (s, y, h) => s.addShape(ST.rect, { x: 0, y, w: W, h, fill: { color: DK.brand }, line: { type: "none" } });
+  const mark = (s, x, y, d) => { /* the Acivaz monogram */
+    s.addShape(ST.roundRect, { x, y, w: d, h: d, rectRadius: d * 0.2, fill: { color: DK.brand }, line: { type: "none" } });
+    s.addText("A", { x, y, w: d, h: d, fontFace: DK.head, fontSize: Math.round(d * 44), bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0 });
   };
   const cover = (title, sub) => {
     const s = pptx.addSlide(); s.background = { color: DK.ink };
-    zigzag(s, 0, 0.22, DK.brand, true); zigzag(s, Hh - 0.22, 0.22, DK.brand, false);
+    bar(s, 0, 0.1);
     mark(s, 0.9, 1.25, 0.55);
     s.addText(co, { x: 0.9, y: 2.2, w: 11, h: 1.1, fontFace: DK.head, fontSize: 42, bold: true, color: "FFFFFF", margin: 0 });
     s.addText(title, { x: 0.9, y: 3.3, w: 11, h: 0.6, fontFace: DK.head, fontSize: 24, color: DK.brandL, margin: 0 });
@@ -7869,7 +7860,7 @@ function deckBuild(kind) {
   };
   const divider = (n) => {
     const s = pptx.addSlide(); s.background = { color: DK.ink }; page++;
-    zigzag(s, Hh - 0.22, 0.22, DK.brand, false);
+    bar(s, 0, 0.1);
     s.addText(String(n + 1), { x: 0.9, y: 2.2, w: 2, h: 1.6, fontFace: DK.head, fontSize: 96, bold: true, color: DK.brandL, margin: 0 });
     s.addText(sections[n], { x: 0.9, y: 3.9, w: 11, h: 0.9, fontFace: DK.head, fontSize: 34, color: "FFFFFF", margin: 0 });
     return s;
