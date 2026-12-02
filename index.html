@@ -9,8 +9,8 @@
 <meta property="og:title" content="Acivaz: turn your trial balance into a professional financial reporting pack">
 <meta property="og:description" content="Draft financial statements, notes and management reports for each client and period, with adjustments, a review checklist and PDF or Excel export. Free for 30 days.">
 <meta property="og:url" content="https://anicet-safari.github.io/acivaz/">
-<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-6.png">
-<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-6.png">
+<meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-7.png">
+<meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-7.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Acivaz: turn your trial balance into a professional financial reporting pack. A statements cover page and a page of management report charts.">
@@ -694,7 +694,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .band { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
 .band-top { background: var(--charcoal); color: #FFFFFF; border-bottom: 3px solid var(--brand); }
 .band-top .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
-.bm-icon { flex: none; width: 24px; height: 24px; border-radius: 5px; background: var(--brand); color: #fff; display: inline-grid; place-items: center; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1; }
+.bm-icon { flex: none; }
 .band-top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 56px; padding-block: 6px; flex-wrap: wrap; }
 .band-top .brand-mark { color: #FFFFFF; font-size: 24px; }
 .ctx { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
@@ -738,7 +738,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <header class="band">
   <div class="band-top gutter">
     <div class="wrap band-top-in">
-      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><span class="bm-icon" aria-hidden="true">A</span>Acivaz</button>
+      <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><svg class="bm-icon" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" fill="#C8542E"/><path d="M16 7.5 24.5 16 16 24.5 7.5 16Z" fill="none" stroke="#F2F3F5" stroke-width="2.2"/><path d="M16 12 20 16 16 20 12 16Z" fill="#F2F3F5"/></svg>Acivaz</button>
       <div class="ctx">
         <div class="tab-group ctx-group">
           <button class="ctx-btn tab-parent" type="button" id="grp-period" aria-haspopup="true" aria-expanded="false" aria-controls="menu-period" title="Switch client or reporting period"><span class="ctx-text"><span class="ctx-client" id="brand-co"></span><span class="ctx-period" id="period-tab">Period</span></span><span class="tab-cur" hidden></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
@@ -862,7 +862,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <button type="button" class="fp-tool" data-goto="valuation"><img src="tool-valuation.webp?v=42" width="900" height="338" alt="Valuation football field: equity value ranges from the discounted cash flow, scenarios and EBITDA multiples" loading="lazy"><b>Valuation</b><span>Discounted cash flow with mid-year discounting, a sensitivity heatmap, an EBITDA multiples cross-check and a football field.</span></button>
           <button type="button" class="fp-tool" data-goto="appraisal"><img src="tool-loans.webp?v=42" width="900" height="386" alt="Loan repayment schedule with principal and interest by year" loading="lazy"><b>Loans and projects</b><span>Repayment schedules, and the return, payback and net present value of a project.</span></button>
           <button type="button" class="fp-tool" data-goto="bplan"><img src="tool-bplan.webp?v=42" width="900" height="593" alt="Business plan executive summary with a table of revenue, margin, profit and cash" loading="lazy"><b>Business plan</b><span>A full plan for lenders and investors, with the numbers taken from the forecast.</span></button>
-          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=43" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
+          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=44" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
         </div>
       </div>
 
@@ -7840,9 +7840,10 @@ function deckBuild(kind) {
   const sections = kind === "pitch" ? ["Executive summary", "Company and performance", "Forecast and funding", "Valuation", "Risks and next steps"] : ["Overview", "Results", "Cash and position", "Outlook", "Decisions"];
   let page = 0;
   const bar = (s, y, h) => s.addShape(ST.rect, { x: 0, y, w: W, h, fill: { color: DK.brand }, line: { type: "none" } });
-  const mark = (s, x, y, d) => { /* the Acivaz monogram */
-    s.addShape(ST.roundRect, { x, y, w: d, h: d, rectRadius: d * 0.2, fill: { color: DK.brand }, line: { type: "none" } });
-    s.addText("A", { x, y, w: d, h: d, fontFace: DK.head, fontSize: Math.round(d * 44), bold: true, color: "FFFFFF", align: "center", valign: "middle", margin: 0 });
+  const mark = (s, x, y, d) => { /* the Acivaz mark: concentric diamonds */
+    s.addShape(ST.diamond, { x, y, w: d, h: d, fill: { color: DK.brand }, line: { type: "none" } });
+    s.addShape(ST.diamond, { x: x + d * 0.2, y: y + d * 0.2, w: d * 0.6, h: d * 0.6, fill: { type: "none" }, line: { color: DK.paper, width: Math.max(1, d * 2.2) } });
+    s.addShape(ST.diamond, { x: x + d * 0.38, y: y + d * 0.38, w: d * 0.24, h: d * 0.24, fill: { color: DK.paper }, line: { type: "none" } });
   };
   const cover = (title, sub) => {
     const s = pptx.addSlide(); s.background = { color: DK.ink };
