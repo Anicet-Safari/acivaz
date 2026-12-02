@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Turn your trial balance into a professional financial reporting pack. Prepare draft financial statements, notes and management reports for each client and period, review mappings and checks, and export to PDF or Excel in your browser. Built for accountants in Rwanda.">
+<meta name="description" content="Turn your trial balance into a professional financial reporting pack: IFRS for SMEs statements, notes, management reports, five-year forecasts, valuation and PowerPoint pitchbooks, with built-in bookkeeping and VAT under RRA rules. Built in Kigali for accountants, business owners and lenders.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Acivaz">
 <meta property="og:title" content="Acivaz: turn your trial balance into a professional financial reporting pack">
-<meta property="og:description" content="Draft financial statements, notes and management reports for each client and period, with adjustments, a review checklist and PDF or Excel export. Free for 30 days.">
+<meta property="og:description" content="Statements, management reports, five-year forecasts, valuation and lender pitchbooks from a trial balance or built-in books. PDF, Excel and PowerPoint. Free for 30 days.">
 <meta property="og:url" content="https://anicet-safari.github.io/acivaz/">
 <meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-7.png">
 <meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-7.png">
@@ -643,6 +643,10 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .fp-shots figure { margin: 0; }
 .fp-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #FFFFFF; }
 .fp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.fp-who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 8px; }
+.fp-who > div { border-top: 3px solid var(--brand); padding-top: 4px; }
+.fp-who p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+@media (max-width: 800px) { .fp-who { grid-template-columns: 1fr; gap: 18px; } }
 .fp-plain { margin: 6px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.6; }
 .fp-plain li { margin-bottom: 8px; }
 .fp-small { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 10px 0 0; }
@@ -800,7 +804,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div class="fp-top">
         <div class="fp-copy">
           <h1>Turn your trial balance into a professional financial reporting pack.</h1>
-          <p class="fp-lead">Prepare draft financial statements, notes and management reports. Review account mappings, resolve checks, and export to PDF or Excel, all in your browser.</p>
+          <p class="fp-lead">Prepare draft financial statements, notes and management reports from a trial balance, or from books kept here. Add a five-year forecast, a valuation and a lender pitchbook. Export to PDF, Excel and PowerPoint, all in your browser.</p>
           <div class="fp-cta">
             <button class="btn primary big" type="button" id="hm-open" data-goto="clients">Add your first client</button>
             <button class="btn big" type="button" data-ws="sample">See the example report</button>
@@ -810,8 +814,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <figure class="fp-pages">
           <div class="fp-stack">
-            <img class="fp-p2" src="pdf-profit-or-loss.webp?v=42" width="890" height="900" alt="" loading="eager">
-            <img class="fp-p1" src="pdf-financial-position.webp?v=42" width="890" height="900" alt="Statement of financial position for Acivaz Ltd, with illustrative figures, as at September 2026, with notes and comparatives, as printed in an Acivaz statements PDF" loading="eager">
+            <img class="fp-p2" src="pdf-profit-or-loss.webp?v=45" width="890" height="900" alt="" loading="eager">
+            <img class="fp-p1" src="pdf-financial-position.webp?v=45" width="890" height="900" alt="Statement of financial position for Acivaz Ltd, with illustrative figures, as at September 2026, with notes and comparatives, as printed in an Acivaz statements PDF" loading="eager">
           </div>
           <figcaption>Pages 4 and 5 of a statements PDF from Acivaz, for the example company. Your PDF looks the same, with your figures.</figcaption>
         </figure>
@@ -847,7 +851,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           </figure>
           <figure class="fp-wide">
             <img src="screen-export.webp?v=42" width="1600" height="693" alt="The Export screen with download buttons for each report and the PowerPoint pitchbook and internal presentation" loading="lazy">
-            <figcaption><b>Export.</b> PDF and Excel. Each download is kept as a version, with the period's status at the time.</figcaption>
+            <figcaption><b>Export.</b> PDF, Excel and PowerPoint. Each download is kept as a version, with the period's status at the time.</figcaption>
           </figure>
         </div>
       </div>
@@ -866,6 +870,16 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
       </div>
 
+      <div class="fp-sec">
+        <h2>Who uses it</h2>
+        <div class="fp-who">
+          <div><h3>Accountants and firms</h3><p>Close each client's month or year in the same steps, keep mappings and adjustments per client, and send a pack that looks the same for every client.</p></div>
+          <div><h3>Business owners</h3><p>Keep the books, see the month's results and cash at a glance, and walk into the bank with statements, a forecast and a pitchbook ready.</p></div>
+          <div><h3>Lenders and SME programmes</h3><p>Receive loan files laid out the same way for every applicant, and give advisers a tool that takes a business from records to a complete file.</p></div>
+        </div>
+        <p class="fp-small" style="margin-top:14px">Running a lending book or an SME programme? <a href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20discuss%20an%20Acivaz%20pilot%20for%20our%20SMEs.">Ask about a pilot on WhatsApp</a>.</p>
+      </div>
+
       <div class="fp-sec fp-cols">
         <div>
           <h2>What you get</h2>
@@ -874,6 +888,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <li><b>A management report</b> with key figures, charts, ratios and a commentary you edit.</li>
             <li><b>Adjusting entries</b> posted on top of the imported trial balance, which is never changed.</li>
             <li><b>A review trail:</b> who sent the period for review, who finalised it, and every download.</li>
+            <li><b>A loan file:</b> a five-year forecast in three cases, debt cover, break-even, a valuation and a pitchbook in PowerPoint, from the same figures.</li>
+            <li><b>Books for clients without an accountant:</b> sales, purchases, bank and mobile money, with VAT under RRA rules, ready to send a trial balance to Import.</li>
           </ul>
         </div>
         <div id="hm-pricing">
@@ -1615,7 +1631,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
               <li>Fill in <strong>Pack settings</strong>: company name, period labels, the number of months covered, and whether to show amounts in millions, thousands or units.</li>
             </ol>
             <p>The file needs one row per account. Debits are positive and credits negative, so sales appear as, for example, -612,400,000. If your export shows credits as positive, Acivaz notices from the revenue and cost accounts and flips the signs for you; you can also tick <strong>flip all signs</strong> yourself. If debits and credits are in separate columns, choose both in <strong>Match your columns</strong>.</p>
-            <p>Use year-to-date balances before closing entries, so that profit is added to equity and the balance sheet ties. For the cash flow statement, add an <strong>opening balances</strong> column, the trial balance at the start of the year. If your comparative column is last year's closing balance, tick the option to use it as the opening balance sheet instead.</p>
+            <p>Use year-to-date balances before closing entries, so that profit is added to equity and the balance sheet ties. For the cash flow statement, add an <strong>opening balances</strong> column, the trial balance at the start of the year. If your comparative column is last year's closing balance, tick the option to use it as the opening balance sheet instead. The opening balances feed the cash flow statement and the statement of changes in equity; the balance sheet shows them as a column only when there are no comparative figures.</p>
             <p><strong>No comparative figures?</strong> If the company is in its first period since incorporation, tick <strong>This is the company's first period</strong> in Pack settings and enter the date of incorporation. The statements then show one column, the opening balances are nil, the statement of changes in equity and the cash flow statement start from zero, and note 1 says these are the first financial statements. For any other company, IFRS for SMEs requires comparatives: if your trial balance has none, fill in <strong>Last year's figures</strong> in Import, line by line from last year's signed financial statements. They become the comparative column and the opening balance sheet. The Review checklist flags a period with neither.</p>
             <p><strong>Download template</strong> gives you a file in the right layout.</p>
           </section>
@@ -3199,7 +3215,7 @@ document.addEventListener("input", e => {
 });
 function renderBS(cur, cmp, open, noteOf) {
   $("bs-sub").textContent = `As at ${S.cur}, ${unitText()}`;
-  const showC = cmp && cmp.bsOk, showO = open && open.src === "opn";
+  const showC = cmp && cmp.bsOk, showO = !showC && open && open.src === "opn";
   const F = fsCols(["n"].concat(showC ? ["n"] : []).concat(showO ? ["n"] : []));
   $("bs").setAttribute("style", F.attr.slice(7, -1));
   let h = F.cg + `<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th><th class="n">${esc(S.cur)}</th>${showC ? `<th class="n">${esc(S.cmp)}</th>` : ""}${showO ? `<th class="n">${esc(open.label)}</th>` : ""}</tr></thead><tbody>`;
@@ -5380,7 +5396,7 @@ async function exportPDF(only) {
   }));
   heading("Statement of financial position", true);
   font("normal", 8.5); doc.text(plain(`As at ${S.cur}`), M, y); y += 5;
-  const showC = cmp && cmp.bsOk, showO = open && open.src === "opn";
+  const showC = cmp && cmp.bsOk, showO = !showC && open && open.src === "opn";
   const bsCols = gl().concat([gn(S.cur)]);
   if (showC) bsCols.push(gn(S.cmp));
   if (showO) bsCols.push(gn(open.label));
@@ -5769,7 +5785,7 @@ async function exportXLSX(only) {
       for (const L of IS_LINES) rows.push(xr(L.total ? "total" : L.sub ? "sub" : "", [L.l, L.note && built.noteOf[L.note] ? String(built.noteOf[L.note]) : "", R0(isDisp(L, cur))].concat(cmp ? [R0(isDisp(L, cmp))] : [])));
       rows.push([], xr("note", ["Costs are shown as negative amounts."]));
       X.sheet(rows, "Profit or loss", [36, 6, 16, 16], { title: "Statement of profit or loss", desc: "Statement of profit or loss" }); }
-    { const showC = cmp && cmp.bsOk, showO = open && open.src === "opn";
+    { const showC = cmp && cmp.bsOk, showO = !showC && open && open.src === "opn";
       const rows = [["", "Note", S.cur].concat(showC ? [S.cmp] : []).concat(showO ? [open.label] : [])];
       for (const L of BS_LINES) rows.push(L.h ? xr("sec", [L.h]) : L.g ? xr("grp", [L.g]) : xr(L.total ? "total" : L.sub ? "sub" : "", [L.l, L.note && built.noteOf[L.note] ? String(built.noteOf[L.note]) : "", R0(cur[L.k])].concat(showC ? [R0(cmp[L.k])] : []).concat(showO ? [R0(open.r[L.k])] : [])));
       X.sheet(rows, "Financial position", [36, 6, 16, 16, 16], { title: "Statement of financial position", period: `As at ${S.cur}`, desc: "Statement of financial position" }); }
