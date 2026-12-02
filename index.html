@@ -19,8 +19,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Acivaz">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="favicon-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-mark-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-mark.png">
 <title>Acivaz · Financial statements and reports from a trial balance</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/cpexcel.js"></script>
@@ -699,6 +700,15 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .band-top { background: var(--charcoal); color: #FFFFFF; border-bottom: 3px solid var(--brand); }
 .band-top .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
 .bm-icon { flex: none; }
+.brand-row { display: flex; align-items: center; gap: 14px; }
+.logo-slot { flex: none; width: 64px; height: 48px; border-radius: 6px; border: 1.5px dashed var(--line); background: var(--surface); color: var(--muted); font: 600 10px/1.2 var(--font-body); padding: 4px; cursor: pointer; display: grid; place-items: center; text-align: center; overflow: hidden; }
+.logo-slot:hover { border-color: var(--accent); color: var(--accent); }
+.logo-slot.has { border: 1px solid var(--line-soft); background: #fff; width: auto; max-width: 140px; padding: 4px 8px; }
+.logo-slot img { max-height: 40px; max-width: 124px; display: block; }
+.brand-box { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: start; }
+.brand-prev { height: 96px; border: 1.5px dashed var(--line); border-radius: 8px; display: grid; place-items: center; background: #fff; color: var(--muted); font-size: 12px; text-align: center; padding: 8px; }
+.brand-prev img { max-width: 100%; max-height: 80px; }
+@media (max-width: 700px) { .brand-box { grid-template-columns: 1fr; } }
 .band-top-in { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 56px; padding-block: 6px; flex-wrap: wrap; }
 .band-top .brand-mark { color: #FFFFFF; font-size: 24px; }
 .ctx { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
@@ -909,7 +919,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div class="pack-title">
         <div>
           <div class="eyebrow">Company secretarial papers</div>
-          <h1 id="lg-company">Company</h1>
+          <div class="brand-row"><button type="button" class="logo-slot" data-logo-slot aria-label="Company logo"></button><h1 id="lg-company">Company</h1></div>
           <div class="sub">Board and shareholder resolutions, minutes, registers, the lawyer's letter for the audit and the filing calendar, under Law N° 007/2021 governing companies</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
@@ -944,7 +954,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div class="pack-title" id="sec-overview">
         <div>
           <div class="eyebrow">Management report</div>
-          <h1 id="pack-company">Company</h1>
+          <div class="brand-row"><button type="button" class="logo-slot" data-logo-slot aria-label="Company logo"></button><h1 id="pack-company">Company</h1></div>
           <div class="sub" id="pack-sub"></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
@@ -1062,7 +1072,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div class="pack-title">
         <div>
           <div class="eyebrow">Financial statements</div>
-          <h1 id="fs-company">Company</h1>
+          <div class="brand-row"><button type="button" class="logo-slot" data-logo-slot aria-label="Company logo"></button><h1 id="fs-company">Company</h1></div>
           <div class="sub" id="fs-subt"></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
@@ -1116,6 +1126,17 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <div class="notes" id="notes"></div>
       </div>
 
+      <div class="panel" id="sec-brand" style="scroll-margin-top:90px">
+        <div class="panel-head"><h3>Logo and footer</h3><span class="sub" id="brand-sub">Kept for this client, on every period</span></div>
+        <div class="brand-box">
+          <div class="brand-prev" id="brand-prev"></div>
+          <div>
+            <p class="help" style="margin:0 0 10px">The logo goes on the cover and at the top of each page of the statements, the management report, the business plan and the PowerPoint decks. The footer line goes at the bottom of each page, for example the registered address, TIN, phone or email. PNG with a transparent background works best.</p>
+            <div class="actions" style="justify-content:flex-start;margin-bottom:12px"><button class="btn small" type="button" id="brand-up">Upload logo</button><button class="btn small" type="button" id="brand-rm">Remove logo</button><input type="file" id="brand-file" accept="image/png,image/jpeg,image/webp" hidden></div>
+            <div class="mfield"><label for="brand-foot">Footer line</label><input type="text" id="brand-foot" maxlength="160" style="text-align:left" placeholder="KG 7 Ave, Kigali · TIN 100000000 · +250 788 000 000 · info@company.rw"></div>
+          </div>
+        </div>
+      </div>
       <div class="section-title" id="sec-disc" style="scroll-margin-top:90px"><h2>Year-end report, disclosures and approval</h2></div>
       <div class="panel" id="fs-disc"></div>
     </section>
@@ -1470,7 +1491,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <button type="button" data-jump="m-valuation">8 · Valuation</button>
           <button type="button" data-jump="m-appraisal">9 · Loans and projects</button>
           <button type="button" data-jump="m-bplan">10 · Business plan</button>
-          <button type="button" data-jump="m-decks">PowerPoint presentations</button>
+          <button type="button" data-jump="m-brand">Client logo and footer</button>
+            <button type="button" data-jump="m-decks">PowerPoint presentations</button>
           <button type="button" data-jump="m-downloads">Downloads and unlocking</button>
           <button type="button" data-jump="m-privacy">Privacy and your data</button>
           <button type="button" data-jump="m-install">Install and offline use</button>
@@ -1720,6 +1742,12 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           </section>
 
 
+
+          <section id="m-brand">
+            <h2>The client's logo and footer</h2>
+            <p>Each client can have a logo and a footer line. Click the <strong>Add logo</strong> box next to the company name on the Financial statements, Management report or Company papers screen, or use <strong>Logo and footer</strong> just above the year-end disclosures. Use a PNG or JPG; a PNG with a transparent background works best. Acivaz shrinks it so it stays small.</p>
+            <p>The logo goes on the cover and at the top of each page of the statements, the management report, the business plan, the forecast and valuation PDFs and the company papers. It also goes on the cover and in the footer of the PowerPoint decks. The footer line, such as the registered address, TIN, phone and email, goes at the bottom of each page and slide. Both are kept for the client, so every period uses them, and they are part of the backup. Without a logo the space stays empty; nothing is printed in its place.</p>
+          </section>
 
           <section id="m-decks">
             <h2>Presentations for PowerPoint</h2>
@@ -3624,12 +3652,14 @@ function renderPack() {
   $("cmp-bud").setAttribute("aria-pressed", compareTo === "bud");
   $("sample-note").hidden = !isSample;
   $("pack-company").textContent = S.company || "Your company";
+  renderBrand();
   $("pack-sub").textContent = `${S.cur} · ${S.months} month${Number(S.months) === 1 ? "" : "s"} · amounts in ${unitText()}`;
   renderNav();
   document.querySelectorAll(".unit-label").forEach(e => e.textContent = "Amounts in " + unitText());
   renderChecks(cur, cf);
   $("fs-sample").hidden = !isSample;
   $("fs-company").textContent = S.company || "Your company";
+  renderBrand();
   $("fs-subt").textContent = `For ${S.cur} · IFRS for SMEs format · ${{ audited: "audited", pending: "auditor's report to attach", exempt: "exempt from audit", none: "unaudited" }[auditState()]} · amounts in ${unitText()}`;
   renderFSDisc();
   renderFSAct(cur);
@@ -3784,6 +3814,44 @@ function renderGlance(cur, cmp, bud, cf) {
   $("gl-sub").textContent = bud ? `${S.cur} against budget${cmp ? " and " + S.cmp : ""}` : cmp ? `${S.cur} against ${S.cmp}` : S.cur;
 }
 const glNext = (g) => { const st = store.get(nextKey()); return typeof st === "string" ? st.split("\n").map(x => x.replace(/^[•\-*]\s*/, "").trim()).filter(Boolean) : g.steps; };
+/* ---------- Client logo and footer line, kept per client (not per period) ---------- */
+const brandKey = id => "acv:brand:" + id;
+function BRAND() { const c = curClient(); return c ? (store.get(brandKey(c.id)) || {}) : {}; }
+function saveBrand(b) { const c = curClient(); if (!c) { toast("Logos and footers are kept for your own clients. Add a client first."); return false; } return store.set(brandKey(c.id), b); }
+function renderBrand() {
+  const b = BRAND(), c = curClient(), nm = (c && c.name) || S.company || "Company";
+  document.querySelectorAll("[data-logo-slot]").forEach(el => {
+    el.classList.toggle("has", !!b.logo);
+    el.innerHTML = b.logo ? `<img src="${b.logo}" alt="${esc(nm)} logo">` : "Add logo";
+    el.title = b.logo ? "Change the logo" : "Add the company's logo";
+  });
+  if ($("brand-prev")) {
+    $("brand-prev").innerHTML = b.logo ? `<img src="${b.logo}" alt="${esc(nm)} logo">` : `<span>${c ? "No logo yet.<br>The space stays empty on the PDF." : "Open one of your clients to add a logo."}</span>`;
+    $("brand-rm").disabled = !b.logo; $("brand-up").textContent = b.logo ? "Change logo" : "Upload logo";
+    if (document.activeElement !== $("brand-foot")) $("brand-foot").value = b.foot || "";
+    $("brand-foot").disabled = !c; $("brand-up").disabled = !c;
+    $("brand-sub").textContent = c ? `Kept for ${c.name}, on every period` : "Example data: open one of your clients to add a logo";
+  }
+}
+/* Logos are shrunk to at most 600 x 300 pixels before they are kept, so storage and PDFs stay small */
+function readLogo(file) {
+  return new Promise((res, rej) => {
+    if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)) return rej(new Error("Use a PNG or JPG image."));
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, 600 / im.width, 300 / im.height), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d");
+      cx.drawImage(im, 0, 0, w, h);
+      let data = cv.toDataURL("image/png"), fmt = "PNG";
+      if (data.length > 350000) { const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; const x2 = c2.getContext("2d"); x2.fillStyle = "#fff"; x2.fillRect(0, 0, w, h); x2.drawImage(im, 0, 0, w, h); data = c2.toDataURL("image/jpeg", 0.88); fmt = "JPEG"; }
+      res({ logo: data, w, h, fmt });
+    }; im.onerror = () => rej(new Error("That file could not be read as an image.")); im.src = fr.result; };
+    fr.onerror = () => rej(new Error("That file could not be read."));
+    fr.readAsDataURL(file);
+  });
+}
+/* Fit the logo inside a box, keeping its shape */
+const logoFit = (b, mw, mh) => { const k = Math.min(mw / b.w, mh / b.h); return { w: b.w * k, h: b.h * k }; };
 const commKey = () => curPeriod() ? "acv:comm:p:" + curPeriod().id : "mpb:comm:" + (S.company || "").toLowerCase() + "|" + (S.cur || "");
 const commStored = () => store.get(commKey()) ?? (curPeriod() && curPeriod().migrated ? store.get("mpb:comm:" + (S.company || "").toLowerCase() + "|" + (S.cur || "")) : null);
 function basicDraft() {
@@ -5159,7 +5227,9 @@ async function exportPDF(only) {
   doc.setTextColor(0, 0, 0); doc.setDrawColor(0, 0, 0);
   const prepared = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const toc = [], cover = !only || ["bplan", "mgmt", "fs"].includes(only);
+  const BR = BRAND();
   if (cover) {
+    if (BR.logo) { try { const f = logoFit(BR, 60, 24); doc.addImage(BR.logo, BR.fmt || "PNG", M, 24, f.w, f.h); } catch (err) {} }
     y = 70; doc.setLineWidth(1.2); doc.line(M, y - 14, M + 30, y - 14);
     font("bold", 26); doc.splitTextToSize(plain(S.company || "Company"), R - M).forEach(t => { doc.text(t, M, y); y += 10; });
     y += 2; font("normal", 15); doc.text(plain({ bplan: "Business plan", mgmt: "Management report", fs: "Financial statements" }[only] || "Management accounts"), M, y); y += 8;
@@ -5635,8 +5705,11 @@ async function exportPDF(only) {
       font("bold", 7.5); doc.setTextColor(0, 0, 0); doc.text("DRAFT - NOT FINALISED", R, 11, { align: "right" });
     }
     font("normal", 7.5); doc.setTextColor(0, 0, 0);
-    if (cover && i === 1) continue;
     if (audAt && i >= audAt && i < audAt + aud.pages) continue;
+    /* The client's footer line on every page, and the logo at the top of each page after the cover */
+    if (BR.foot) { doc.setTextColor(90, 90, 90); doc.text(plain(BR.foot), (R + M) / 2, 285.5, { align: "center", maxWidth: R - M }); doc.setTextColor(0, 0, 0); }
+    if (cover && i === 1) continue;
+    if (BR.logo) { try { const f = logoFit(BR, 30, 9); doc.addImage(BR.logo, BR.fmt || "PNG", M, 5.5, f.w, f.h); } catch (err) {} }
     doc.text(plain(`${S.company} - ${S.cur} - ${only === "bplan" ? "business plan, confidential" : only === "mgmt" ? "management report, unaudited" : only === "fs" ? "financial statements" + ({ audited: "", exempt: ", not audited" }[auditState()] ?? ", unaudited") : only ? "management estimates, unaudited" : "management accounts, unaudited"}`), M, 290);
     doc.text(`Page ${i} of ${n}`, R, 290, { align: "right" });
   }
@@ -7360,6 +7433,7 @@ function renderLegal(force) {
 function renderLegalOut() {
   const L = LG(), dirs = lgDirs();
   $("lg-company").textContent = lgCo();
+  renderBrand();
   const ch = $("lg-b-chair");
   if (ch && document.activeElement !== ch) ch.innerHTML = `<option value="">Choose…</option>` + dirs.map(d => `<option${d.name === L.board.chair ? " selected" : ""}>${esc(d.name)}</option>`).join("");
   const pr = $("lg-b-present");
@@ -7430,6 +7504,8 @@ async function exportLegalPDF() {
   const ensure = h => { if (y + h > 277) { doc.addPage(); y = 22; } };
   const lines = (t, w, z) => { font(z.s, z.z); return plain(t).split("\n").flatMap(x => x ? doc.splitTextToSize(x, w) : [""]); };
   const docs = lgDocs(), toc = [];
+  const BR = BRAND();
+  if (BR.logo) { try { const f = logoFit(BR, 60, 24); doc.addImage(BR.logo, BR.fmt || "PNG", M, 24, f.w, f.h); } catch (err) {} }
   y = 70; doc.setLineWidth(1); doc.line(M, y - 14, M + 30, y - 14);
   font("bold", 22); doc.splitTextToSize(plain(lgCo()), R - M).forEach(t => { doc.text(t, M, y); y += 9; });
   font("normal", 14); doc.text("Company secretarial papers", M, y + 2); y += 10;
@@ -7467,6 +7543,7 @@ async function exportLegalPDF() {
   doc.setPage(1); let ty = tocY; font("normal", 10.5);
   for (const e of toc) { const t = plain(e.t), w = doc.getTextWidth(t); doc.text(t, M, ty); doc.setLineDashPattern([0.4, 1.2], 0); doc.setLineWidth(0.2); doc.line(M + w + 2, ty - 0.8, R - 8, ty - 0.8); doc.setLineDashPattern([], 0); doc.text(String(e.p), R, ty, { align: "right" }); ty += 6.4; }
   const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { if (BR.foot) { doc.setPage(i); font("normal", 7.5); doc.setTextColor(90, 90, 90); doc.text(plain(BR.foot), (R + M) / 2, 285.5, { align: "center", maxWidth: R - M }); doc.setTextColor(0, 0, 0); } if (i > 1 && BR.logo) { doc.setPage(i); try { const f = logoFit(BR, 30, 9); doc.addImage(BR.logo, BR.fmt || "PNG", M, 5.5, f.w, f.h); } catch (err) {} } }
   for (let i = 2; i <= n; i++) { doc.setPage(i); font("normal", 7.5); doc.text(plain(`${lgCo()} - company secretarial papers - draft for review`), M, 290); doc.text(`Page ${i} of ${n}`, R, 290, { align: "right" }); }
   await saveFile(`${lgCo().replace(/[^\w\- ]+/g, "").trim()} - company secretarial papers.pdf`, doc.output("blob"));
   track("download-pdf-legal"); noteDownload();
@@ -7851,7 +7928,8 @@ function deckBuild(kind) {
   pptx.author = "Prepared with Acivaz"; pptx.company = co; pptx.title = `${co} · ${kind === "pitch" ? "Pitchbook" : "Management presentation"}`;
   const { cur, cmp, bud, cf } = snapshot(), g = glance(cur, cmp, bud, cf), ms = modelSnapshot(), N = bpNums(), b = BP(), f = b.funding || {};
   const { m, runs, years, labels, val } = ms, scen = SCEN_LABEL[modelScen];
-  const forWho = String(S.deckFor || "").trim(), when = niceDate(new Date());
+  const forWho = String(S.deckFor || "").trim(), when = niceDate(new Date()), BR = BRAND();
+  const logoAt = (s, x, y, mw, mh, plate) => { if (!BR.logo) return false; const f = logoFit(BR, mw, mh); if (plate) s.addShape(ST.roundRect, { x: x - 0.12, y: y - 0.1, w: f.w + 0.24, h: f.h + 0.2, rectRadius: 0.06, fill: { color: "FFFFFF" }, line: { type: "none" } }); s.addImage({ data: BR.logo, x, y, w: f.w, h: f.h }); return true; };
   const ST = pptx.ShapeType, CT = pptx.ChartType;
   const sections = kind === "pitch" ? ["Executive summary", "Company and performance", "Forecast and funding", "Valuation", "Risks and next steps"] : ["Overview", "Results", "Cash and position", "Outlook", "Decisions"];
   let page = 0;
@@ -7864,7 +7942,7 @@ function deckBuild(kind) {
   const cover = (title, sub) => {
     const s = pptx.addSlide(); s.background = { color: DK.ink };
     bar(s, 0, 0.1);
-    mark(s, 0.9, 1.25, 0.55);
+    if (!logoAt(s, 0.9, 1.0, 2.6, 0.95, true)) mark(s, 0.9, 1.25, 0.55);
     s.addText(co, { x: 0.9, y: 2.2, w: 11, h: 1.1, fontFace: DK.head, fontSize: 42, bold: true, color: "FFFFFF", margin: 0 });
     s.addText(title, { x: 0.9, y: 3.3, w: 11, h: 0.6, fontFace: DK.head, fontSize: 24, color: DK.brandL, margin: 0 });
     s.addText(sub, { x: 0.9, y: 4.0, w: 11, h: 0.5, fontFace: DK.body, fontSize: 14, color: "C3CDD6", margin: 0 });
@@ -7887,8 +7965,10 @@ function deckBuild(kind) {
     if (sec !== null && sec !== undefined) s.addText(sections[sec].toUpperCase(), { x: 9.0, y: 0.45, w: 3.75, h: 0.3, fontFace: DK.body, fontSize: 9, color: DK.muted, align: "right", charSpacing: 1.5, margin: 0 });
     if (lead) s.addText(lead, { x: 0.6, y: 1.25, w: 12.1, h: 0.6, fontFace: DK.body, fontSize: 13, color: DK.muted, margin: 0, valign: "top" });
     s.addShape(ST.line, { x: 0.6, y: 6.92, w: 12.13, h: 0, line: { color: DK.line, width: 0.75 } });
-    mark(s, 0.6, 7.02, 0.2);
-    s.addText(`${co} · ${S.cur}${kind === "pitch" ? " · Confidential" : ""}`, { x: 0.9, y: 7.0, w: 6, h: 0.25, fontFace: DK.body, fontSize: 8.5, color: DK.muted, margin: 0 });
+    const lg = logoAt(s, 0.6, 7.0, 0.9, 0.26);
+    if (!lg) mark(s, 0.6, 7.02, 0.2);
+    const fx = lg ? 0.6 + logoFit(BR, 0.9, 0.26).w + 0.15 : 0.9;
+    s.addText(`${co} · ${S.cur}${kind === "pitch" ? " · Confidential" : ""}${BR.foot ? " · " + BR.foot : ""}`, { x: fx, y: 7.0, w: 10.1 - fx, h: 0.25, fontFace: DK.body, fontSize: 8.5, color: DK.muted, margin: 0 });
     sections.forEach((_, i) => s.addShape(ST.rect, { x: 10.9 + i * 0.27, y: 7.07, w: 0.17, h: 0.13, fill: { color: i === sec ? DK.brand : DK.line }, line: { type: "none" } }));
     s.addText(String(page), { x: 12.3, y: 7.0, w: 0.43, h: 0.25, fontFace: DK.body, fontSize: 8.5, color: DK.muted, align: "right", margin: 0 });
     return s;
@@ -8350,7 +8430,7 @@ document.addEventListener("click", async e => {
     if (!armed(b, `Confirm: delete ${c.name} and its periods`)) return;
     const wasCur = curClient() && curClient().id === c.id;
     for (const p of periodsOf(c.id)) deletePeriodData(p.id);
-    store.del("acv:map:" + c.id);
+    store.del("acv:map:" + c.id); store.del(brandKey(c.id));
     WS.clients = WS.clients.filter(x => x.id !== c.id); wsSave();
     if (wasCur) openSample();
     renderClients(); renderNav(); toast(`${c.name} deleted.`);
@@ -8541,6 +8621,16 @@ $("cmp-bud").onclick = () => { compareTo = "bud"; renderPack(); };
 $("btn-basic").onclick = () => { $("commentary").value = basicDraft(); store.set(commKey(), $("commentary").value); $("comm-status").textContent = "Basic draft rebuilt from the figures. Fill in the bracketed notes."; };
 $("btn-claude").onclick = draftWithClaude;
 $("btn-stop").onclick = () => ctl && ctl.abort();
+document.addEventListener("click", e => { if (e.target.closest("[data-logo-slot]")) { if (!curClient()) { toast("Logos are kept for your own clients. Add a client first."); return; } $("brand-file").click(); } });
+$("brand-up").onclick = () => $("brand-file").click();
+$("brand-file").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try { const r = await readLogo(f); if (saveBrand({ ...BRAND(), ...r })) { renderBrand(); toast("Logo added. It will appear on the PDFs and PowerPoint decks."); } }
+  catch (err) { toast(err.message); }
+});
+$("brand-rm").onclick = () => { const b = BRAND(); delete b.logo; delete b.w; delete b.h; delete b.fmt; if (saveBrand(b)) { renderBrand(); toast("Logo removed."); } };
+$("brand-foot").addEventListener("input", e => { clearTimeout(window.brandT); window.brandT = setTimeout(() => { saveBrand({ ...BRAND(), foot: e.target.value.trim() }); }, 400); });
 $("gl-next").addEventListener("input", () => { clearTimeout(window.glT); window.glT = setTimeout(() => store.set(nextKey(), $("gl-next").value), 400); });
 $("gl-reset").onclick = () => { store.set(nextKey(), null); renderPack(); };
 $("commentary").addEventListener("input", () => { clearTimeout(draftT); draftT = setTimeout(() => store.set(commKey(), $("commentary").value), 400); });

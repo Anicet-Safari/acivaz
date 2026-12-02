@@ -1,8 +1,8 @@
 // Acivaz offline cache. Bump VERSION when you publish changes.
-const VERSION = "acivaz-v46";
+const VERSION = "acivaz-v47";
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
-  "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png",
+  "icon-mark-192.png", "icon-mark-512.png", "icon-mark-maskable-512.png", "apple-touch-icon-mark.png", "favicon-mark-32.png", "favicon-mark.svg",
   "vendor/cpexcel.js", "vendor/xlsx.bundle.js", "vendor/jspdf.umd.min.js", "vendor/pdf-lib.min.js", "vendor/pptxgen.bundle.js",
   "fonts/fonts.css",
   "fonts/source-serif-4-latin-500-normal.woff2", "fonts/source-serif-4-latin-600-normal.woff2", "fonts/source-serif-4-latin-700-normal.woff2",
