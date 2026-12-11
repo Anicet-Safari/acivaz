@@ -36,7 +36,7 @@ The app, its fonts and its PDF and Excel tools are all served from this site, so
 
 ## Pricing
 
-- **Free trial:** every download is free for 30 days from the first visit on a device, for any number of clients. No sign-up and no card.
+- **Free trial:** every download is free for two months from the first visit on a device, for any number of clients. No sign-up and no card.
 - **Per company:** RWF 20,000 a month for unlimited downloads for that company. From 5 companies, RWF 15,000 each. Founding price for the first 20 customers: RWF 10,000 per company, fixed for 12 months.
 - **One device:** an unlock code opens one company in one browser on one device. Everything on screen is always free.
 - **Renewal:** pay by MTN MoMo, send the company ID on WhatsApp, and receive a code for the months paid. When a code ends, only downloads stop.
