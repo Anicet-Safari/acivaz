@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Acivaz">
 <meta property="og:title" content="Acivaz: turn your trial balance into a professional financial reporting pack">
-<meta property="og:description" content="Statements, management reports, five-year forecasts, valuation and lender pitchbooks from a trial balance or built-in books. PDF, Excel and PowerPoint. Free for two months.">
+<meta property="og:description" content="Statements, management reports, five-year forecasts, valuation and lender pitchbooks from a trial balance or built-in books. PDF, Excel and PowerPoint. Free downloads.">
 <meta property="og:url" content="https://anicet-safari.github.io/acivaz/">
 <meta property="og:image" content="https://anicet-safari.github.io/acivaz/og-image-7.png">
 <meta name="twitter:image" content="https://anicet-safari.github.io/acivaz/og-image-7.png">
@@ -447,13 +447,6 @@ table.st td.chk, table.st th.chk { text-align: center; width: 92px; }
 .modal h2 { font-size: 22px; padding-right: 28px; }
 .modal p { margin: 0; }
 .modal-x { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--muted); padding: 4px 8px; }
-.pw-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 14px; }
-.pw-steps li { padding-left: 4px; }
-.pw-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
-.pw-big { font-family: var(--font-mono); font-size: 16px; font-weight: 500; background: var(--bg); padding: 3px 8px; border-radius: 4px; user-select: all; }
-textarea#pw-code { width: 100%; min-height: 72px; margin-top: 6px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font-family: var(--font-mono); font-size: 12px; resize: vertical; }
-.pw-price { font-family: var(--font-display); font-weight: 600; }
-.pw-founding { margin: 10px 0 4px; padding: 9px 12px; border-left: 3px solid var(--good); background: var(--good-soft); font-size: 14px; }
 /* Storyform charts: ghost overlay, living driver tree, cash river */
 .takeaway { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; font-size: 13.5px; line-height: 1.55; max-width: 92ch; }
 .takeaway:empty { display: none; }
@@ -547,7 +540,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* Workspace: clients, periods, adjustments, review status and export */
-#ws-restore:empty, #ws-recovery:empty { display: none; }
+#ws-restore:empty { display: none; }
 .rv-list small.warn { color: var(--warn); }
 @media (max-width: 640px) { .brand-mark small { display: none; } .brand { flex-wrap: wrap; } .brand-co { flex-wrap: wrap; white-space: normal; } }
 .save-chip { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
@@ -770,7 +763,6 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #view-quick .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 #calc-note {margin-top:20px}
 #view-quick input,#view-quick select{width:100%;min-width:0}
-#view-home #hm-pricing{max-width:850px;margin-top:30px}
 @media(max-width:800px){.hub-grid{grid-template-columns:1fr;gap:12px}.hub-card{gap:7px}.hub-card svg{width:30px;margin:0}.hub-head{margin:14px 0}.hub-card span{margin:0}.band-nav .tabs{align-items:center}#space-nav{flex-wrap:nowrap;overflow:auto}#space-nav .tab{flex-shrink:0}}
 @media(max-width:480px){#view-quick .fgrid{grid-template-columns:1fr}.band-nav .tab{font-size:13px;padding:8px 6px}}
 </style>
@@ -844,14 +836,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       </div>
       <div class="hub-strip"><div><h3>Quick tools</h3><p class="sub">Calculate without a company or financial statements.</p></div><div class="actions"><button class="btn" data-calc="loan">Loan payments</button><button class="btn" data-calc="project">NPV and IRR</button><button class="linkish" data-view="quick">All calculators →</button></div></div>
       <div class="hub-strip"><div><h3>Continue working</h3><div id="hub-recent"></div></div><div class="actions"><button class="btn" id="hm-open" data-goto="clients">Companies &amp; projects</button><button class="btn" data-ws="sample">Explore example data</button></div></div>
-      <div class="actions" style="margin:22px 0"><button class="linkish" data-goto="manual">How to use Acivaz</button><button class="linkish" data-goto-pricing>How paying works</button><a class="linkish" href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Acivaz." target="_blank" rel="noopener">WhatsApp support</a></div>
-        <div id="hm-pricing">
-          <h2>How paying works</h2>
-          <p class="fp-small" style="margin-top:6px">The first two months are free, for any number of clients, with no sign-up and no card. After that you pay per company, by the month. <a href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20know%20the%20price%20of%20Acivaz." target="_blank" rel="noopener">Ask for the price on WhatsApp</a>.</p>
-          <p class="fp-small">Everything on screen is free; you pay only to download reports. Pay by MTN MoMo, send the company ID shown in Acivaz on WhatsApp, and receive a code for the months paid. A code opens one company in one browser on one device, because your figures stay on that device and are never uploaded.</p>
-          <h3>Replacing a device</h3>
-          <p class="fp-small">Back up everything in Companies &amp; projects on the old device and restore it on the new one. Acivaz lists the paid companies it finds and writes a WhatsApp request for you. Replacement codes for the paid time that remains are free, within one working day. With no backup, send the MoMo transaction ID and the company name, and paid time is restored; your figures can only come back from a backup. A replacement code moves the licence; it does not add a second device.</p>
-        </div>
+      <div class="actions" style="margin:22px 0"><button class="linkish" data-goto="manual">How to use Acivaz</button><a class="linkish" href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Acivaz." target="_blank" rel="noopener">WhatsApp support</a></div>
       <p class="hm-foot"><span>Figures are read and kept on your device. Nothing is uploaded. Works offline once installed.</span><button class="linkish" type="button" data-goto="manual">Read the manual</button><button class="linkish" type="button" id="hm-install" hidden>Install Acivaz as an app</button></p>
     </section>
     <section class="view" id="view-guide" hidden>
@@ -1498,7 +1483,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <button type="button" data-jump="m-bplan">10 · Business plan</button>
           <button type="button" data-jump="m-brand">Client logo and footer</button>
             <button type="button" data-jump="m-decks">PowerPoint presentations</button>
-          <button type="button" data-jump="m-downloads">Downloads and unlocking</button>
+          <button type="button" data-jump="m-downloads">Downloads and backups</button>
           <button type="button" data-jump="m-privacy">Privacy and your data</button>
           <button type="button" data-jump="m-install">Install and offline use</button>
           <button type="button" data-jump="m-built">How Acivaz is built</button>
@@ -1511,8 +1496,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <p><strong>Starting from statements.</strong> Open Add financial data → Financial statements. Map a worksheet at a time or enter line amounts directly. Confirm the scale, review missing lines and compare profit to the original. Each save creates a new draft. Reopen Add financial data → Load saved figures to make a revision. For separate loan and project analysis, choose Start a separate appraisal in Appraisal.</p>
             <p>Choose Accounting for bookkeeping, VAT and financial reports, Business for forecasting and budgets, or Appraisal for project returns and valuation. Use the workspace selector to switch while keeping your reporting period open. Quick tools work independently. Give a calculation a name to save it on this device.</p>
             <h3>How the figures flow</h3>
-            <figure class="m-fig"><div class="fig-box"><svg viewBox="0 0 960 450" role="img" aria-label="Figures flow from Books or an uploaded trial balance, through mapping, into the pack; the forecast starts from the pack and feeds the budget and valuation; every download is free for the first two months, then needs an unlock code" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12"><defs><marker id="mfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect x="20" y="30" width="160" height="100" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="56" font-weight="700" font-size="13" fill="var(--ink)">1 Books</text><text x="34" y="78" fill="var(--ink)">Invoices and bills</text><text x="34" y="97" fill="var(--ink)">Bank, MoMo, journals</text><text x="34" y="116" fill="var(--ink)">VAT and 28% tax</text><rect x="20" y="170" width="160" height="80" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="196" font-weight="700" font-size="13" fill="var(--ink)">2 Data</text><text x="34" y="218" fill="var(--ink)">Trial balance file</text><text x="34" y="237" fill="var(--ink)">Excel or CSV</text><rect x="260" y="90" width="140" height="100" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="274" y="116" font-weight="700" font-size="13" fill="var(--ink)">Trial balance</text><text x="274" y="138" fill="var(--ink)">This period</text><text x="274" y="157" fill="var(--ink)">Comparative</text><text x="274" y="176" fill="var(--ink)">Opening</text><rect x="440" y="105" width="120" height="70" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="454" y="131" font-weight="700" font-size="13" fill="var(--ink)">3 Mapping</text><text x="454" y="153" fill="var(--ink)">Account to line</text><rect x="600" y="30" width="170" height="190" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="614" y="56" font-weight="700" font-size="13" fill="var(--ink)">4–5 Reports</text><text x="614" y="78" fill="var(--ink)">Profit or loss</text><text x="614" y="97" fill="var(--ink)">Financial position</text><text x="614" y="116" fill="var(--ink)">Cash flows</text><text x="614" y="135" fill="var(--ink)">Notes</text><text x="614" y="154" fill="var(--ink)">Ratios</text><text x="614" y="173" fill="var(--ink)">Charts</text><text x="614" y="192" fill="var(--ink)">Commentary</text><rect x="420" y="270" width="170" height="70" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="434" y="296" font-weight="700" font-size="13" fill="var(--ink)">6 Forecast</text><text x="434" y="318" fill="var(--ink)">3 years, 3 scenarios</text><rect x="630" y="270" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="296" font-weight="700" font-size="13" fill="var(--ink)">7 Budget</text><text x="644" y="318" fill="var(--ink)">Year 1 by month</text><rect x="630" y="342" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="368" font-weight="700" font-size="13" fill="var(--ink)">8 Valuation</text><text x="644" y="390" fill="var(--ink)">DCF, sensitivity</text><rect x="420" y="370" width="170" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="434" y="396" font-weight="700" font-size="13" fill="var(--ink)">9 Loans and projects</text><text x="434" y="418" fill="var(--ink)">Own inputs</text><rect x="820" y="30" width="120" height="400" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="834" y="56" font-weight="700" font-size="13" fill="var(--ink)">Downloads</text><text x="834" y="78" fill="var(--ink)">PDF and Excel</text><text x="834" y="97" fill="var(--ink)"></text><text x="834" y="116" fill="var(--ink)">two-month free trial,</text><text x="834" y="135" fill="var(--ink)">then RWF 20,000</text><text x="834" y="154" fill="var(--ink)">a month by MoMo</text><text x="834" y="173" fill="var(--ink)"></text><text x="834" y="192" fill="var(--ink)">Backups are</text><text x="834" y="211" fill="var(--ink)">always free</text><path d="M180 80 H220 V120 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="72" text-anchor="start" font-size="11" fill="var(--muted)">Build pack</text><path d="M180 210 H220 V155 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="226" text-anchor="start" font-size="11" fill="var(--muted)">Upload</text><path d="M400 140 H439" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M560 140 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M770 90 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M685 220 V245 H505 V269" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="595" y="239" text-anchor="middle" font-size="11" fill="var(--muted)">Actuals, annualised</text><path d="M590 298 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 322 H610 V370 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 298 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 370 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 412 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/></svg></div>
-              <figcaption>Figures come from statements, books or an uploaded trial balance. Mapping places each account on a line of the pack. The forecast starts from the pack's actuals, scaled to a full year, and feeds the budget and valuation. Loans and projects use their own inputs. Every PDF or Excel download is free during the two-month trial, then needs an unlock code.</figcaption></figure>
+            <figure class="m-fig"><div class="fig-box"><svg viewBox="0 0 960 450" role="img" aria-label="Figures flow from Books or an uploaded trial balance, through mapping, into the pack; the forecast starts from the pack and feeds the budget and valuation; all downloads are free" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12"><defs><marker id="mfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect x="20" y="30" width="160" height="100" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="56" font-weight="700" font-size="13" fill="var(--ink)">1 Books</text><text x="34" y="78" fill="var(--ink)">Invoices and bills</text><text x="34" y="97" fill="var(--ink)">Bank, MoMo, journals</text><text x="34" y="116" fill="var(--ink)">VAT and 28% tax</text><rect x="20" y="170" width="160" height="80" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="196" font-weight="700" font-size="13" fill="var(--ink)">2 Data</text><text x="34" y="218" fill="var(--ink)">Trial balance file</text><text x="34" y="237" fill="var(--ink)">Excel or CSV</text><rect x="260" y="90" width="140" height="100" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="274" y="116" font-weight="700" font-size="13" fill="var(--ink)">Trial balance</text><text x="274" y="138" fill="var(--ink)">This period</text><text x="274" y="157" fill="var(--ink)">Comparative</text><text x="274" y="176" fill="var(--ink)">Opening</text><rect x="440" y="105" width="120" height="70" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="454" y="131" font-weight="700" font-size="13" fill="var(--ink)">3 Mapping</text><text x="454" y="153" fill="var(--ink)">Account to line</text><rect x="600" y="30" width="170" height="190" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="614" y="56" font-weight="700" font-size="13" fill="var(--ink)">4–5 Reports</text><text x="614" y="78" fill="var(--ink)">Profit or loss</text><text x="614" y="97" fill="var(--ink)">Financial position</text><text x="614" y="116" fill="var(--ink)">Cash flows</text><text x="614" y="135" fill="var(--ink)">Notes</text><text x="614" y="154" fill="var(--ink)">Ratios</text><text x="614" y="173" fill="var(--ink)">Charts</text><text x="614" y="192" fill="var(--ink)">Commentary</text><rect x="420" y="270" width="170" height="70" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="434" y="296" font-weight="700" font-size="13" fill="var(--ink)">6 Forecast</text><text x="434" y="318" fill="var(--ink)">3 years, 3 scenarios</text><rect x="630" y="270" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="296" font-weight="700" font-size="13" fill="var(--ink)">7 Budget</text><text x="644" y="318" fill="var(--ink)">Year 1 by month</text><rect x="630" y="342" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="368" font-weight="700" font-size="13" fill="var(--ink)">8 Valuation</text><text x="644" y="390" fill="var(--ink)">DCF, sensitivity</text><rect x="420" y="370" width="170" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="434" y="396" font-weight="700" font-size="13" fill="var(--ink)">9 Loans and projects</text><text x="434" y="418" fill="var(--ink)">Own inputs</text><rect x="820" y="30" width="120" height="400" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="834" y="56" font-weight="700" font-size="13" fill="var(--ink)">Downloads</text><text x="834" y="78" fill="var(--ink)">PDF and Excel</text><text x="834" y="97" fill="var(--ink)"></text><text x="834" y="116" fill="var(--ink)">PowerPoint</text><text x="834" y="135" fill="var(--ink)">Free downloads</text><text x="834" y="154" fill="var(--ink)"></text><text x="834" y="173" fill="var(--ink)"></text><text x="834" y="192" fill="var(--ink)">Backups are</text><text x="834" y="211" fill="var(--ink)">always free</text><path d="M180 80 H220 V120 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="72" text-anchor="start" font-size="11" fill="var(--muted)">Build pack</text><path d="M180 210 H220 V155 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="226" text-anchor="start" font-size="11" fill="var(--muted)">Upload</text><path d="M400 140 H439" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M560 140 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M770 90 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M685 220 V245 H505 V269" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="595" y="239" text-anchor="middle" font-size="11" fill="var(--muted)">Actuals, annualised</text><path d="M590 298 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 322 H610 V370 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 298 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 370 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 412 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/></svg></div>
+              <figcaption>Figures come from statements, books or an uploaded trial balance. Mapping places each account on a line of the pack. The forecast starts from the pack's actuals, scaled to a full year, and feeds the budget and valuation. Loans and projects use their own inputs. PDF, Excel and PowerPoint downloads are free.</figcaption></figure>
             <p>Choose <strong>Add financial data</strong> to import a trial balance or statements. In Accounting, choose <strong>Books &amp; VAT</strong> to keep transaction records. Check the company selected in Books before generating financial reports.</p>
             <p>Both ways open on example data, a fictional bakery and Acivaz Ltd with illustrative figures, so you can see every screen working before you enter your own figures.</p>
             <div class="m-tip"><strong>Your data stays on your device.</strong> Files you load and books you keep are processed in your browser and never uploaded. The flip side is that clearing your browser data erases them, so back up your books regularly (see <button class="linkish" type="button" data-jump="m-books-backup">Backup and restore</button>).</div>
@@ -1533,7 +1518,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3 id="m-wf-export">Export and versions</h3>
             <p><strong>Export</strong> downloads the financial statements, the management report, or the full pack, as PDF or Excel. Each download is recorded as a numbered version with the period's status at the time and who downloaded it. Once a period is finalised, the PDF cover and the Excel cover sheet say so, with the date and the reviewer's name.</p>
             <h3 id="m-wf-backup">Full backup and restore</h3>
-            <p>Everything is kept in this browser on this device. <strong>Back up everything</strong> in Clients downloads one file with every client, period, mapping, adjustment, disclosure, the books and attached auditor's reports. <strong>Restore a backup</strong> replaces the data in this browser with the file; this device's free trial and unlock codes are kept. If the backup came from another device with paid companies, Acivaz lists them and prepares a request for replacement codes. The top bar shows <strong>Saved</strong> with the time after each change. If the browser refuses to save (storage full, or a private window), a red warning appears: back up straight away.</p>
+            <p>Everything is kept in this browser on this device. <strong>Back up everything</strong> in Companies &amp; projects downloads one file with every client, period, mapping, adjustment, disclosure, the books and attached auditor's reports. <strong>Restore a backup</strong> replaces the data in this browser with the file. The top bar shows <strong>Saved</strong> with the time after each change. If the browser refuses to save (storage full, or a private window), a red warning appears: back up straight away.</p>
           </section>
 
           <section id="m-books">
@@ -1645,7 +1630,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
               <li>Keep it somewhere safe, such as Google Drive or your email.</li>
               <li>To restore, press <strong>Restore</strong>, choose the file, and confirm <strong>Replace with backup</strong>. This replaces all the books in that browser with the ones in the file.</li>
             </ol>
-            <p>Backups are always free, during the trial and after it. Use the same steps to move your books to another computer.</p>
+            <p>Backups are free. Use the same steps to move your books to another computer.</p>
 
             <h3 id="m-books-pack">From books to pack</h3>
             <p>Press <strong>Generate financial reports</strong> at the top of Books or under the trial balance in Reports. Acivaz turns the books into a trial balance as at your chosen date and opens the Pack with every statement filled in. The comparative column is the same date a year earlier, if the books go back that far. The cash flow statement needs the books to start at the beginning of the financial year, with opening balances entered.</p>
@@ -1768,21 +1753,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           </section>
 
           <section id="m-downloads">
-            <h2>Downloads and unlocking</h2>
-            <p>Everything on screen is free. On the public website, each device gets a two-month free trial with unlimited PDF and Excel downloads for any company, counted from the first visit. The footer shows how many days are left. Book backups are always free.</p>
-            <p>After the trial, downloads are paid <strong>per company</strong>: RWF 20,000 a month for each company you download reports for, whatever the number of downloads. <strong>Founding price:</strong> the first 20 paying customers pay RWF 10,000 a month per company, fixed for 12 months. Accountants with 5 or more client companies pay RWF 15,000 for each.</p>
-            <ol>
-              <li>Pay by MTN MoMo to <strong>0784 551 341</strong> for each company you need.</li>
-              <li>Send the <strong>company ID</strong>, shown on the payment screen, and the <strong>MoMo transaction ID</strong> on WhatsApp to the same number. The <strong>Open WhatsApp</strong> button writes the message for you, with the company name.</li>
-              <li>Paste the unlock code you receive into the payment screen and press <strong>Unlock</strong>.</li>
-            </ol>
-            <p>Each company has its own ID on each device, made from the device and the company name, so a code unlocks that company on that device and can't be shared. Renaming the company in Settings gives it a new ID, so keep the name as registered. When a code ends, the payment screen opens again on the next download for that company. Using another computer or browser needs its own code.</p>
-            <h3 id="m-licence">Replacing a device or restoring a paid workspace</h3>
-            <ul>
-              <li><strong>New computer, new phone or a cleared browser.</strong> On the old device, choose <strong>Back up everything</strong> in Companies & projects. On the new device, choose <strong>Restore a backup</strong>. Acivaz lists the paid companies it finds and prepares a WhatsApp request with the old and new IDs. You receive replacement codes for the paid time that remains, free of charge, within one working day.</li>
-              <li><strong>Lost or broken device with no backup.</strong> Send the MoMo transaction ID and the company name on WhatsApp. Paid time is restored on the new device's company ID. Your figures can only come back from a backup.</li>
-              <li><strong>One device at a time.</strong> A replacement code moves the licence; it does not add a second device.</li>
-            </ul>
+            <h2>Downloads and backups</h2>
+            <p>All downloads are free. Choose Export in your workspace for reports and presentations, or use the PDF and Excel buttons in the financial tools.</p>
+            <p>To move your data, choose <strong>Companies &amp; projects → Back up everything</strong>. Save a copy of the destination workspace before restoring a backup there, because restoring replaces existing records.</p>
           </section>
 
           <section id="m-install">
@@ -1794,10 +1767,10 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h2>Privacy and your data</h2>
             <p>Acivaz is built so that your figures and your clients' figures stay with you.</p>
             <ul>
-              <li><strong>On your device only:</strong> trial balances, books, mappings, notes, plans, the auditor's report you attach and unlock codes are kept in this browser's own storage. Nothing you enter is sent to a server. Back up from Books, because clearing the browser's data erases them.</li>
+              <li><strong>On your device only:</strong> trial balances, books, mappings, notes, plans, the auditor's report you attach are kept in this browser's own storage. Nothing you enter is sent to a server. Back up from Books, because clearing the browser's data erases them.</li>
               <li><strong>Served from one place:</strong> the app, its fonts and its PDF and Excel tools all come from the Acivaz website itself, hosted on GitHub Pages, so no font service or library server learns that you opened it.</li>
-              <li><strong>Visit counts, only if you allow them:</strong> with your permission, Acivaz counts visits and a few actions (a trial starting, a trial balance loaded, a download, the payment screen opening) using GoatCounter. GoatCounter sets no cookies and does not store IP addresses; its servers are in Finland and Germany. No figures, names, company details or files are ever sent. Browsers set to Do Not Track are never counted.</li>
-              <li><strong>WhatsApp, only what you send:</strong> paying, or saying hello, opens a WhatsApp message that you read and send yourself. It holds only what you type and, for payment, the company name and its company ID.</li>
+              <li><strong>Visit counts, only if you allow them:</strong> with your permission, Acivaz counts visits and a few actions (a trial balance loaded or a report downloaded) using GoatCounter. GoatCounter sets no cookies and does not store IP addresses; its servers are in Finland and Germany. No figures, names, company details or files are ever sent. Browsers set to Do Not Track are never counted.</li>
+              <li><strong>WhatsApp support</strong> opens a message for you to review and send yourself.</li>
             </ul>
             <p>Visit counts are <span id="priv-state">off</span> on this device. <button class="btn small" type="button" id="priv-toggle">Allow counts</button></p>
             <p>To remove everything Acivaz keeps on this device, delete each company in Books, or clear this site's data in the browser's settings. Questions about your data: WhatsApp <strong>0784 551 341</strong>.</p>
@@ -1805,10 +1778,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 
           <section id="m-built">
             <h2>How Acivaz is built</h2>
-            <p>Acivaz is a single web page that runs entirely in the browser. Nothing a customer enters is sent to a server, which keeps client data private and means there are no hosting costs beyond the free GitHub Pages site.</p>
-            <figure class="m-fig"><div class="fig-box"><svg viewBox="0 0 800 410" role="img" aria-label="Acivaz runs in the browser on the customer's device; GitHub Pages delivers the page, fonts and tools; GoatCounter receives anonymous counts only if allowed; books and files stay on the device; unlock codes are signed by your private generator and checked in the app" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12"><defs><marker id="mfb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect x="230" y="20" width="550" height="270" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="246" y="42" font-weight="600" font-size="12" fill="var(--accent)">Customer's computer or phone</text><rect x="290" y="58" width="220" height="210" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="304" y="84" font-weight="700" font-size="13" fill="var(--ink)">Acivaz app</text><text x="304" y="102" font-size="11.5" fill="var(--muted)">One web page</text><text x="304" y="124" fill="var(--ink)">Books engine</text><text x="304" y="143" fill="var(--ink)">Pack and notes builder</text><text x="304" y="162" fill="var(--ink)">Forecast, budget,</text><text x="304" y="181" fill="var(--ink)">valuation, loans</text><text x="304" y="200" fill="var(--ink)">PDF and Excel export</text><text x="304" y="219" fill="var(--ink)">Unlock check</text><rect x="600" y="58" width="160" height="62" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="614" y="84" font-weight="700" font-size="13" fill="var(--ink)">Browser storage</text><text x="614" y="106" fill="var(--ink)">Books, mappings, code</text><rect x="600" y="136" width="160" height="62" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="614" y="162" font-weight="700" font-size="13" fill="var(--ink)">Your files</text><text x="614" y="184" fill="var(--ink)">Excel or CSV</text><rect x="600" y="214" width="160" height="54" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="614" y="240" font-weight="700" font-size="13" fill="var(--ink)">Backup file</text><text x="614" y="262" fill="var(--ink)">.json, kept by you</text><rect x="20" y="58" width="160" height="62" rx="4" fill="var(--seg5)" fill-opacity=".13" stroke="var(--seg5)" stroke-width="1.5"/><text x="34" y="84" font-weight="700" font-size="13" fill="var(--ink)">GitHub Pages</text><text x="34" y="106" fill="var(--ink)">anicet-safari.github.io</text><rect x="20" y="158" width="160" height="62" rx="4" fill="var(--seg5)" fill-opacity=".13" stroke="var(--seg5)" stroke-width="1.5"/><text x="34" y="184" font-weight="700" font-size="13" fill="var(--ink)">GoatCounter</text><text x="34" y="206" fill="var(--ink)">Counts, if allowed</text><path d="M510 90 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)" marker-start="url(#mfb)"/><text x="555" y="82" text-anchor="middle" font-size="11" fill="var(--muted)">saves, reads</text><path d="M600 167 H511" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)"/><text x="555" y="159" text-anchor="middle" font-size="11" fill="var(--muted)">read here</text><path d="M510 241 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)" marker-start="url(#mfb)"/><text x="555" y="233" text-anchor="middle" font-size="11" fill="var(--muted)">backup, restore</text><path d="M180 89 H289" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)"/><text x="235" y="81" text-anchor="middle" font-size="11" fill="var(--muted)">page, fonts, tools</text><path d="M289 189 H181" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)"/><text x="235" y="181" text-anchor="middle" font-size="11" fill="var(--muted)">counts</text><text x="20" y="322" font-weight="600" font-size="12" fill="var(--muted)">Unlocking downloads</text><rect x="20" y="336" width="150" height="60" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="34" y="362" font-weight="700" font-size="13" fill="var(--ink)">Customer</text><text x="34" y="384" fill="var(--ink)">pays by MTN MoMo</text><rect x="240" y="336" width="160" height="60" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="254" y="362" font-weight="700" font-size="13" fill="var(--ink)">You</text><text x="254" y="384" fill="var(--ink)">check the MoMo SMS</text><rect x="470" y="336" width="210" height="60" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="484" y="362" font-weight="700" font-size="13" fill="var(--ink)">Unlock-code generator</text><text x="484" y="384" fill="var(--ink)">private key, your device</text><path d="M170 366 H239" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)"/><text x="205" y="358" text-anchor="middle" font-size="11" fill="var(--muted)">WhatsApp</text><path d="M400 366 H469" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)"/><text x="435" y="358" text-anchor="middle" font-size="11" fill="var(--muted)">create code</text><path d="M490 336 V269" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfb)"/><text x="500" y="305" text-anchor="start" font-size="11" fill="var(--muted)">code sent by WhatsApp</text><text x="500" y="321" text-anchor="start" font-size="11" fill="var(--muted)">checked with public key</text></svg></div>
-              <figcaption>GitHub Pages delivers the page, its fonts and its PDF and Excel tools; no other site is contacted, except GoatCounter for anonymous counts when the user allows them. After the first visit the app works offline. Books, mappings and the unlock code are saved in the browser's own storage, and backups are files the customer keeps. Unlock codes are signed by your private generator and checked in the app with the matching public key, so a code can't be faked or moved to another device.</figcaption></figure>
-            <p>Because everything lives in the browser, two limits follow: clearing browser data erases the books unless they're backed up, and the free trial restarts if someone clears it. Proper user accounts would need a server, which belongs in a later paid version.</p>
+            <p>Acivaz processes your figures in this browser. Keep a separate backup of your workspace before clearing browser storage or moving to another device.</p>
           </section>
 
           <section id="m-faq">
@@ -1821,8 +1791,6 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <p>It needs an opening balance sheet. In Data, add an opening balances column. In Books, start the books at the beginning of the financial year and enter opening balances.</p>
             <h3>My books have disappeared</h3>
             <p>Books live in the browser where you entered them. Check you're using the same browser and computer. If browser data was cleared, press <strong>Restore</strong> and choose your latest backup.</p>
-            <h3>My unlock code doesn't work</h3>
-            <p>Make sure you copied the whole code, and that the company ID you sent matches the one on the payment screen. A code only works for the company and device it was made for, so check the company name in Settings hasn't changed. If it has expired, ask for a new one.</p>
             <h3>Can I change an entry after saving it?</h3>
             <p>Yes. Press <strong>Edit</strong> next to it in Sales, Purchases, Bank or All entries. The statements and reports update straight away.</p>
           </section>
@@ -1870,7 +1838,6 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
       </div>
       <div id="ws-restore"></div>
-      <div id="ws-recovery"></div>
       <div class="panel">
         <div class="panel-head"><h3>Add a client</h3><span class="sub">A client is one company. Its first reporting period is created with it.</span></div>
         <div class="ws-new">
@@ -1950,7 +1917,6 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <div class="mfield" style="max-width:420px;margin-top:6px"><label for="deck-for">Prepared for (shown on the cover, optional)</label><input type="text" id="deck-for" placeholder="For example: BRD credit committee"></div>
       </div>
-      <p class="help" id="ex-plan"></p>
       <div class="panel">
         <div class="panel-head"><h3>Report versions</h3><span class="sub">Every download from this period, newest first</span></div>
         <div class="table-box" id="ex-versions"></div>
@@ -1966,26 +1932,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <div class="actions" style="align-items:center"><button class="btn primary" type="button" id="bk-m-save">Save</button><button class="btn" type="button" data-act="close-modal">Cancel</button><span class="status" id="bk-m-status" style="color:var(--bad)"></span></div>
   </div>
 </div>
-<div class="modal-back" id="paywall" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pw-title">
-    <button class="modal-x" type="button" id="pw-close" aria-label="Close">×</button>
-    <div class="eyebrow">Acivaz</div>
-    <h2 id="pw-title">Your two-month free trial has ended</h2>
-    <p id="pw-lead">Prices are per company: <span class="pw-price">RWF 20,000 a month for each company</span>, with unlimited PDF and Excel downloads for it. Everything on screen stays free. New device or cleared browser? Restore your backup in Clients and request replacement codes, free for the paid time that remains.</p>
-    <div class="pw-founding"><strong>Founding price: RWF 10,000 a month per company.</strong> The first 20 paying customers pay half price, fixed for 12 months. From 5 companies, each costs RWF 15,000.</div>
-    <p style="margin:10px 0 0">This download is for <strong id="pw-co"></strong>.</p>
-    <ol class="pw-steps">
-      <li><strong>Pay by MTN MoMo</strong> to 0784 551 341: RWF 10,000 per company at the founding price while places last, then RWF 20,000.
-        <div class="pw-line"><span class="pw-big">0784 551 341</span><button class="btn small" type="button" data-copy="0784551341">Copy number</button></div></li>
-      <li><strong>Send the company ID and the MoMo transaction ID</strong> on WhatsApp to the same number.
-        <div class="pw-line"><span class="pw-big" id="pw-dev"></span><button class="btn small" type="button" id="pw-copy-dev">Copy ID</button><a class="btn small" id="pw-wa" href="https://wa.me/250784551341" target="_blank" rel="noopener">Open WhatsApp</a></div></li>
-      <li><strong>Paste the unlock code</strong> you receive back. It unlocks this company on this device.
-        <textarea id="pw-code" aria-label="Unlock code" placeholder="Paste your unlock code here" autocomplete="off" spellcheck="false"></textarea>
-        <div class="pw-line"><button class="btn primary" type="button" id="pw-unlock">Unlock</button><span class="status" id="pw-status"></span></div></li>
-    </ol>
-  </div>
-</div>
-<footer class="gutter"><div class="wrap foot"><span>Acivaz</span><span id="plan-status"></span><span>Your figures are processed on this device and never uploaded.</span><button class="linkish" type="button" id="foot-privacy">Privacy</button><button class="linkish" type="button" data-goto="manual">Read the manual</button><span>Management accounts are unaudited. Check every figure before you send a pack.</span></div></footer>
+<footer class="gutter"><div class="wrap foot"><span>Acivaz</span><span>Your figures are processed on this device and never uploaded.</span><button class="linkish" type="button" id="foot-privacy">Privacy</button><button class="linkish" type="button" data-goto="manual">Read the manual</button><span>Management accounts are unaudited. Check every figure before you send a pack.</span></div></footer>
 <div class="consent" id="consent" role="dialog" aria-label="Anonymous visit counts" hidden>
   <p><strong>Help improve Acivaz?</strong> Allow anonymous counts of visits and actions such as downloads. No cookies, and no figures, names or files are ever sent. <button class="linkish" type="button" data-jump-after="m-privacy">Privacy</button></p>
   <div class="hl-actions"><button class="btn small primary" type="button" id="consent-yes">Allow</button><button class="btn small" type="button" id="consent-no">No thanks</button></div>
@@ -1993,7 +1940,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <div class="hello" id="hello" role="dialog" aria-labelledby="hello-title" hidden>
   <button class="modal-x" type="button" id="hello-x" aria-label="Close">×</button>
   <h3 id="hello-title">Using Acivaz for real work?</h3>
-  <p>Say hello on WhatsApp to get tips, news of new features and a reminder before your free trial ends. Your figures are never shared.</p>
+  <p>Say hello on WhatsApp to get tips and news of new features. Your figures are never shared.</p>
   <div class="hl-grid"><input type="text" id="hello-name" placeholder="Your name (optional)" autocomplete="name" aria-label="Your name"><input type="text" id="hello-co" placeholder="Company or firm (optional)" autocomplete="organization" aria-label="Company or firm"></div>
   <div class="hl-actions"><a class="btn primary small" id="hello-wa" href="https://wa.me/250784551341" target="_blank" rel="noopener">Say hello on WhatsApp</a><button class="btn small" type="button" id="hello-no">No thanks</button></div>
 </div>
@@ -2943,7 +2890,6 @@ function auditDraft() {
   return T.map(([h, t]) => (h ? h + "\n" : "") + t).join("\n\n");
 }
 async function exportAuditDraft() {
-  if (!(await canDownload())) return;
   if (!window.jspdf) { toast("The PDF tool didn't load. Check your connection and reload."); return; }
   const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 20, R = W - M;
   const plain = t => String(t ?? "").replace(/[−]/g, "-").replace(/[…]/g, "...").replace(/[–—]/g, "-");
@@ -2967,7 +2913,6 @@ async function exportAuditDraft() {
   }
   await saveFile(`${(S.company || "Company").replace(/[^\w\- ]+/g, "").trim()} - draft auditor's report.pdf`, doc.output("blob"));
   track("download-pdf-audit-draft");
-  noteDownload();
 }
 document.addEventListener("change", async e => {
   if (e.target.id !== "fs-audit-upload") return;
@@ -3693,7 +3638,6 @@ function renderPack() {
   if (!$("commentary").value.trim() || renderPack.lastKey !== ck) $("commentary").value = commStored() || basicDraft();
   renderPack.lastKey = ck;
   renderSignoff();
-  refreshPlan().catch(() => {});
 }
 function renderMapping() {
   const only = $("only-unmapped").checked;
@@ -4904,58 +4848,11 @@ function renderModelResults() {
   $("proj-table").innerHTML = `<thead><tr><th>Year</th><th class="n">Cash flow</th><th class="n">Discounted</th><th class="n">Cumulative, discounted</th></tr></thead><tbody>` + proj.table.map(x => `<tr><td class="lbl">${x.t}</td><td class="n">${amt(x.c)}</td><td class="n">${amt(x.d)}</td><td class="n ${x.dcum < 0 ? "adv" : "fav"}">${amt(x.dcum)}</td></tr>`).join("") + "</tbody>";
 }
 
-/* ---------- Free downloads and unlock (public site only) ---------- */
-const PAY = { trialMonths: 2, price: "RWF 20,000", founding: "RWF 10,000", volume: "RWF 15,000", volumeFrom: 5, seats: 20, period: "a month", wa: "250784551341" };
-const PUB_KEY = {"kty":"EC","crv":"P-256","x":"BZ8Cwi70A75Ibsf9uAsNBIUUvqtzYO4yiSaSXoOWCqo","y":"SrjEzklgpoq41vUh42ADy9Aw7z3J_qUKdZnYzYhct4g"};
-const PW_ON = typeof window.claude === "undefined";
-let unlockUntil = null, payCo = "", payId = "", dlUnlocked = false;
 const niceDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-const b64uDec = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
-function deviceId() {
-  let id = store.get("acv:dev");
-  if (!id || !/^ACV-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id)) {
-    const al = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(8));
-    const c = Array.from(r, x => al[x % al.length]).join("");
-    id = `ACV-${c.slice(0, 4)}-${c.slice(4)}`;
-    store.set("acv:dev", id);
-  }
-  return id;
-}
-/* Prices are per company: the company ID mixes this device's ID with the company name, so an unlock code opens one company on one device. */
-const coNorm = n => String(n || "").toLowerCase().replace(/\(example\)/g, " ").replace(/[^a-z0-9]+/g, " ").replace(/\b(ltd|limited|plc)\b/g, " ").replace(/\s+/g, " ").trim();
-function companyId(name, dev) {
-  const t = (dev || deviceId()) + "|" + coNorm(name);
-  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
-  for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519) ^ (h2 >>> 13); }
-  const al = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let out = "";
-  for (let i = 0; i < 8; i++) out += al[(((i < 4 ? h1 : h2) >>> (i % 4 * 8)) & 255) % al.length];
-  return `ACV-${out.slice(0, 4)}-${out.slice(4)}`;
-}
-async function verifyCode(code, id) {
-  try {
-    const m = String(code || "").replace(/\s+/g, "").match(/^(\d{8})-([A-Za-z0-9_-]{60,100})$/);
-    if (!m || !crypto.subtle) return null;
-    const key = await crypto.subtle.importKey("jwk", PUB_KEY, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64uDec(m[2]), new TextEncoder().encode(`ACIVAZ|${id || deviceId()}|${m[1]}`));
-    if (!ok) return null;
-    const e = m[1];
-    return new Date(+e.slice(0, 4), +e.slice(4, 6) - 1, +e.slice(6, 8), 23, 59, 59);
-  } catch (err) { return null; }
-}
-const codeStore = () => { const c = store.get("acv:codes"); return c && typeof c === "object" && !Array.isArray(c) ? c : {}; };
-const verMemo = new Map();
-async function unlockDate(name) {
-  const id = companyId(name);
-  const v = async (code, who) => { if (!code) return null; const k = who + "|" + code; if (!verMemo.has(k)) verMemo.set(k, await verifyCode(code, who)); return verMemo.get(k); };
-  const a = await v(codeStore()[id], id), b = await v(store.get("acv:code"), deviceId()); /* acv:code: older device-wide codes, honoured until they end */
-  return a && b ? (a > b ? a : b) : a || b;
-}
-const isLive = d => !!d && d >= new Date();
-const usedDownloads = () => Number(store.get("acv:dl") || 0);
 /* Anonymous usage counts (GoatCounter): public site only, events carry no figures, names or files */
 const GC_CODE = "acivaz";
 const DNT = navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true;
-const GC_ELIGIBLE = PW_ON && /github\.io$/i.test(location.hostname) && !!GC_CODE && !DNT;
+const GC_ELIGIBLE = typeof window.claude === "undefined" && /github\.io$/i.test(location.hostname) && !!GC_CODE && !DNT;
 const gcConsent = () => store.get("acv:count");
 const gcQueue = [];
 let gcLoaded = false;
@@ -4994,101 +4891,19 @@ document.addEventListener("click", e => {
 if (GC_ELIGIBLE) { if (gcConsent() === "yes") gcLoad(); else if (!gcConsent()) setTimeout(() => { $("consent").hidden = false; }, 2500); }
 /* A one-time WhatsApp hello when someone starts real work: their own trial balance, books, or a first download */
 function maybeHello(reason) {
-  if (!PW_ON || isSample || store.get("acv:hello") || dlUnlocked) return;
+  if (typeof window.claude !== "undefined" || isSample || store.get("acv:hello")) return;
   if (!$("hello").hidden) return;
   if (!$("consent").hidden) $("consent").hidden = true; /* no choice saved, so it returns next visit */
   setTimeout(() => { $("hello").hidden = false; track("hello-shown"); }, 1200);
 }
 function helloLink() {
   const n = $("hello-name").value.trim(), c = $("hello-co").value.trim() || (isSample ? "" : S.company || "");
-  return `https://wa.me/${PAY.wa}?text=` + encodeURIComponent(`Hello, I'm trying Acivaz.${n ? "\nName: " + n : ""}${c ? "\nCompany or firm: " + c : ""}\nTrial started: ${niceDate(parseISO(store.get("acv:trial") || todayISO()))}`);
+  return `https://wa.me/250784551341?text=` + encodeURIComponent(`Hello, I'm trying Acivaz.${n ? "\nName: " + n : ""}${c ? "\nCompany or firm: " + c : ""}`);
 }
 const closeHello = v => { store.set("acv:hello", v); $("hello").hidden = true; };
 $("hello-wa").addEventListener("click", () => { $("hello-wa").href = helloLink(); track("hello-whatsapp"); closeHello("sent"); });
 $("hello-no").onclick = () => { track("hello-no"); closeHello("no"); };
 $("hello-x").onclick = () => closeHello("no");
-/* Free trial: two months of unlimited downloads from the first visit on this device, for any company. */
-function trialEnd() {
-  let st = store.get("acv:trial");
-  if (!isISO(st)) { st = todayISO(); store.set("acv:trial", st); track("trial-start"); }
-  const start = parseISO(st);
-  const e = new Date(start.getFullYear(), start.getMonth() + PAY.trialMonths + 1, 0);
-  e.setDate(Math.min(start.getDate(), e.getDate()) - 1);
-  e.setHours(23, 59, 59, 999);
-  return e;
-}
-const inTrial = () => trialEnd() >= new Date();
-const trialDaysLeft = () => Math.max(0, Math.ceil((trialEnd() - new Date()) / 864e5));
-function renderPlan() {
-  const el = $("plan-status"); if (!el) return;
-  if (!PW_ON) { el.textContent = ""; return; }
-  const btn = `<button class="linkish" type="button" id="btn-open-pay">Unlock this company</button>`;
-  el.innerHTML = isLive(unlockUntil) ? `${esc(S.company || "This company")}: unlocked on this device until ${niceDate(unlockUntil)}` : inTrial() ? `<span class="${trialDaysLeft() <= 5 ? "trial-soon" : ""}">Free trial: ${trialDaysLeft()} day${trialDaysLeft() === 1 ? "" : "s"} left, until ${niceDate(trialEnd())}</span> · ${btn}` : `Free trial ended on ${niceDate(trialEnd())} · ${btn}`;
-}
-async function refreshPlan() {
-  if (!PW_ON) return;
-  const co = S.company, d = await unlockDate(co);
-  if (co === S.company) { unlockUntil = d; renderPlan(); }
-}
-function openPaywall(name, ended) {
-  track(inTrial() ? "paywall-opened" : "paywall-trial-ended");
-  payCo = String(name ?? S.company ?? "").replace(/\s*\(example\)\s*$/i, "").trim(); payId = companyId(payCo);
-  $("pw-co").textContent = payCo || "this company";
-  $("pw-dev").textContent = payId;
-  $("pw-wa").href = `https://wa.me/${PAY.wa}?text=` + encodeURIComponent(`Hello, I have paid for Acivaz.\nCompany: ${payCo}\nCompany ID: ${payId}\nAmount paid (RWF): \nMoMo transaction ID: `);
-  $("pw-title").textContent = ended && ended < new Date() ? `Downloads for this company ended on ${niceDate(ended)}` : !inTrial() ? `Your two-month free trial has ended` : "Unlock downloads for this company";
-  $("pw-status").textContent = "";
-  $("paywall").hidden = false;
-  setTimeout(() => $("pw-code").focus(), 50);
-}
-const closePaywall = () => { $("paywall").hidden = true; };
-async function canDownload(name) {
-  dlUnlocked = false;
-  if (!PW_ON) return true;
-  const co = name ?? S.company, d = await unlockDate(co);
-  if (isLive(d)) { dlUnlocked = true; return true; }
-  if (inTrial()) return true;
-  openPaywall(co, d);
-  return false;
-}
-function noteDownload() {
-  if (!PW_ON || dlUnlocked) return;
-  store.set("acv:dl", usedDownloads() + 1);
-  renderPlan();
-  const left = trialDaysLeft();
-  toast(left <= 5 ? `Downloaded. Your free trial ends in ${left} day${left === 1 ? "" : "s"}, on ${niceDate(trialEnd())}.` : `Downloaded. Free trial: ${left} day${left === 1 ? "" : "s"} left.`);
-  maybeHello("download");
-}
-async function submitCode() {
-  const code = $("pw-code").value.trim(), st = $("pw-status");
-  if (!code) { st.textContent = "Paste the code you received first."; return; }
-  st.textContent = "Checking…";
-  const id = payId || companyId(payCo);
-  let d = await verifyCode(code, id), legacy = false;
-  if (!d) { d = await verifyCode(code, deviceId()); legacy = !!d; }
-  if (!d) { st.textContent = "That code doesn't match this company on this device. Check you copied all of it and that you sent the company ID shown above."; return; }
-  if (d < new Date()) { st.textContent = `That code expired on ${niceDate(d)}. Ask for a new one.`; return; }
-  const clean = code.replace(/\s+/g, "");
-  if (legacy) store.set("acv:code", clean); else { const cs = codeStore(); cs[id] = clean; store.set("acv:codes", cs); }
-  closePaywall(); $("pw-code").value = "";
-  await refreshPlan();
-  toast(`${payCo || "This company"} is unlocked until ${niceDate(d)}. Thank you.`);
-  track("unlock-success");
-}
-async function loadUnlock() { await refreshPlan(); }
-$("pw-close").onclick = closePaywall;
-$("paywall").addEventListener("click", e => { if (e.target === $("paywall")) closePaywall(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("paywall").hidden) closePaywall(); });
-$("pw-unlock").onclick = submitCode;
-async function copyText(t, btn) {
-  try { await navigator.clipboard.writeText(t); const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = o; }, 1400); }
-  catch (e) { toast("Select the text and copy it."); }
-}
-$("pw-copy-dev").onclick = e => copyText(payId || companyId(S.company), e.currentTarget);
-document.addEventListener("click", e => {
-  const c = e.target.closest("[data-copy]"); if (c) copyText(c.dataset.copy, c);
-  if (e.target.closest("#btn-open-pay")) openPaywall(S.company, unlockUntil);
-});
 
 /* ---------- PDF ---------- */
 const PC = { brand: [36, 49, 58], accent: [200, 84, 46], steel: [188, 196, 203], green: [46, 125, 79], red: [180, 35, 24], sand: [217, 188, 128], ink: [36, 49, 58] };
@@ -5213,7 +5028,6 @@ function pdfGhost(doc, X, Y, Wd, Ht, title, cur, base, label) {
   doc.setTextColor(0, 0, 0);
 }
 async function exportPDF(only) {
-  if (!(await canDownload())) return;
   syncReview();
   const draft = draftExport(only), rep = isRepExport(only);
   const want = k => !only || only === k;
@@ -5739,7 +5553,6 @@ async function exportPDF(only) {
   if (!(await saveFile((only ? taskFileBase(only) : fileBase()) + (draft ? " - DRAFT" : "") + ".pdf", blob))) return;
   recordExport(only, "pdf");
   track(`download-pdf-${only || "pack"}`);
-  noteDownload();
 }
 const fileBase = () => `${(S.company || "Management pack").replace(/[^\w\- ]+/g, "").trim()} - ${String(S.cur).replace(/[^\w\- ]+/g, "").trim()} pack`;
 
@@ -5822,7 +5635,6 @@ function xlBook({ company, title, period, unit, fs = false, draft = false, statu
   return { sheet, finish };
 }
 async function exportXLSX(only) {
-  if (!(await canDownload())) return;
   syncReview();
   const draft = draftExport(only), rep = isRepExport(only);
   const want = k => !only || only === k || (only === "bplan" && k === "forecast");
@@ -5971,7 +5783,6 @@ async function exportXLSX(only) {
   if (!(await saveFile((only ? taskFileBase(only) : fileBase()) + (draft ? " - DRAFT" : "") + ".xlsx", new Blob([buf])))) return;
   recordExport(only, "xlsx");
   track(`download-xlsx-${only || "pack"}`);
-  noteDownload();
 }
 async function saveFile(filename, data) {
   try {
@@ -7159,7 +6970,6 @@ async function bkBackup() {
 }
 async function bkExportXLSX() {
   if (!window.XLSX) { toast("The Excel tool didn't load. Check your connection and reload."); return; }
-  if (!(await canDownload(book().name))) return;
   const b = book(), d = bkAsAt || todayISO(), bal = tbAt(b, d);
   const X = xlBook({ company: b.name.replace(/\s*\(example\)\s*$/i, ""), title: "Books", period: `To ${niceISO(d)}`, unit: `Amounts in ${b.currency}` });
   const add = (rows, name, w, opt) => X.sheet(rows, name, w, opt);
@@ -7186,7 +6996,6 @@ async function bkExportXLSX() {
   const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
   await saveFile(`${b.name.replace(/[^\w\- ]+/g, "").trim()} - books to ${d}.xlsx`, new Blob([buf]));
   track("download-xlsx-books");
-  noteDownload();
 }
 function sendBooksToPack() {
   const b = book(), d = bkAsAt || todayISO(), fs = fyStartFor(b, d), y = +d.slice(0, 4), m = +d.slice(5, 7);
@@ -7663,7 +7472,6 @@ document.addEventListener("click", e => {
 
 /* Downloads */
 async function exportLegalPDF() {
-  if (!(await canDownload())) return;
   if (!window.jspdf) { toast("The PDF tool didn't load. Check your connection and reload."); return; }
   const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 20, R = W - M;
   const plain = t => String(t ?? "").replace(/[−]/g, "-").replace(/[…]/g, "...").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
@@ -7714,18 +7522,16 @@ async function exportLegalPDF() {
   for (let i = 1; i <= n; i++) { if (BR.foot) { doc.setPage(i); font("normal", 7.5); doc.setTextColor(90, 90, 90); doc.text(plain(BR.foot), (R + M) / 2, 285.5, { align: "center", maxWidth: R - M }); doc.setTextColor(0, 0, 0); } if (i > 1 && BR.logo) { doc.setPage(i); try { const f = logoFit(BR, 30, 9); doc.addImage(BR.logo, BR.fmt || "PNG", M, 5.5, f.w, f.h); } catch (err) {} } }
   for (let i = 2; i <= n; i++) { doc.setPage(i); font("normal", 7.5); doc.text(plain(`${lgCo()} - company secretarial papers - draft for review`), M, 290); doc.text(`Page ${i} of ${n}`, R, 290, { align: "right" }); }
   await saveFile(`${lgCo().replace(/[^\w\- ]+/g, "").trim()} - company secretarial papers.pdf`, doc.output("blob"));
-  track("download-pdf-legal"); noteDownload();
+  track("download-pdf-legal");
 }
 async function exportLegalWord() {
-  if (!(await canDownload())) return;
   const docs = lgDocs();
   const body = docs.map((d, i) => (i ? `<br clear="all" style="page-break-before:always">` : "") + lgDocHTML(d, true) + `<p style="font-size:8pt;color:#555"><em>Draft prepared with Acivaz for review by the company secretary or a lawyer.</em></p>`).join("");
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(lgCo())} - company secretarial papers</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000}h2{font-size:14pt;margin:0 0 8pt}th{text-align:left;font-size:9.5pt;background:#f2f2f2}td{font-size:9.5pt;vertical-align:top}.lg-sig td{border:0;font-size:10pt;width:50%}ol li{margin-bottom:6pt}</style></head><body>${body}</body></html>`;
   await saveFile(`${lgCo().replace(/[^\w\- ]+/g, "").trim()} - company secretarial papers.doc`, new Blob(["﻿" + html], { type: "application/msword" }));
-  track("download-word-legal"); noteDownload();
+  track("download-word-legal");
 }
 async function exportLegalXLSX() {
-  if (!(await canDownload())) return;
   if (!window.XLSX) { toast("The Excel tool didn't load. Check your connection and reload."); return; }
   const L = LG(), X = xlBook({ company: lgCo(), title: "Registers and compliance calendar", period: `As at ${niceISO(todayISO())}`, unit: "" }), tot = lgShTotal();
   X.sheet([["Name", "Position", "Nationality", "Address", "Appointed", "Ceased"]].concat(L.dirs.filter(x => String(x.name || "").trim()).map(x => [x.name, x.role || "", x.nat || "", x.addr || "", lgDate(x.from, ""), lgDate(x.to, "")])), "Directors", [28, 22, 14, 30, 14, 14], { desc: "Register of directors" });
@@ -7735,7 +7541,7 @@ async function exportLegalXLSX() {
   X.sheet([["What", "By", "Law N° 007/2021"]].concat(lgCalendar().map(r => [r.what, r.always || (r.when ? niceISO(isoDate(r.when)) : "Not set"), r.basis])), "Calendar", [60, 22, 24], { desc: "Compliance calendar" });
   const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
   await saveFile(`${lgCo().replace(/[^\w\- ]+/g, "").trim()} - registers.xlsx`, new Blob([buf]));
-  track("download-xlsx-legal"); noteDownload();
+  track("download-xlsx-legal");
 }
 
 /* ---------- Legal: special and other shareholder resolutions, and the articles of association ---------- */
@@ -8358,7 +8164,6 @@ function deckBuild(kind) {
 }
 async function exportDeck(kind) {
   if (!A.length) { toast("Load a trial balance first."); return; }
-  if (!(await canDownload())) return;
   try { await loadPptx(); } catch (err) { toast("The PowerPoint tool didn't load. Check your connection and reload."); return; }
   let blob;
   try { blob = await deckBuild(kind).write({ outputType: "blob" }); }
@@ -8366,7 +8171,6 @@ async function exportDeck(kind) {
   const name = `${(S.company || "Company").replace(/[^\w\- ]+/g, "").trim()} - ${kind === "pitch" ? "Pitchbook" : "Management presentation"} - ${String(S.cur).replace(/[^\w\- ]+/g, "").trim()}.pptx`;
   if (!(await saveFile(name, blob))) return;
   track(`download-pptx-${kind}`);
-  noteDownload();
 }
 
 /* ---------- Export ---------- */
@@ -8391,7 +8195,6 @@ function renderExport() {
     ? `<div class="notice good"><span><strong>Finalised</strong> ${esc(niceStamp(RV.finalAt))}${RV.finalBy ? " by " + esc(RV.finalBy) : ""}. Downloads are recorded as final versions.</span></div>`
     : `<div class="notice warn"><span><strong>${esc(RS_TEXT[st])}.</strong> This period is not finalised yet. Downloads are recorded with this status in the list of versions below.</span>${isSample ? "" : `<button class="linkish" type="button" data-view="review">Go to Review</button>`}</div>`;
   if (document.activeElement !== $("deck-for")) $("deck-for").value = S.deckFor || "";
-  $("ex-plan").innerHTML = PW_ON ? `${$("plan-status").innerHTML || ""} · <button class="linkish" type="button" data-goto-pricing>Pricing and licence policy</button>` : "";
   const v = (RV && RV.versions) || [];
   $("ex-versions").innerHTML = v.length ? `<table class="ex-ver"><thead><tr><th>Version</th><th>When</th><th>Report</th><th>Format</th><th>Status</th><th>By</th></tr></thead><tbody>${v.map(x => `<tr><td class="n">${x.n}</td><td style="white-space:nowrap">${esc(niceStamp(x.at))}</td><td>${esc(REP_LABEL[x.what] || x.what)}</td><td>${x.fmt === "pdf" ? "PDF" : "Excel"}</td><td>${rsChip(x.status)}</td><td>${esc(x.by || "–")}</td></tr>`).join("")}</tbody></table>` : `<p class="help">${isSample ? "Versions are recorded for your own clients." : "No downloads from this period yet."}</p>`;
 }
@@ -8402,10 +8205,6 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("click", e => { const d = e.target.closest("[data-deck]"); if (d) exportDeck(d.dataset.deck); });
 $("deck-for").addEventListener("input", e => { S.deckFor = e.target.value; clearTimeout(window.deckT); window.deckT = setTimeout(persist, 400); });
-document.addEventListener("click", e => {
-  if (!e.target.closest("[data-goto-pricing]")) return;
-  show("home"); setTimeout(() => { const el = $("hm-pricing"); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: "instant" }); }, 60);
-});
 
 /* ---------- Adjust ---------- */
 let adjF = null, adjEdit = null;
@@ -8548,7 +8347,7 @@ function renderClients() {
   });
   $("ws-list").innerHTML = (cards.length ? cards.join("") : `<div class="panel"><p class="help" style="margin:0">No clients yet. Add your first client above, then import its trial balance.</p></div>`) +
     `<div class="panel"><div class="panel-head"><h3>Example: ${esc(SAMPLE_SETTINGS.company)}</h3><span class="sub">A fictional maize and feed processor, to see every step before you load real figures</span></div><div class="actions"><button class="btn small" type="button" data-ws="sample">${isSample ? "Continue with the example" : "Open the example"}</button></div></div>`;
-  renderRestorePanel(); renderRecovery().catch(() => {});
+  renderRestorePanel();
 }
 function deletePeriodData(id) {
   for (const k of [pdKey(id), fsKeyFor(id), "acv:comm:p:" + id]) store.del(k);
@@ -8605,7 +8404,6 @@ document.addEventListener("click", async e => {
   }
   else if (act === "restore-yes") wsRestoreApply();
   else if (act === "restore-no") { wsRestoreJ = null; renderRestorePanel(); }
-  else if (act === "recovery-dismiss") { store.del("acv:recovery"); renderRecovery(); }
 });
 
 /* ---------- Navigation: Clients → Period → Import → Map → Adjust → Review → Export ---------- */
@@ -8655,10 +8453,10 @@ async function fullBackup() {
   if (curPeriod()) persist();
   try {
     const ls = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(acv|mpb):/.test(k)) ls[k] = localStorage.getItem(k); }
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(acv|mpb):/.test(k) && !DEVICE_KEYS.test(k)) ls[k] = localStorage.getItem(k); }
     let idb = {}; try { idb = binEnc(await IDB.all()); } catch (err) {}
     const now = nowISO();
-    const ok = await saveFile(`Acivaz full backup ${todayISO()}.json`, JSON.stringify({ app: "Acivaz", kind: "workspace-backup", v: 2, exported: now, device: deviceId(), clients: WS.clients.length, periods: WS.periods.length, ls, idb }));
+    const ok = await saveFile(`Acivaz full backup ${todayISO()}.json`, JSON.stringify({ app: "Acivaz", kind: "workspace-backup", v: 2, exported: now, clients: WS.clients.length, periods: WS.periods.length, ls, idb }));
     if (ok) {
       store.set("acv:lastFull", now);
       try { if (BK && BK.books) { BK.books.forEach(x => { x.lastBackup = now; }); bkWrite(); } } catch (err) {}
@@ -8684,7 +8482,7 @@ function renderRestorePanel() {
   const j = wsRestoreJ; if (!j) { box.innerHTML = ""; return; }
   const w = jparse(j.ls["acv:ws"]) || {}, bk = jparse(j.ls["acv:books"]) || {};
   const nC = (w.clients || []).length, nP = (w.periods || []).length, nB = (bk.books || []).filter(b => !/\(example\)/i.test(b.name || "")).length;
-  box.innerHTML = `<div class="notice warn"><span><strong>Restore this backup?</strong> Made ${esc(niceStamp(j.exported))}: ${nC} client${nC === 1 ? "" : "s"}, ${nP} period${nP === 1 ? "" : "s"}${nB ? `, books for ${nB} compan${nB === 1 ? "y" : "ies"}` : ""}. It replaces the clients, periods, books and files in this browser. Unlock codes and the free trial on this device are kept.</span><button class="btn small primary" type="button" data-ws="restore-yes">Replace with the backup</button><button class="btn small" type="button" data-ws="restore-no">Cancel</button></div>`;
+  box.innerHTML = `<div class="notice warn"><span><strong>Restore this backup?</strong> Made ${esc(niceStamp(j.exported))}: ${nC} client${nC === 1 ? "" : "s"}, ${nP} period${nP === 1 ? "" : "s"}${nB ? `, books for ${nB} compan${nB === 1 ? "y" : "ies"}` : ""}. It replaces the clients, periods, books and files in this browser.</span><button class="btn small primary" type="button" data-ws="restore-yes">Replace with the backup</button><button class="btn small" type="button" data-ws="restore-no">Cancel</button></div>`;
 }
 async function wsRestoreApply() {
   const j = wsRestoreJ; if (!j) return;
@@ -8693,28 +8491,11 @@ async function wsRestoreApply() {
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(acv|mpb):/.test(k) && !DEVICE_KEYS.test(k)) drop.push(k); }
     drop.forEach(k => localStorage.removeItem(k));
     for (const [k, v] of Object.entries(j.ls)) if (/^(acv|mpb):/.test(k) && !DEVICE_KEYS.test(k) && typeof v === "string") localStorage.setItem(k, v);
-    const oldDev = jparse(j.ls["acv:dev"]), codes = jparse(j.ls["acv:codes"]) || {}, legacy = jparse(j.ls["acv:code"]);
-    if (oldDev && oldDev === deviceId()) { const cs = codeStore(); for (const k of Object.keys(codes)) if (!cs[k]) cs[k] = codes[k]; store.set("acv:codes", cs); if (legacy && !store.get("acv:code")) store.set("acv:code", legacy); }
-    else if (oldDev && (Object.keys(codes).length || legacy)) store.set("acv:recovery", { dev: oldDev, codes, legacy: legacy || "", at: nowISO() });
     try { await IDB.clear(); for (const [k, v] of Object.entries(j.idb || {})) await IDB.set(k, binDec(v)); } catch (err) {}
     if (!localStorage.getItem("acv:ws-migrated")) localStorage.setItem("acv:ws-migrated", JSON.stringify(todayISO()));
     toast("Backup restored. Reloading…");
     setTimeout(() => location.reload(), 700);
   } catch (err) { toast("The backup couldn't be restored: this browser's storage may be full. Free some space and try again."); }
-}
-/* Licence recovery: codes are tied to the device they were issued for. A backup from another device shows what was paid for, and sends a ready-made request for replacement codes. */
-async function renderRecovery() {
-  const box = $("ws-recovery"); if (!box) return;
-  const r = store.get("acv:recovery");
-  if (!PW_ON || !r || !r.dev) { box.innerHTML = ""; return; }
-  const bk = store.get("acv:books") || {};
-  const names = new Set(WS.clients.map(c => c.name).concat((bk.books || []).map(b => String(b.name || "").replace(/\s*\(example\)\s*$/i, ""))).filter(Boolean));
-  const rows = [];
-  for (const n of names) { const oldId = companyId(n, r.dev), code = (r.codes || {})[oldId]; if (!code) continue; const d = await verifyCode(code, oldId); if (d && d >= new Date()) rows.push({ n, oldId, newId: companyId(n), d, code }); }
-  if (r.legacy) { const d = await verifyCode(r.legacy, r.dev); if (d && d >= new Date()) rows.push({ n: "Every company (older device-wide code)", oldId: r.dev, newId: deviceId(), d, code: r.legacy }); }
-  if (!rows.length) { box.innerHTML = ""; return; }
-  const msg = "Hello, I restored my Acivaz backup on a new device and need replacement unlock codes.\n" + rows.map(x => `\nCompany: ${x.n}\nOld ID: ${x.oldId}\nNew ID: ${x.newId}\nPaid until: ${niceDate(x.d)}\nOld code: ${x.code}`).join("\n");
-  box.innerHTML = `<div class="notice"><span><strong>Paid downloads found in this backup.</strong> ${rows.map(x => `${esc(x.n)} until ${esc(niceDate(x.d))}`).join("; ")}. Unlock codes work on the device they were issued for, so send this request and you will receive replacement codes for the paid time that remains, free of charge.</span><a class="btn small primary" href="https://wa.me/${PAY.wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Request replacement codes on WhatsApp</a><button class="linkish" type="button" data-ws="recovery-dismiss">Dismiss</button></div>`;
 }
 
 /* ---------- Views and events ---------- */
@@ -9252,8 +9033,6 @@ wsInit();
 if (!(WS.cur && loadPeriodData(WS.cur))) { WS.cur = null; loadSample(); }
 else if (ADJ.length) applyAdjustments();
 renderAll();
-loadUnlock();
-if (!store.get("acv:seen")) store.set("acv:seen", todayISO());
 show("home");
 
 var installEvt = null;
