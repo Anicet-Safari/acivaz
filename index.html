@@ -746,6 +746,33 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
   #hdr-status, .band-top .save-chip { display: none; }
   .band-nav .tab { padding: 10px 9px 8px; font-size: 14px; }
 }
+.hub-head{margin:26px 0 24px}
+.hub-head h1{font-size:clamp(30px,3.4vw,49px);margin:9px 0;letter-spacing:-.025em}
+.hub-head .sub,.hub-strip .sub{font-size:16px;line-height:1.5}
+.hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:24px}
+.hub-card{--tone:var(--accent);display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--tone);border-radius:8px;padding:clamp(18px,2vw,30px);font:inherit;cursor:pointer;transition:box-shadow .2s}
+.hub-card:nth-child(2){--tone:#278574}.hub-card:nth-child(3){--tone:#6482bb}
+.hub-card:hover,.hub-card:focus-visible{box-shadow:0 5px 20px #17283318;border-color:var(--tone)}
+.hub-card svg{width:45px;fill:none;stroke:var(--tone);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.hub-card small{text-transform:uppercase;font-weight:600;letter-spacing:.12em;font-size:12px;color:var(--muted)}
+.hub-card strong{font:600 clamp(23px,2vw,30px)/1.15 Georgia,serif;letter-spacing:-.025em}
+.hub-card span{color:var(--muted);line-height:1.55;font-size:16px;margin-bottom:8px}
+.hub-card b{color:var(--accent);font-size:15px;margin-top:auto}
+.hub-strip{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0}
+.hub-strip h3{margin-bottom:5px}
+#space-nav{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center}
+#space-nav .tab{font-size:14px;padding:9px 10px}
+#hub-switch{width:auto;max-width:100%;font-size:14px;padding:6px 25px 6px 10px;margin:4px 6px;color:var(--ink);background-color:var(--surface)}
+#calc-fields label,#view-quick label{display:grid;gap:6px;font-size:14px}
+#calc-results{margin:18px 0}
+#calc-results .n{white-space:normal;overflow-wrap:anywhere}
+#calc-results td{padding:10px}
+#view-quick .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#calc-note {margin-top:20px}
+#view-quick input,#view-quick select{width:100%;min-width:0}
+#view-home #hm-pricing{max-width:850px;margin-top:30px}
+@media(max-width:800px){.hub-grid{grid-template-columns:1fr;gap:12px}.hub-card{gap:7px}.hub-card svg{width:30px;margin:0}.hub-head{margin:14px 0}.hub-card span{margin:0}.band-nav .tabs{align-items:center}#space-nav{flex-wrap:nowrap;overflow:auto}#space-nav .tab{flex-shrink:0}}
+@media(max-width:480px){#view-quick .fgrid{grid-template-columns:1fr}.band-nav .tab{font-size:13px;padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -772,33 +799,28 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <div class="wrap">
     <nav class="tabs" aria-label="Workflow">
       <button class="tab" type="button" id="tab-home" data-view="home">Home</button>
-      <span class="tab-sep" aria-hidden="true"></span>
-      <button class="tab" type="button" id="tab-clients" data-view="clients">Clients</button>
-      <button class="tab" type="button" id="tab-data" data-view="data">Import</button>
-      <button class="tab" type="button" id="tab-map" data-view="map">Map<span class="count" id="unmapped-count" hidden></span></button>
-      <button class="tab" type="button" id="tab-adjust" data-view="adjust">Adjust<span class="count plain" id="adj-count" hidden></span></button>
-      <div class="tab-group">
-        <button class="tab tab-parent" type="button" id="grp-reports" aria-haspopup="true" aria-expanded="false" aria-controls="menu-reports">Review <span class="tab-cur"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
-        <div class="tab-menu" id="menu-reports" hidden>
-          <button class="tab-item" type="button" id="tab-review" data-view="review"><span class="step">·</span><span><b>Checklist and status</b><small>Draft, Needs review or Finalised, and the checks behind it</small></span></button>
-          <button class="tab-item" type="button" id="tab-fs" data-view="fs"><span class="step">·</span><span><b>Financial statements</b><small>The four statements and notes in IFRS for SMEs format, with year-end disclosures</small></span></button>
-          <button class="tab-item" type="button" id="tab-pack" data-view="pack" aria-current="page"><span class="step">·</span><span><b>Management report</b><small>Key figures, charts, ratios and commentary for owners and the board</small></span></button>
-        </div>
-      </div>
-      <button class="tab" type="button" id="tab-export" data-view="export">Export</button>
-      <span class="tab-sep" aria-hidden="true"></span>
-      <div class="tab-group">
-        <button class="tab tab-parent" type="button" id="grp-plan" aria-haspopup="true" aria-expanded="false" aria-controls="menu-plan">More tools <span class="tab-cur"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
-        <div class="tab-menu" id="menu-plan" hidden>
-          <button class="tab-item" type="button" id="tab-books" data-view="books"><span class="step">·</span><span><b>Books</b><small>Keep a client's books here: sales, purchases, bank and VAT, feeding Import directly</small></span></button>
-          <button class="tab-item" type="button" id="tab-forecast" data-view="forecast"><span class="step">·</span><span><b>Forecast</b><small>Five years, three scenarios, what drives profit</small></span></button>
-          <button class="tab-item" type="button" id="tab-budget" data-view="budget"><span class="step">·</span><span><b>Budget</b><small>The first forecast year, month by month</small></span></button>
-          <button class="tab-item" type="button" id="tab-valuation" data-view="valuation"><span class="step">·</span><span><b>Valuation</b><small>Discounted cash flow and sensitivity</small></span></button>
-          <button class="tab-item" type="button" id="tab-appraisal" data-view="appraisal"><span class="step">·</span><span><b>Loans and projects</b><small>Repayment schedules and project returns</small></span></button>
-          <button class="tab-item" type="button" id="tab-bplan" data-view="bplan"><span class="step">·</span><span><b>Business plan</b><small>A full plan for lenders and investors, built on the forecast</small></span></button>
-        </div>
-      </div>
-      <button class="tab" type="button" id="tab-manual" data-view="manual">Manual</button>
+      <select id="hub-switch" aria-label="Switch workspace"><option value="" disabled>Choose workspace</option><option value="accounting">Accounting</option><option value="business">Business</option><option value="appraisal">Appraisal</option></select>
+      <button class="tab" id="tab-clients" data-view="clients">Companies &amp; projects</button>
+      <button class="tab" id="tab-quick" data-view="quick">Quick tools</button>
+      <button class="tab" id="tab-manual" data-view="manual">Help</button>
+    </nav>
+    <nav id="space-nav" aria-label="Workspace tasks" hidden>
+      <button class="tab" id="tab-guide" data-view="guide">Overview</button>
+      <button class="tab" id="tab-books" data-view="books">Books & VAT</button>
+      <button class="tab" id="tab-data" data-view="data">Add financial data</button>
+      <button class="tab" id="tab-map" data-view="map">Classify accounts<span class="count" id="unmapped-count" hidden></span></button>
+      <button class="tab" id="tab-adjust" data-view="adjust">Adjustments<span class="count plain" id="adj-count" hidden></span></button>
+      <button class="tab" id="tab-review" data-view="review">Review</button>
+      <button class="tab" id="tab-fs" data-view="fs">Financial statements</button>
+      <button class="tab" id="tab-pack" data-view="pack">Management report</button>
+      <button class="tab" id="tab-export" data-view="export">Export</button>
+      <button class="tab" id="tab-forecast" data-view="forecast">Forecast</button>
+      <button class="tab" id="tab-budget" data-view="budget">Budget</button>
+      <button class="tab" id="tab-bplan" data-view="bplan">Business plan</button>
+      <button class="tab" id="tab-valuation" data-view="valuation">Valuation</button>
+      <button class="tab" id="tab-loan" data-calc="loan">Loan calculator</button>
+      <button class="tab" id="tab-project" data-calc="project">Project returns</button>
+      <button class="tab" id="tab-appraisal" data-view="appraisal">Loan and project model</button>
     </nav>
     </div>
   </div>
@@ -812,116 +834,46 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <div class="notice warn" role="status" id="st-alert" hidden></div>
     <!-- WELCOME -->
     <section class="view home" id="view-home" hidden>
-      <div class="fp-top">
-        <div class="fp-copy">
-          <h1>Turn financial figures into a plan for your business.</h1>
-          <p class="fp-lead">Start with draft financial statements, a trial balance or your books. Build a management report, forecast cash flow and value your business. Assess a loan or project even before you have accounts.</p>
-          <div class="fp-cta">
-            <button class="btn primary big" id="hm-statements">Use financial statements</button>
-            <button class="btn big" id="solo-btn">Assess a loan or project</button>
-            <button class="btn big" type="button" id="hm-open" data-goto="clients">Add your first client</button>
-            <button class="btn big" type="button" data-ws="sample">See the example report</button>
-          </div>
-          <div class="panel" id="solo-box" hidden style="margin-top:16px">
-            <h3>Separate appraisal</h3><p class="help">Save a new project without importing accounts. Replace the illustrative assumptions with your figures.</p>
-            <div class="fgrid"><label>Company<input id="solo-name" maxlength="120"></label><label>Project name<input id="solo-project" maxlength="100"></label><label>Currency<input id="solo-cur" value="RWF" maxlength="3"></label><label>Amounts in<select id="solo-unit"><option value="1">Units</option><option value="k">Thousands</option><option value="m">Millions</option></select></label></div>
-            <button class="btn primary" id="solo-start" style="margin-top:12px">Create appraisal</button>
-          </div>
-          <p class="fp-note">Free for two months on this device, with no sign-up and no card. <button class="linkish" type="button" data-goto-pricing>How paying works</button></p>
-          <p class="fp-note">Built and supported in Kigali. Ask a question on <a href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20know%20more%20about%20Acivaz." target="_blank" rel="noopener">WhatsApp</a>.</p>
-        </div>
-        <figure class="fp-pages">
-          <div class="fp-stack">
-            <img class="fp-p2" src="pdf-profit-or-loss.webp?v=45" width="890" height="900" alt="" loading="eager">
-            <img class="fp-p1" src="pdf-financial-position.webp?v=45" width="890" height="900" alt="Statement of financial position for Acivaz Ltd, with illustrative figures, as at September 2026, with notes and comparatives, as printed in an Acivaz statements PDF" loading="eager">
-          </div>
-          <figcaption>Pages 4 and 5 of a statements PDF from Acivaz, for the example company. Your PDF looks the same, with your figures.</figcaption>
-        </figure>
+      <div class="hub-head"><div class="eyebrow">Acivaz · Financial workspace</div>
+      <h1>What would you like to do today?</h1>
+      <p class="sub">Choose a workspace. You can switch at any time and keep the same reporting period.</p></div>
+      <div class="hub-grid">
+        <button class="hub-card" data-space="accounting"><svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="4" width="38" height="31" rx="3"/><path d="M4 13h38M19 13v22M10 20h4m-4 7h4m11-7h11m-11 7h11"/></svg><small>Accounting</small><strong>Manage accounts</strong><span>Record transactions, reconcile VAT and prepare financial statements.</span><b>Open Accounting →</b></button>
+        <button class="hub-card" data-space="business"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 4v31h39M10 27l10-11 8 5L42 6M32 6h10v10"/></svg><small>Business</small><strong>Plan a business</strong><span>Review performance, forecast cash flow and prepare a budget or business plan.</span><b>Open Business →</b></button>
+        <button class="hub-card" data-space="appraisal"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="20" cy="17" r="14"/><path d="M31 27l11 10M14 22v-5m6 5V11m6 11v-8"/></svg><small>Appraisal</small><strong>Assess an opportunity</strong><span>Compare loan payments, estimate project returns and value a business.</span><b>Open Appraisal →</b></button>
       </div>
-
-
-      <div class="fp-band">
-        <div class="fp-band-in">
-          <div class="fp-band-text">
-            <h2>What your client receives</h2>
-            <p>Pages from the PDFs Acivaz made for the example company: the cover of the financial statements, and the charts and ratio scorecard from the management report. Figures come from your statements, trial balance or Books.</p>
-          </div>
-          <div class="fp-sheets">
-            <figure><img src="page-statements-cover.webp?v=42" width="640" height="905" alt="Cover page of the financial statements PDF, with the contents listed by page" loading="lazy"><figcaption>Financial statements, cover</figcaption></figure>
-            <figure class="fp-up"><img src="page-glance.webp?v=42" width="640" height="905" alt="Management report page At a glance: the key message, four key figures, results against budget as bullet charts, what moved profit and cash, what to watch and next steps" loading="lazy"><figcaption>Management report, at a glance</figcaption></figure>
-            <figure><img src="page-charts.webp?v=42" width="640" height="905" alt="Management report page with four colour charts: results against last year, what moved net profit, where each 100 of income went, and how cash moved" loading="lazy"><figcaption>Management report, charts</figcaption></figure>
-          </div>
-        </div>
-      </div>
-
-
-      <div class="fp-sec">
-        <h2>How a close runs</h2>
-        <p class="fp-intro">The bar at the top of Acivaz follows the order you close a client's books: clients, period, import, map, adjust, review, export. Each client keeps its own periods, mappings, adjustments and disclosures, so next month starts where this one ended.</p>
-        <div class="fp-shots">
-          <figure>
-            <img src="screen-map.webp?v=42" width="1200" height="717" alt="The Map screen, with each account of the trial balance placed on a line of the reports" loading="lazy">
-            <figcaption><b>Map.</b> Acivaz suggests a line for each account and remembers your choices for that client.</figcaption>
-          </figure>
-          <figure>
-            <img src="screen-review.webp?v=42" width="1000" height="911" alt="The review checklist: four checks done by Acivaz and the items a reviewer confirms" loading="lazy">
-            <figcaption><b>Review.</b> The checks Acivaz runs itself, and the ones a reviewer confirms before the period is finalised.</figcaption>
-          </figure>
-          <figure class="fp-wide">
-            <img src="screen-export.webp?v=42" width="1600" height="693" alt="The Export screen with download buttons for each report and the PowerPoint pitchbook and internal presentation" loading="lazy">
-            <figcaption><b>Export.</b> PDF, Excel and PowerPoint. Each download is kept as a version, with the period's status at the time.</figcaption>
-          </figure>
-        </div>
-      </div>
-
-      <div class="fp-sec" id="hm-tools">
-        <h2>More tools</h2>
-        <p class="fp-intro">When a client needs more than the year-end pack, these work from the same figures. Open them from More tools in the top bar.</p>
-        <div class="fp-tools">
-          <button type="button" class="fp-tool" data-goto="books"><img src="tool-books.webp?v=42" width="900" height="540" alt="Books dashboard showing cash in and out month by month" loading="lazy"><b>Books</b><span>Sales, purchases, bank and mobile money, with VAT under RRA rules. Sends a trial balance straight to Import.</span></button>
-          <button type="button" class="fp-tool" data-goto="forecast"><img src="tool-forecast.webp?v=42" width="900" height="451" alt="Closing cash over the forecast years in a base, upside and downside case" loading="lazy"><b>Forecast</b><span>Five years in base, upside and downside cases, with what drives profit.</span></button>
-          <button type="button" class="fp-tool" data-goto="budget"><img src="tool-budget.webp?v=42" width="900" height="488" alt="Monthly revenue and net profit for the budget year" loading="lazy"><b>Budget</b><span>The first forecast year, month by month, phased to the client's seasons, with break-even and margin of safety.</span></button>
-          <button type="button" class="fp-tool" data-goto="valuation"><img src="tool-valuation.webp?v=42" width="900" height="338" alt="Valuation football field: equity value ranges from the discounted cash flow, scenarios and EBITDA multiples" loading="lazy"><b>Valuation</b><span>Discounted cash flow with mid-year discounting, a sensitivity heatmap, an EBITDA multiples cross-check and a football field.</span></button>
-          <button type="button" class="fp-tool" data-goto="appraisal"><img src="tool-loans.webp?v=42" width="900" height="386" alt="Loan repayment schedule with principal and interest by year" loading="lazy"><b>Loans and projects</b><span>Repayment schedules, and the return, payback and net present value of a project.</span></button>
-          <button type="button" class="fp-tool" data-goto="bplan"><img src="tool-bplan.webp?v=42" width="900" height="593" alt="Business plan executive summary with a table of revenue, margin, profit and cash" loading="lazy"><b>Business plan</b><span>A full plan for lenders and investors, with the numbers taken from the forecast.</span></button>
-          <button type="button" class="fp-tool wide" data-goto="export"><img src="tool-decks.webp?v=44" width="900" height="506" alt="A pitchbook slide in PowerPoint: executive summary with why, what and next steps, and four key figures" loading="lazy"><span class="fp-wide-t"><b>Presentations for PowerPoint</b><span>A pitchbook for lenders and investors, or an internal presentation for owners and the board, built from the accounts, the forecast and the business plan. Every chart and table stays editable in PowerPoint.</span></span></button>
-        </div>
-      </div>
-
-      <div class="fp-sec">
-        <h2>Who uses it</h2>
-        <div class="fp-who">
-          <div><h3>Accountants and firms</h3><p>Close each client's month or year in the same steps, keep mappings and adjustments per client, and send a pack that looks the same for every client.</p></div>
-          <div><h3>Business owners</h3><p>Keep the books, see the month's results and cash at a glance, and walk into the bank with statements, a forecast and a pitchbook ready.</p></div>
-          <div><h3>Lenders and SME programmes</h3><p>Receive loan files laid out the same way for every applicant, and give advisers a tool that takes a business from records to a complete file.</p></div>
-        </div>
-        <p class="fp-small" style="margin-top:14px">Running a lending book or an SME programme? <a href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20discuss%20an%20Acivaz%20pilot%20for%20our%20SMEs.">Ask about a pilot on WhatsApp</a>.</p>
-      </div>
-
-      <div class="fp-sec fp-cols">
-        <div>
-          <h2>What you get</h2>
-          <ul class="fp-plain">
-            <li><b>Draft financial statements</b> in the IFRS for SMEs format: profit or loss, financial position, changes in equity and cash flows, with notes, accounting policies and a directors' report under Law N° 007/2021.</li>
-            <li><b>A management report</b> with key figures, charts, ratios and a commentary you edit.</li>
-            <li><b>Adjusting entries</b> posted on top of the imported trial balance, which is never changed.</li>
-            <li><b>A review trail:</b> who sent the period for review, who finalised it, and every download.</li>
-            <li><b>A loan file:</b> a five-year forecast in three cases, debt cover, break-even, a valuation and a pitchbook in PowerPoint, from the same figures.</li>
-            <li><b>Books for clients without an accountant:</b> sales, purchases, bank and mobile money, with VAT under RRA rules, ready to send a trial balance to Import.</li>
-          </ul>
-        </div>
+      <div class="hub-strip"><div><h3>Quick tools</h3><p class="sub">Calculate without a company or financial statements.</p></div><div class="actions"><button class="btn" data-calc="loan">Loan payments</button><button class="btn" data-calc="project">NPV and IRR</button><button class="linkish" data-view="quick">All calculators →</button></div></div>
+      <div class="hub-strip"><div><h3>Continue working</h3><div id="hub-recent"></div></div><div class="actions"><button class="btn" id="hm-open" data-goto="clients">Companies &amp; projects</button><button class="btn" data-ws="sample">Explore example data</button></div></div>
+      <div class="actions" style="margin:22px 0"><button class="linkish" data-goto="manual">How to use Acivaz</button><button class="linkish" data-goto-pricing>How paying works</button><a class="linkish" href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20ask%20about%20Acivaz." target="_blank" rel="noopener">WhatsApp support</a></div>
         <div id="hm-pricing">
           <h2>How paying works</h2>
           <p class="fp-small" style="margin-top:6px">The first two months are free, for any number of clients, with no sign-up and no card. After that you pay per company, by the month. <a href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20know%20the%20price%20of%20Acivaz." target="_blank" rel="noopener">Ask for the price on WhatsApp</a>.</p>
           <p class="fp-small">Everything on screen is free; you pay only to download reports. Pay by MTN MoMo, send the company ID shown in Acivaz on WhatsApp, and receive a code for the months paid. A code opens one company in one browser on one device, because your figures stay on that device and are never uploaded.</p>
           <h3>Replacing a device</h3>
-          <p class="fp-small">Back up everything in Clients on the old device and restore it on the new one. Acivaz lists the paid companies it finds and writes a WhatsApp request for you. Replacement codes for the paid time that remains are free, within one working day. With no backup, send the MoMo transaction ID and the company name, and paid time is restored; your figures can only come back from a backup. A replacement code moves the licence; it does not add a second device.</p>
+          <p class="fp-small">Back up everything in Companies &amp; projects on the old device and restore it on the new one. Acivaz lists the paid companies it finds and writes a WhatsApp request for you. Replacement codes for the paid time that remains are free, within one working day. With no backup, send the MoMo transaction ID and the company name, and paid time is restored; your figures can only come back from a backup. A replacement code moves the licence; it does not add a second device.</p>
         </div>
-      </div>
-
       <p class="hm-foot"><span>Figures are read and kept on your device. Nothing is uploaded. Works offline once installed.</span><button class="linkish" type="button" data-goto="manual">Read the manual</button><button class="linkish" type="button" id="hm-install" hidden>Install Acivaz as an app</button></p>
     </section>
-
+    <section class="view" id="view-guide" hidden>
+      <div class="hub-head"><div id="space-name" class="eyebrow"></div><h1 id="space-title"></h1><p class="sub" id="space-context"></p></div>
+      <div id="space-actions" class="hub-grid"></div>
+      <div class="hub-strip"><div><h3>Financial data</h3><p class="sub">Use a saved period, bring in new figures or try the example.</p></div><div class="actions"><button class="btn" data-view="clients">Companies &amp; projects</button><button class="btn" id="hm-statements">Use financial statements</button><button class="btn" id="hub-trial">Import trial balance</button><button class="linkish" data-ws="sample">Explore example data</button></div></div>
+      <div id="solo-area" hidden style="margin-top:18px"><button class="btn primary" id="solo-btn">Start a separate appraisal</button>
+                <div class="panel" id="solo-box" hidden style="margin-top:16px">
+            <h3>Separate appraisal</h3><p class="help">Save a new project without importing accounts. Replace the illustrative assumptions with your figures.</p>
+            <div class="fgrid"><label>Company<input id="solo-name" maxlength="120"></label><label>Project name<input id="solo-project" maxlength="100"></label><label>Currency<input id="solo-cur" value="RWF" maxlength="3"></label><label>Amounts in<select id="solo-unit"><option value="1">Units</option><option value="k">Thousands</option><option value="m">Millions</option></select></label></div>
+            <button class="btn primary" id="solo-start" style="margin-top:12px">Create appraisal</button>
+          </div>
+      </div>
+    </section>
+    <section class="view" id="view-quick" hidden>
+      <div class="hub-head"><div class="eyebrow">Quick tools</div><h1>Run a calculation</h1><p class="sub">Use one currency throughout. Replace the example values. Changes stay separate from company records.</p></div>
+      <div class="grid-2"><div class="panel"><label>Calculator<select id="calc-type"></select></label><div id="calc-fields" class="fgrid" style="margin-top:16px"></div><p class="help" id="calc-note"></p></div>
+      <div class="panel"><h2>Results</h2><div id="calc-results" aria-live="polite"></div>
+      <div class="actions" style="margin:16px 0"><button class="btn" id="calc-reset">Reset example</button><button class="btn primary" id="calc-keep">Save calculation</button></div>
+      <div id="calc-naming" hidden><label>Calculation name<input id="calc-name" maxlength="80"></label><button class="btn" id="calc-store">Save on this device</button></div>
+      <p class="help">Saved calculations include inputs and results. Open one to try another scenario.</p><div class="actions" id="calc-saved"></div></div></div>
+    </section>
     <!-- LEGAL -->
     <section class="view" id="view-legal" hidden>
       <div class="pack-title">
@@ -1200,11 +1152,11 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
       </div>
       <div id="st-trial">
-      <div class="notice" id="imp-sample" hidden><span><strong>You are looking at example data.</strong> Loading a trial balance here starts a new client, named in Pack settings. To add it to an existing client, open that client's period first.</span><button class="linkish" type="button" data-view="clients">Go to Clients</button></div>
+      <div class="notice" id="imp-sample" hidden><span><strong>You are looking at example data.</strong> Loading a trial balance here starts a new client, named in Pack settings. To add it to an existing client, open that client's period first.</span><button class="linkish" type="button" data-view="clients">Companies &amp; projects</button></div>
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head"><h2>Load a trial balance</h2></div>
-          <p class="help" style="margin-bottom:12px">Keeping your books in Acivaz? Open <button class="linkish" type="button" data-goto="books">Books</button> and choose Build management pack. There is nothing to upload.</p>
+          <p class="help" style="margin-bottom:12px">Keeping your books in Acivaz? Open <button class="linkish" type="button" data-goto="books">Books</button> and choose Generate financial reports. There is nothing to upload.</p>
           <div class="drop" id="drop">
             <p><strong>Drop an Excel or CSV export here</strong></p>
             <p class="muted">From Tally, Odoo, QuickBooks, Sage or your own workbook.</p>
@@ -1299,7 +1251,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       </div>
       <div class="pack-title">
         <div>
-          <div class="eyebrow">More tools · Books</div>
+          <div class="eyebrow">Accounting · Books</div>
           <h1 id="bk-title">Books</h1>
           <div class="sub" id="bk-sub"></div>
         </div>
@@ -1313,7 +1265,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <label class="btn small" for="bk-restore-file">Restore</label>
             <input type="file" id="bk-restore-file" accept=".json,application/json" hidden>
             <button class="btn small" type="button" data-act="xlsx">Excel</button>
-            <button class="btn small primary" type="button" data-act="to-pack">Build management pack</button>
+            <button class="btn small primary" type="button" data-act="to-pack">Generate financial reports</button>
           </div>
         </div>
       </div>
@@ -1556,12 +1508,12 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <article class="m-art">
           <section id="m-start">
             <h2>Getting started</h2>
-            <p><strong>Starting from statements.</strong> Open Import → Financial statements. Map a worksheet at a time or enter line amounts directly. Confirm the scale, review missing lines and compare profit to the original. Each save creates a new draft. Reopen Import → Load saved figures to make a revision. For separate loan and project analysis, choose Assess a loan or project on Home.</p>
-            <p>Acivaz turns financial statements or a trial balance into a professional financial reporting pack: draft financial statements with notes, and a management report. The top bar follows an accountant's workflow: <strong>Clients → Period → Import → Map → Adjust → Review → Export</strong>. Books, forecasting, valuation, loan schedules and business plans are under <strong>More tools</strong>. The bar also shows the open client and period, its review status, and when your work was last saved on this device.</p>
+            <p><strong>Starting from statements.</strong> Open Add financial data → Financial statements. Map a worksheet at a time or enter line amounts directly. Confirm the scale, review missing lines and compare profit to the original. Each save creates a new draft. Reopen Add financial data → Load saved figures to make a revision. For separate loan and project analysis, choose Start a separate appraisal in Appraisal.</p>
+            <p>Choose Accounting for bookkeeping, VAT and financial reports, Business for forecasting and budgets, or Appraisal for project returns and valuation. Use the workspace selector to switch while keeping your reporting period open. Quick tools work independently. Give a calculation a name to save it on this device.</p>
             <h3>How the figures flow</h3>
             <figure class="m-fig"><div class="fig-box"><svg viewBox="0 0 960 450" role="img" aria-label="Figures flow from Books or an uploaded trial balance, through mapping, into the pack; the forecast starts from the pack and feeds the budget and valuation; every download is free for the first two months, then needs an unlock code" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12"><defs><marker id="mfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect x="20" y="30" width="160" height="100" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="56" font-weight="700" font-size="13" fill="var(--ink)">1 Books</text><text x="34" y="78" fill="var(--ink)">Invoices and bills</text><text x="34" y="97" fill="var(--ink)">Bank, MoMo, journals</text><text x="34" y="116" fill="var(--ink)">VAT and 28% tax</text><rect x="20" y="170" width="160" height="80" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="196" font-weight="700" font-size="13" fill="var(--ink)">2 Data</text><text x="34" y="218" fill="var(--ink)">Trial balance file</text><text x="34" y="237" fill="var(--ink)">Excel or CSV</text><rect x="260" y="90" width="140" height="100" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="274" y="116" font-weight="700" font-size="13" fill="var(--ink)">Trial balance</text><text x="274" y="138" fill="var(--ink)">This period</text><text x="274" y="157" fill="var(--ink)">Comparative</text><text x="274" y="176" fill="var(--ink)">Opening</text><rect x="440" y="105" width="120" height="70" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="454" y="131" font-weight="700" font-size="13" fill="var(--ink)">3 Mapping</text><text x="454" y="153" fill="var(--ink)">Account to line</text><rect x="600" y="30" width="170" height="190" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="614" y="56" font-weight="700" font-size="13" fill="var(--ink)">4–5 Reports</text><text x="614" y="78" fill="var(--ink)">Profit or loss</text><text x="614" y="97" fill="var(--ink)">Financial position</text><text x="614" y="116" fill="var(--ink)">Cash flows</text><text x="614" y="135" fill="var(--ink)">Notes</text><text x="614" y="154" fill="var(--ink)">Ratios</text><text x="614" y="173" fill="var(--ink)">Charts</text><text x="614" y="192" fill="var(--ink)">Commentary</text><rect x="420" y="270" width="170" height="70" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="434" y="296" font-weight="700" font-size="13" fill="var(--ink)">6 Forecast</text><text x="434" y="318" fill="var(--ink)">3 years, 3 scenarios</text><rect x="630" y="270" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="296" font-weight="700" font-size="13" fill="var(--ink)">7 Budget</text><text x="644" y="318" fill="var(--ink)">Year 1 by month</text><rect x="630" y="342" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="368" font-weight="700" font-size="13" fill="var(--ink)">8 Valuation</text><text x="644" y="390" fill="var(--ink)">DCF, sensitivity</text><rect x="420" y="370" width="170" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="434" y="396" font-weight="700" font-size="13" fill="var(--ink)">9 Loans and projects</text><text x="434" y="418" fill="var(--ink)">Own inputs</text><rect x="820" y="30" width="120" height="400" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="834" y="56" font-weight="700" font-size="13" fill="var(--ink)">Downloads</text><text x="834" y="78" fill="var(--ink)">PDF and Excel</text><text x="834" y="97" fill="var(--ink)"></text><text x="834" y="116" fill="var(--ink)">two-month free trial,</text><text x="834" y="135" fill="var(--ink)">then RWF 20,000</text><text x="834" y="154" fill="var(--ink)">a month by MoMo</text><text x="834" y="173" fill="var(--ink)"></text><text x="834" y="192" fill="var(--ink)">Backups are</text><text x="834" y="211" fill="var(--ink)">always free</text><path d="M180 80 H220 V120 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="72" text-anchor="start" font-size="11" fill="var(--muted)">Build pack</text><path d="M180 210 H220 V155 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="226" text-anchor="start" font-size="11" fill="var(--muted)">Upload</text><path d="M400 140 H439" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M560 140 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M770 90 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M685 220 V245 H505 V269" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="595" y="239" text-anchor="middle" font-size="11" fill="var(--muted)">Actuals, annualised</text><path d="M590 298 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 322 H610 V370 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 298 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 370 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 412 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/></svg></div>
               <figcaption>Figures come from statements, books or an uploaded trial balance. Mapping places each account on a line of the pack. The forecast starts from the pack's actuals, scaled to a full year, and feeds the budget and valuation. Loans and projects use their own inputs. Every PDF or Excel download is free during the two-month trial, then needs an unlock code.</figcaption></figure>
-            <p>There are two ways in. If you keep the client's books in Acivaz, start at <strong>Books</strong> and press <strong>Build management pack</strong> when you're ready. If the books are kept in other software, start at <strong>Data</strong> and upload a trial balance.</p>
+            <p>Choose <strong>Add financial data</strong> to import a trial balance or statements. In Accounting, choose <strong>Books &amp; VAT</strong> to keep transaction records. Check the company selected in Books before generating financial reports.</p>
             <p>Both ways open on example data, a fictional bakery and Acivaz Ltd with illustrative figures, so you can see every screen working before you enter your own figures.</p>
             <div class="m-tip"><strong>Your data stays on your device.</strong> Files you load and books you keep are processed in your browser and never uploaded. The flip side is that clearing your browser data erases them, so back up your books regularly (see <button class="linkish" type="button" data-jump="m-books-backup">Backup and restore</button>).</div>
           </section>
@@ -1696,7 +1648,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <p>Backups are always free, during the trial and after it. Use the same steps to move your books to another computer.</p>
 
             <h3 id="m-books-pack">From books to pack</h3>
-            <p>Press <strong>Build management pack</strong> at the top of Books or under the trial balance in Reports. Acivaz turns the books into a trial balance as at your chosen date and opens the Pack with every statement filled in. The comparative column is the same date a year earlier, if the books go back that far. The cash flow statement needs the books to start at the beginning of the financial year, with opening balances entered.</p>
+            <p>Press <strong>Generate financial reports</strong> at the top of Books or under the trial balance in Reports. Acivaz turns the books into a trial balance as at your chosen date and opens the Pack with every statement filled in. The comparative column is the same date a year earlier, if the books go back that far. The cash flow statement needs the books to start at the beginning of the financial year, with opening balances entered.</p>
           </section>
 
           <section id="m-data">
@@ -1827,7 +1779,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <p>Each company has its own ID on each device, made from the device and the company name, so a code unlocks that company on that device and can't be shared. Renaming the company in Settings gives it a new ID, so keep the name as registered. When a code ends, the payment screen opens again on the next download for that company. Using another computer or browser needs its own code.</p>
             <h3 id="m-licence">Replacing a device or restoring a paid workspace</h3>
             <ul>
-              <li><strong>New computer, new phone or a cleared browser.</strong> On the old device, choose <strong>Back up everything</strong> in Clients. On the new device, choose <strong>Restore a backup</strong>. Acivaz lists the paid companies it finds and prepares a WhatsApp request with the old and new IDs. You receive replacement codes for the paid time that remains, free of charge, within one working day.</li>
+              <li><strong>New computer, new phone or a cleared browser.</strong> On the old device, choose <strong>Back up everything</strong> in Companies & projects. On the new device, choose <strong>Restore a backup</strong>. Acivaz lists the paid companies it finds and prepares a WhatsApp request with the old and new IDs. You receive replacement codes for the paid time that remains, free of charge, within one working day.</li>
               <li><strong>Lost or broken device with no backup.</strong> Send the MoMo transaction ID and the company name on WhatsApp. Paid time is restored on the new device's company ID. Your figures can only come back from a backup.</li>
               <li><strong>One device at a time.</strong> A replacement code moves the licence; it does not add a second device.</li>
             </ul>
@@ -1905,7 +1857,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <section class="view" id="view-clients" hidden>
       <div class="pack-title">
         <div>
-          <h1>Clients</h1>
+          <h1>Companies &amp; projects</h1>
           <div class="sub">Each client keeps its own reporting periods, saved mappings, adjustments, disclosures and report versions, in this browser on this device.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
@@ -1959,7 +1911,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <div id="rv-badge"></div>
       </div>
-      <div class="notice" id="rv-note-sample" hidden><span><strong>Example data.</strong> Review status is kept for your own clients. Open or add a client to review a real period.</span><button class="linkish" type="button" data-view="clients">Go to Clients</button></div>
+      <div class="notice" id="rv-note-sample" hidden><span><strong>Example data.</strong> Review status is kept for your own clients. Open or add a client to review a real period.</span><button class="linkish" type="button" data-view="clients">Companies &amp; projects</button></div>
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head"><h3>Checklist</h3><span class="sub">A balanced report is not automatically complete or correctly classified</span></div>
@@ -4820,7 +4772,7 @@ function renderModelResults() {
   const { m, runs, years, labels, val, budget, loan, proj } = modelSnapshot();
   const scen = SCEN_LABEL[modelScen];
   const titles = { forecast: `${NY_WORD}-year forecast`, budget: `Budget for ${labels[1]}`, valuation: "Business valuation", appraisal: "Loans and projects", bplan: "Business plan" };
-  $("model-eyebrow").textContent = { forecast: "Step 6 · Forecast", budget: "Step 7 · Budget", valuation: "Step 8 · Valuation", appraisal: "Step 9 · Loans and projects", bplan: "Step 10 · Business plan" }[modelView];
+  $("model-eyebrow").textContent = ["appraisal","valuation"].includes(modelView) ? "Appraisal" : "Business";
   $("model-title").textContent = titles[modelView];
   $("model-sub").textContent = modelView === "appraisal" ? `${S.company}${!A.length?" · standalone · verify illustrative inputs":""} · amounts in ${unitText()}` : `${S.company} · ${scen} case · built from ${S.cur}, annualised from ${S.months} month${Number(S.months) === 1 ? "" : "s"}`;
   document.querySelectorAll(".unit-label").forEach(e => e.textContent = "Amounts in " + unitText());
@@ -6947,7 +6899,7 @@ function bkReports(b) {
    <div class="actions" style="margin-top:10px">${Math.abs(toPost) >= 1 ? `<button class="btn small primary" type="button" data-act="post-tax">${toPost > 0 ? "Post provision" : "Reverse over-provision"} of ${rwf(Math.abs(toPost))}</button>` : `<span class="chip good">Provision is up to date</span>`}</div></div></div>`;
   const rows = b.accounts.filter(a => Math.abs(bal[a.code] || 0) >= 1);
   let dr = 0, cr = 0; rows.forEach(a => { const v = bal[a.code]; if (v > 0) dr += v; else cr -= v; });
-  h += `<div class="grid-2"><div class="panel"><div class="panel-head"><h3>Trial balance at ${niceISO(d)}</h3>${Math.abs(dr - cr) < 1 ? `<span class="chip good">Balances</span>` : `<span class="chip bad">Out by ${rwf(dr - cr)}</span>`}</div><div class="table-box"><table class="st narrow"><thead><tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${rows.map(a => { const v = bal[a.code]; return `<tr><td class="lbl"><span class="muted">${esc(a.code)}</span> ${esc(a.name)}</td><td class="n">${v > 0 ? rwf(v) : ""}</td><td class="n">${v < 0 ? rwf(-v) : ""}</td></tr>`; }).join("")}<tr class="total"><td class="lbl">Total</td><td class="n">${rwf(dr)}</td><td class="n">${rwf(cr)}</td></tr></tbody></table></div><p class="help" style="margin-top:8px">Income and expense accounts show the year to date. Profit from earlier years is included in retained earnings.</p><div class="actions" style="margin-top:8px"><button class="btn small primary" type="button" data-act="to-pack">Build management pack from this</button></div></div>`;
+  h += `<div class="grid-2"><div class="panel"><div class="panel-head"><h3>Trial balance at ${niceISO(d)}</h3>${Math.abs(dr - cr) < 1 ? `<span class="chip good">Balances</span>` : `<span class="chip bad">Out by ${rwf(dr - cr)}</span>`}</div><div class="table-box"><table class="st narrow"><thead><tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${rows.map(a => { const v = bal[a.code]; return `<tr><td class="lbl"><span class="muted">${esc(a.code)}</span> ${esc(a.name)}</td><td class="n">${v > 0 ? rwf(v) : ""}</td><td class="n">${v < 0 ? rwf(-v) : ""}</td></tr>`; }).join("")}<tr class="total"><td class="lbl">Total</td><td class="n">${rwf(dr)}</td><td class="n">${rwf(cr)}</td></tr></tbody></table></div><p class="help" style="margin-top:8px">Income and expense accounts show the year to date. Profit from earlier years is included in retained earnings.</p><div class="actions" style="margin-top:8px"><button class="btn small primary" type="button" data-act="to-pack">Generate financial reports from this</button></div></div>`;
   if (!bkLedger || !acctOf(b, bkLedger)) bkLedger = (bankAccts(b)[0] || b.accounts[0]).code;
   const la = acctOf(b, bkLedger), isPL = PL_TYPES.has(typeOf(la.cat)), lr = [];
   let run = 0;
@@ -8622,7 +8574,7 @@ document.addEventListener("click", async e => {
     if (WS.clients.some(c => sameName(c.name, n))) { toast("There is already a client with that name. Add a period to it instead."); return; }
     const p = newClient(n, l || "First period");
     $("ws-new-name").value = ""; $("ws-new-period").value = "";
-    openPeriod(p.id, "data"); toast(`${n} added. Import its trial balance for ${p.label}.`);
+    openPeriod(p.id, "data"); toast(`${n} added. Add financial data for ${p.label}.`);
   }
   else if (act === "np-toggle") { const f = $("np-" + b.dataset.c); f.hidden = !f.hidden; if (!f.hidden) $("np-label-" + b.dataset.c).focus(); }
   else if (act === "new-period") { closeMenus(); const c = curClient(); show("clients"); if (c) { const f = $("np-" + c.id); f.hidden = false; f.scrollIntoView({ block: "center" }); $("np-label-" + c.id).focus(); } }
@@ -8631,9 +8583,9 @@ document.addEventListener("click", async e => {
     if (!l) { toast("Name the period, for example Year ended 31 December 2027."); $("np-label-" + cid).focus(); return; }
     if (periodsOf(cid).some(p => sameName(p.label, l))) { toast("This client already has a period with that name."); return; }
     const p = newPeriodRec(cid, l, roll && roll.checked ? (periodsOf(cid)[0] || {}).id : null);
-    wsSave(); openPeriod(p.id, "data"); toast(`${l} created. Import its trial balance.`);
+    wsSave(); openPeriod(p.id, "data"); toast(`${l} created. Add financial data.`);
   }
-  else if (act === "open") { if (curPeriod() && b.dataset.p === curPeriod().id) show(S.standalone?"appraisal":A.length ? "review" : "data"); else openPeriod(b.dataset.p); }
+  else if (act === "open") { if (curPeriod() && b.dataset.p === curPeriod().id) show(S.standalone?"appraisal":A.length ? (activeSpace==="accounting"?"review":"pack") : "data"); else openPeriod(b.dataset.p); }
   else if (act === "del-period") {
     if (!armed(b, "Confirm delete")) return;
     const id = b.dataset.p, wasCur = curPeriod() && curPeriod().id === id, p = WS.periods.find(x => x.id === id);
@@ -8666,7 +8618,7 @@ function renderNav() {
   if (c) {
     for (const x of periodsOf(c.id)) { const on = x.id === p.id; items.push(`<button class="tab-item" type="button" data-period="${x.id}"${on ? ' aria-current="true"' : ""}><span class="step">${on ? "●" : "·"}</span><span><b>${esc(x.label)}</b><small>${RS_TEXT[on ? st : x.status || "draft"]} · ${on ? A.length : x.n || 0} accounts · saved ${esc(niceStamp(x.updated))}</small></span></button>`); }
     items.push(`<button class="tab-item" type="button" data-ws="new-period"><span class="step">+</span><span><b>New period for ${esc(c.name)}</b><small>Settings and disclosures roll forward; mappings are reused</small></span></button>`);
-  } else items.push(`<button class="tab-item" type="button" data-view="clients"><span class="step">+</span><span><b>Choose a client</b><small>Each period belongs to a client. Open or add one in Clients.</small></span></button>`);
+  } else items.push(`<button class="tab-item" type="button" data-view="clients"><span class="step">+</span><span><b>Choose a client</b><small>Each period belongs to a client. Open or add one in Companies & projects.</small></span></button>`);
   if (!isSample) items.push(`<button class="tab-item" type="button" data-ws="sample"><span class="step">·</span><span><b>Example data</b><small>${esc(SAMPLE_SETTINGS.company)}, fictional</small></span></button>`);
   items.push(`<button class="tab-item" type="button" data-view="clients"><span class="step">·</span><span><b>All clients</b><small>${WS.clients.length} client${WS.clients.length === 1 ? "" : "s"}, ${WS.periods.length} period${WS.periods.length === 1 ? "" : "s"} on this device</small></span></button>`);
   $("menu-period").innerHTML = items.join("");
@@ -8676,7 +8628,7 @@ function renderNav() {
 function renderImportHead() {
   // Distinguish a summary source from account-level imports.
   const p = curPeriod(), c = curClient();
-  $("imp-title").textContent = p ? "Import · " + p.label : "Import financial data";
+  $("imp-title").textContent = p ? "Financial data · " + p.label : "Import financial data";
   $("imp-sub").textContent = p ? `${c.name}. ${A.length ? `${A.length} accounts loaded. A new file replaces them; this period's adjustments, mappings and disclosures are kept.` : "No trial balance for this period yet."}` : "Example data is open.";
   $("imp-sample").hidden = !isSample;
   $("map-title").textContent = p ? "Map · " + p.label : "Account mapping";
@@ -8956,7 +8908,7 @@ function stUpdate(){
  }
  $("st-copy").hidden=!S.statement;
  $("src-tb").hidden=!!S.statement;
- if(S.standalone) $("imp-sub").textContent="This is a separate loan and project appraisal. Choose Financial statements to create a new reporting draft or use Clients for a new trial balance period.";
+ if(S.standalone) $("imp-sub").textContent="This is a separate loan and project appraisal. Choose Financial statements to create a new reporting draft or use Companies & projects for a new trial balance period.";
  if(S.statement) {
   stToggle(true);
   $("imp-sub").textContent=S.company+" · "+S.statement.type+" · "+S.statement.method+". Load saved figures to revise them in a new draft. Use a new period to import a trial balance.";
@@ -8964,7 +8916,7 @@ function stUpdate(){
  const year=v=>String(v).match(/(?:19|20)\d{2}/)?.[0];
  const mismatch=p&&year(p.label)&&year(S.cur)&&year(p.label)!==year(S.cur);
  $("st-alert").hidden=!mismatch&&!S.statement;
- $("st-alert").textContent=mismatch?"Check the dates before exporting. Workspace period "+p.label+" · Report figures "+S.cur+". Verify the period and current label in Import.":S.statement?S.statement.type+" · "+S.company+" · "+S.cur+" · Summary figures only. Check notes, debt, assumptions and disclosures before sharing.":"";
+ $("st-alert").textContent=mismatch?"Check the dates before exporting. Workspace period "+p.label+" · Report figures "+S.cur+". Verify the period and current label in Add financial data.":S.statement?S.statement.type+" · "+S.company+" · "+S.cur+" · Summary figures only. Check notes, debt, assumptions and disclosures before sharing.":"";
 }
 
 function stStandalone(){
@@ -8990,25 +8942,153 @@ function tbSheet(){
  openColumnPicker(rows);
 }
 $("tb-sheet").onchange=tbSheet;
+// The active workspace changes navigation only. Accounting and model data stay in their original period.
+const spaces={
+ accounting:{name:"Accounting",title:"Manage accounts",nav:["books","data","map","adjust","review","fs","pack","export"],tasks:[
+ ["books","Keep the books","Record sales, purchases and payments or reconcile VAT.","Open Books"],
+ ["data","Prepare reports","Bring in a trial balance or enter financial statements for a new draft.","Add financial data"],
+ ["review","Review a period","Check balances and disclosures, then export the reports.","Open checklist"]]},
+ business:{name:"Business",title:"Plan a business",nav:["data","pack","forecast","budget","bplan","export"],tasks:[
+ ["pack","Understand performance","See results, margins, ratios and commentary for a reporting period.","Management report"],
+ ["forecast","Build a forecast","Test five years of assumptions across three scenarios, then plan the first year by month.","Forecast and budget"],
+ ["bplan","Prepare a business plan","Combine your figures with a funding request, business activities and risks.","Open business plan"]]},
+ appraisal:{name:"Appraisal",title:"Assess an opportunity",nav:["data","pack","loan","project","appraisal","valuation","export"],tasks:[
+ ["loan","Check a loan","Estimate monthly instalments and interest without a borrower record.","Loan calculator"],
+ ["project","Appraise a project","Enter the investment and expected cash flows to calculate NPV, IRR and payback.","Project calculator"],
+ ["valuation","Value a business","Use a company forecast for discounted cash flow and sensitivity analysis.","Open valuation"]]}
+};
+const navLabels={guide:"Overview",books:"Books & VAT",data:"Add financial data",map:"Classify accounts",adjust:"Adjustments",review:"Review",fs:"Financial statements",pack:"Management report",export:"Export",forecast:"Forecast",budget:"Budget",bplan:"Business plan",valuation:"Valuation",loan:"Loan calculator",project:"Project returns",appraisal:"Loan and project model"};
+let activeSpace="accounting";
+function chooseSpace(id){
+ if(!Object.hasOwn(spaces,id))return;
+ activeSpace=id;show("guide");
+}
+function spaceMenu(view){
+ if(["map","adjust","review","fs","books"].includes(view))activeSpace="accounting";
+ if(["forecast","budget","bplan"].includes(view))activeSpace="business";
+ if(["appraisal","valuation"].includes(view))activeSpace="appraisal";
+ const cfg=spaces[activeSpace], home=view==="home",quick=view==="quick";
+ $("hub-switch").value=home||quick||view==="manual"?"":activeSpace;
+ const nav=$("space-nav");nav.hidden=home||quick||view==="manual";
+ for(const key of Object.keys(navLabels)){
+  const button=$("tab-"+key);
+  button.hidden=key!=="guide"&&(!cfg.nav.includes(key)||(S.statement&&["map","adjust"].includes(key))||(key==="appraisal"&&(!curPeriod()||(!S.standalone&&!A.length))));
+ }
+ $("st-alert").hidden=home||quick||view==="clients"||view==="books"||$("st-alert").hidden;
 
+ if(view!=="guide")return;
+ $("space-name").textContent=cfg.name+" workspace";
+ $("space-title").textContent=cfg.title;
+ $("space-context").textContent=isSample?"Example company is open. Choose Companies & projects to use your own records.":S.company+" · "+curPeriod()?.label+(S.standalone?" · Standalone project":A.length?" · Reporting figures loaded":" · Add financial data to start reporting.");
+ $("space-actions").innerHTML=cfg.tasks.map(([v,title,note,cta],i)=>{
+  const needs=NEEDS_TB.includes(v)&&!A.length;
+  return '<button class="hub-card" '+(["loan","project"].includes(v)?'data-calc="'+v+'"':'data-view="'+(needs?"data":v)+'"')+'><small>0'+(i+1)+'</small><strong>'+title+'</strong><span>'+note+'</span><b>'+(needs?"Add financial data":cta)+' →</b></button>';
+ }).join("");
+ $("solo-area").hidden=activeSpace!=="appraisal";
+ $("hub-trial").hidden=!!S.statement||!!S.standalone;
+}
+$("hub-switch").onchange=e=>chooseSpace(e.target.value);
+$("hub-trial").onclick=()=>{show("data");stToggle(false);};
+document.addEventListener("click",e=>{
+ const a=e.target.closest("[data-space],[data-calc],[data-recent],[data-qopen]");
+ if(!a)return;
+ if(a.dataset.space)chooseSpace(a.dataset.space);
+ else if(a.dataset.calc){openCalc(a.dataset.calc);show("quick");}
+ else if(a.dataset.recent){
+  const id=a.dataset.recent;
+  if(id!==curPeriod()?.id)openPeriod(id,"guide");
+  if(S.standalone)show("appraisal");else show(A.length?"pack":"data");
+ }else if(a.dataset.qopen){
+  const item=quickHistory()[Number(a.dataset.qopen)];if(item)openCalc(item.key,item.values);
+ }
+});
+function recentPeriods(){
+ const ps=WS.periods.slice().sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).slice(0,3);
+ $("hub-recent").innerHTML=ps.length?ps.map(p=>'<button class="linkish" style="display:block;margin-top:7px;text-align:left" data-recent="'+esc(p.id)+'">'+esc(clientOf(p)?.name||"Company")+' · '+esc(p.label)+' →</button>').join(""):'<p class="sub">Your saved periods and projects will appear here.</p>';
+}
+const calculators={
+ loan:["Loan repayments","Equal monthly instalments, with interest only during any grace period. Amounts exclude fees.",[["Principal",1000000],["Annual rate (%)",16],["Term in months",60],["Grace months",0]]],
+ project:["Project NPV and IRR","Year-end cash flows. The first annual inflow grows at the rate entered. Residual value is received in the last year.",[["Initial investment",1000000],["First net annual inflow",270000],["Life in years",7],["Annual growth (%)",5],["Residual value",120000],["Discount rate (%)",18]]],
+ even:["Break-even","Use the same period for all fixed costs. Units are rounded up.",[["Fixed costs",1000000],["Price per unit",5000],["Variable cost per unit",3000]]],
+ wacc:["Cost of capital","Uses debt and equity values and assumes the interest tax shield is available.",[["Debt",400000],["Equity",600000],["Cost of debt (%)",16],["Cost of equity (%)",22],["Tax rate (%)",28]]],
+ vat:["VAT","Enter either the net or gross amount and check the rate for your transaction.",[["Amount",118000],["VAT rate (%)",18],["Amount basis","gross"]]],
+ capacity:["Borrowing capacity","Indicative principal for equal monthly payments, using annual cash available for debt service. Excludes fees and lender-specific requirements.",[["Annual cash available",40000000],["Existing annual debt service",12000000],["Minimum DSCR (×)",1.3],["Annual rate (%)",16],["Months",60]]],
+ compare:["Compare two investments","Same horizon and discount rate, with level year-end net inflows and no residual value.",[["Investment A",1000000],["Annual inflow A",300000],["Investment B",1500000],["Annual inflow B",400000],["Years",5],["Discount rate (%)",12]]]
+};
+function quickMath(k,v){
+ const [a,b,c,d,e,f]=v, term=(x,max)=>Number.isInteger(x)&&x>0&&x<=max;
+ const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+ check(v.every((x,i)=>k==="vat"&&i===2?["net","gross"].includes(x):Number.isFinite(x)&&Math.abs(x)<=Number.MAX_SAFE_INTEGER),"Enter a valid amount in every field.");
+ if(k==="loan"){
+  check(a>0&&b>=0&&term(c,600)&&Number.isInteger(d)&&d>=0&&d<c,"Use a positive principal, non-negative rate, 1–600 months and fewer whole grace months than the term.");
+  const l=loanSchedule({amt:a,rate:b,months:c,grace:d,type:"annuity"});
+  return [["Monthly payment after grace",l.firstPay],["Monthly payment during grace",l.gracePay],["Total interest",l.totInt],["Total repaid",l.totPay]];
+ }
+ if(k==="project"){
+  check(a>0&&b>=0&&term(c,30)&&d>=-100&&e>=0&&f>=0,"Check amounts, growth and discount rate. Use 1–30 whole years and non-negative inflows.");
+  const p=projAppraisal({inv:a,cf1:b,life:c,growth:d,salvage:e,rate:f});
+  return [["Net present value",p.npv],["Internal rate of return (%)",p.irr===null?null:p.irr*100],["Payback (years)",p.pb],["Discounted payback (years)",p.dpb]];
+ }
+ if(k==="even"){check(a>=0&&b>c&&c>=0,"Price must exceed variable cost and costs must be non-negative.");return [["Contribution per unit",b-c],["Units to break even",Math.ceil(a/(b-c))],["Sales at whole units",Math.ceil(a/(b-c))*b]];}
+ if(k==="wacc"){check(a+b>0&&v.every(x=>x>=0)&&e<=100,"Enter positive total capital, non-negative costs and tax between 0 and 100.");return [["Weighted average cost (%)",(a*c*(1-e/100)+b*d)/(a+b)],["Debt weight (%)",100*a/(a+b)],["Equity weight (%)",100*b/(a+b)]];}
+ if(k==="vat"){check(a>=0&&b>=0,"Use a non-negative amount and rate.");const net=c==="gross"?a/(1+b/100):a;return [["Net",net],["VAT",net*b/100],["Gross",net*(1+b/100)]];}
+ if(k==="capacity"){check(a>=0&&b>=0&&c>0&&d>=0&&term(e,600),"Check cash, debt service, rate and DSCR. Use 1–600 whole months.");const pay=Math.max(0,a/c-b)/12,r=d/1200;return [["Monthly repayment capacity",pay],["Indicative principal",r?pay*(-Math.expm1(-e*Math.log1p(r)))/r:pay*e]];}
+ check(k==="compare"&&a>0&&c>0&&term(e,100)&&f>=0,"Use positive investments, a non-negative rate and 1–100 whole years.");
+ const factor=f?-Math.expm1(-e*Math.log1p(f/100))/(f/100):e;
+ return [["NPV of A",b*factor-a],["NPV of B",d*factor-c],["Difference (A − B)",(b-d)*factor-a+c]];
+}
+let calcKey=""; const quickDrafts={};
+const quickHistory=()=>{const h=store.get("acv:quick");return Array.isArray(h)?h:[];};
+function showSaved(){
+ $("calc-saved").innerHTML=quickHistory().map((x,i)=>'<button class="btn small" data-qopen="'+i+'">'+esc(x.name)+' · '+esc(calculators[x.key]?.[0]||"Calculation")+'</button>').join("");
+}
+function quickResult(){
+ const key=calcKey, values=calculators[key][2].map((_,i)=>{const raw=$("q-"+i).value;return key==="vat"&&i===2?raw:raw.trim()===""?NaN:Number(raw);});
+ try{
+  const result=quickMath(key,values);
+  if(result.some(([,n])=>n!==null&&!Number.isFinite(n)))throw Error("Reduce the amounts or rates and try again.");
+  $("calc-results").innerHTML='<table class="st"><tbody>'+result.map(([label,n])=>'<tr><td class="lbl">'+label+'</td><td class="n">'+(n===null?"—":n.toLocaleString("en-US",{maximumFractionDigits:2}))+'</td></tr>').join("")+'</tbody></table>'+(result.some(([,n])=>n===null)?'<p class="help">A dash means unavailable or outside the calculation range.</p>':"");
+  $("calc-keep").disabled=false;return {key,values,result};
+ }catch(err){$("calc-results").textContent=err.message;$("calc-keep").disabled=true;return null;}
+}
+function openCalc(key,values){
+ if(!Object.hasOwn(calculators,key))return;
+ if(calcKey) quickDrafts[calcKey]=calculators[calcKey][2].map((_,i)=>$("q-"+i).value);
+ values=values||quickDrafts[key];
+ calcKey=key;const [,note,fields]=calculators[key];$("calc-type").value=key;
+ $("calc-fields").innerHTML=fields.map(([label,val],i)=>'<label>'+label+(typeof val==="number"?'<input type="number" step="any" inputmode="decimal" id="q-'+i+'">':'<select id="q-'+i+'"><option value="gross">VAT inclusive</option><option value="net">VAT exclusive</option></select>')+'</label>').join("");
+ fields.forEach(([,val],i)=>$("q-"+i).value=values?.[i]??val);
+ $("calc-note").textContent=note;$("calc-naming").hidden=true;quickResult();showSaved();
+}
+$("calc-type").innerHTML=Object.entries(calculators).map(([k,[label]])=>'<option value="'+k+'">'+label+'</option>').join("");
+$("calc-type").onchange=e=>openCalc(e.target.value);
+$("calc-fields").oninput=quickResult;
+$("calc-reset").onclick=()=>openCalc(calcKey,[]);
+$("calc-keep").onclick=()=>{$("calc-naming").hidden=false;$("calc-name").value="";$("calc-name").focus();};
+$("calc-store").onclick=()=>{
+ const data=quickResult(),name=$("calc-name").value.trim();
+ if(!data||!name)return toast("Check your figures and enter a name.");
+ if(store.set("acv:quick",[{...data,name,at:nowISO()},...quickHistory()])){$("calc-naming").hidden=true;showSaved();toast("Saved under Quick tools on this device.");}
+};
 const NEEDS_TB = ["pack", "fs", "review", "export", "map", "adjust", ...MODEL_VIEWS];
 function show(view) {
+  if(view==="appraisal" && !curPeriod()){activeSpace="appraisal";view="guide";}
   if (view === "legal") view = "home"; // Legal papers are switched off for now
   if(S.statement && ["map","adjust"].includes(view)){toast("Summary figures have no ledger. Load saved figures to revise the statements.");view="data";}
-  if (view!=="appraisal" && !A.length && NEEDS_TB.includes(view)) { if (show.cur !== "data") toast("Start with statements or a trial balance in Import."); view = "data"; }
+  if (view!=="appraisal" && !A.length && NEEDS_TB.includes(view)) { if (show.cur !== "data") toast("Start with statements or a trial balance in Add financial data."); view = "data"; }
   if (typeof track === "function" && show.last !== view) { show.last = view; try { track("view-" + view); } catch (e) {} }
   show.cur = view;
   syncReview();
   const isModel = MODEL_VIEWS.includes(view);
   if (isModel) modelView = view;
-  for (const v of ["home", "clients", "pack", "fs", "data", "map", "adjust", "review", "export", "books", "legal", "manual"]) $("view-" + v).hidden = v !== view;
+  for (const v of ["home","guide","quick", "clients", "pack", "fs", "data", "map", "adjust", "review", "export", "books", "legal", "manual"]) $("view-" + v).hidden = v !== view;
   document.body.classList.toggle("on-home", view === "home");
   document.body.classList.toggle("on-legal", view === "legal");
   if (view === "legal") renderLegal();
   if (view === "home") renderHome();
   if (view === "manual") renderPrivacy();
   $("view-model").hidden = !isModel;
-  for (const v of ["home", "clients", "books", "pack", "fs", "data", "map", "adjust", "review", "export", "legal", "manual", ...MODEL_VIEWS]) { const t = $("tab-" + v); if (t) { if (v === view) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); } }
+  for (const v of ["home","guide","quick", "clients", "books", "pack", "fs", "data", "map", "adjust", "review", "export", "legal", "manual", ...MODEL_VIEWS]) { const t = $("tab-" + v); if (t) { if (v === view) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); } }
   document.querySelectorAll(".tab-group").forEach(g => { const c = g.querySelector('.tab-item[aria-current="page"]'), p = g.querySelector(".tab-parent"); p.classList.toggle("has-current", !!c); p.querySelector(".tab-cur").textContent = c ? "· " + c.querySelector("b").textContent : ""; });
   closeMenus();
   if (view === "map") renderMapping();
@@ -9023,6 +9103,8 @@ function show(view) {
   renderNav();
   window.scrollTo({ top: 0 });
   stUpdate();
+  spaceMenu(view);
+  if(view==="quick"&&!calcKey)openCalc("loan");
 }
 function closeMenus(except) {
   document.querySelectorAll('.tab-parent[aria-expanded="true"]').forEach(b => { if (b === except) return; b.setAttribute("aria-expanded", "false"); $(b.getAttribute("aria-controls")).hidden = true; });
@@ -9161,7 +9243,7 @@ $("btn-remap").onclick = () => { autoMap(false); persist(); renderMapping(); toa
 
 /* ---------- Welcome page ---------- */
 function renderHome() {
-  $("hm-open").textContent = WS.clients.length ? `Open your clients (${WS.clients.length})` : "Add your first client";
+  $("hm-open").textContent=WS.clients.length?"Companies & projects":"Add your first company"; recentPeriods();
   $("hm-install").hidden = !installEvt;
 }
 
