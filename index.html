@@ -1607,8 +1607,10 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
                 <tr><td class="lbl"><strong>No VAT</strong></td><td class="lbl">Items outside VAT, such as salaries, loan repayments, bank charges and taxes paid.</td></tr>
               </tbody>
             </table>
-            <p>Acivaz suggests a treatment from the account you choose; change it whenever it's wrong. Output VAT on sales and input VAT on purchases both go to <strong>VAT payable (RRA)</strong>.</p>
-            <p>The <strong>VAT</strong> section summarises any period. Press <strong>Last month</strong>, <strong>This month</strong>, <strong>Last quarter</strong> or <strong>This year</strong>, or set your own dates. It shows standard-rated, zero-rated and exempt sales, purchases at 18%, and the net VAT payable or refundable. Open <strong>Show the lines behind these figures</strong> to check every entry. When you pay RRA, press <strong>Record VAT payment</strong>.</p>
+            <p>New sales credit Output VAT. For purchases, select fully recoverable, partially recoverable, non-recoverable or pending documentation. Enter the eligible percentage for partial claims. Disallowed VAT increases the cost of the purchase. Earlier documents keep their original VAT payable entries until edited and saved.</p>
+            <p>In <strong>VAT</strong>, choose the reporting dates and select <strong>Reconcile VAT</strong>. Check the references and amounts against your supporting documents. Use <strong>Export VAT working papers</strong> for the Excel summary and detail sheets. Back up before confirming.</p>
+            <p><strong>Confirm VAT return</strong> posts a journal after a second click and locks VAT entries through the period end. A credit carries into the next period. Use <strong>Record VAT payment</strong> for an actual payment against the VAT control balance. Filing and payment to RRA are separate steps outside Acivaz.</p>
+            <p>Open <strong>Unresolved pending purchases</strong> to record a later decision. Enter the evidence, eligible percentage and decision date in an open period. Check the cost account if inventory has been sold or an asset has been depreciated.</p>
             <div class="m-tip m-warn">Input VAT on costs that relate to exempt sales may not be claimable. Check before you file the return.</div>
             <p>Businesses with turnover up to RWF 200 million declare VAT quarterly and others monthly, within 15 days after the period ends, even when nothing is payable. The VAT section opens on the period that matches the company's filing and shows the due date.</p>
             <p>If the company isn't registered, untick <strong>Registered for VAT</strong> in Setup and no VAT is added anywhere. Registration is required once sales pass RWF 20 million in a year or RWF 5 million in a quarter, and a warning appears at the top of Books when they do.</p>
@@ -6225,7 +6227,7 @@ function bkLoad() {
   if (!st.books.some(b => b.id === st.cur)) st.cur = st.books[0].id;
   BK = st; bkWrite();
 }
-const book = () => BK.books.find(b => b.id === BK.cur);
+const book = () => ensureVatAccounts(BK.books.find(b => b.id === BK.cur));
 function bkSave() { const b = book(); if (b) b.changedAt = new Date().toISOString(); bkWrite(); }
 const acctOf = (b, code) => b.accounts.find(a => a.code === code);
 const roleCode = (b, r) => (b.accounts.find(a => a.role === r) || {}).code;
@@ -6249,12 +6251,95 @@ function txnTotals(t, b) {
   const dr = (t.lines || []).reduce((s, l) => s + (Number(l.dr) || 0), 0), cr = (t.lines || []).reduce((s, l) => s + (Number(l.cr) || 0), 0);
   return { net: Math.max(dr, cr), vat: 0, gross: Math.max(dr, cr), dr, cr };
 }
+// Old documents retain their original VAT control postings until reviewed and saved.
+const bkVatAccounts = [["1310","Input VAT recoverable","oca","vatIn"],["1320","VAT credit carried forward","oca","vatCredit"],["1330","Input VAT pending verification","oca","vatPending"],["2110","Output VAT","ocl","vatOut"]];
+function ensureVatAccounts(b) {
+  for (const [base,name,cat,role] of bkVatAccounts) {
+    if (roleCode(b,role)) continue;
+    let code = base;
+    while (acctOf(b,code)) code = String(+code + 1);
+    b.accounts.push({code,name,cat,role});
+  }
+  return b;
+}
+function bkVatPosition(b,bal) {
+  return -["vat","vatOut","vatIn","vatCredit"].reduce((sum,r)=>sum+(bal[roleCode(b,r)]||0),0);
+}
+const vatBuy = k => k === "bill" || k === "moneyout";
+const vatModes = {full:"Fully recoverable",partial:"Partially recoverable",none:"Non-recoverable",pending:"Pending documentation"};
+function vatParts(t,l,s) {
+  const mode = !t.splitVAT ? "full" : l.recovery || "full";
+  const pct = mode === "partial" ? Number(l.percent) : mode === "full" ? 100 : 0;
+  const claim = Math.round(s.vat * pct / 100), pending = mode === "pending" ? s.vat : 0;
+  return {claim,pending,cost:s.vat-claim-pending,mode};
+}
+function vatLedgerLine(t,l,s,b,add) {
+  const buy = vatBuy(t.kind), sign = buy ? 1 : -1;
+  if (!t.splitVAT) {
+    add(l.acct,sign*s.net); add(roleCode(b,"vat"),sign*s.vat);
+  } else if (!buy) {
+    add(l.acct,-s.net); add(roleCode(b,"vatOut"),-s.vat);
+  } else {
+    const a = vatParts(t,l,s);
+    add(l.acct,s.net+a.cost); add(roleCode(b,"vatIn"),a.claim); add(roleCode(b,"vatPending"),a.pending);
+  }
+}
+function vatLocked(b,t) {
+  if (!t) return false;
+  if (t.vatClose || t.vatRelease || b.txns.some(x=>x.vatRelease?.source===t.id)) return true;
+  const tax = (t.lines||[]).some(l=>l.vat && l.vat!=="N" || ["vatIn","vatOut","vatPending","vatCredit"].includes(acctOf(b,l.acct)?.role));
+  return tax && b.txns.some(x=>x.vatClose && t.date<=x.date);
+}
+function vatCheckDoc(b,t) {
+  if (vatLocked(b,b.txns.find(x=>x.id===t.id)) || vatLocked(b,t)) return "VAT entry locked. Use an adjustment in an open period.";
+  if (!["bill","invoice","moneyin","moneyout"].includes(t.kind) || t.opening) return "";
+  t.splitVAT = true;
+  for (const l of t.lines) {
+    if (l.vat!=="S" || !vatBuy(t.kind)) continue;
+    if (!Object.hasOwn(vatModes,l.recovery)) return "Choose the VAT treatment.";
+    if (l.recovery==="partial" && !(l.percent>0 && l.percent<100)) return "Enter a recoverable percentage between 0 and 100 (exclusive).";
+    if (["full","partial"].includes(l.recovery) && !t.ebm) return "Enter the supplier EBM or supporting document reference, or choose Pending documentation.";
+  }
+  return "";
+}
+function vatReconcile(b,p,v) {
+  const before=tbAt(b,addDays(p.from,-1)), closing=tbAt(b,p.to), now=tbAt(b,"9999-12-31");
+  const bal=(map,r)=>map[roleCode(b,r)]||0;
+  const credit=Math.max(0,bal(before,"vatCredit")), net=v.net-credit;
+  const previous=b.txns.filter(t=>t.vatClose).sort(byDate).at(-1);
+  const closed=b.txns.find(t=>t.vatClose?.from===p.from && t.date===p.to);
+  const m=+p.from.slice(5,7), q=bkVatFreq(b)==="q";
+  let reason="";
+  if (!previous && b.txns.some(t=>t.splitVAT && t.date<p.from && t.lines.some(l=>l.vat && l.vat!=="N"))) reason="Confirm earlier periods with new VAT entries first.";
+  else if (closed) reason="Confirmed in Books. This does not file a return with RRA.";
+  else if (p.from.slice(-2)!=="01" || (q && (m-1)%3) || p.to!==monthEnd(+p.from.slice(0,4),m+(q?2:0))) reason="Select a complete calendar "+(q?"quarter":"month")+" to confirm.";
+  else if (p.to<b.start || p.to>todayISO()) reason="Confirm only completed periods within your books.";
+  else if (previous && addDays(previous.date,1)!==p.from) reason="The next open period starts "+niceISO(addDays(previous.date,1))+".";
+  else if (v.missing) reason="Review purchase lines without evidence before confirming. Edit the purchase to record evidence or mark the VAT pending.";
+  else if (v.rows.some(x=>!acctOf(b,x.l.acct)) || Object.values(closing).reduce((a,c)=>a+c,0)!==0) reason="Correct missing accounts or unbalanced books first.";
+  else if (bal(closing,"vatOut")!==-v.splitOut || bal(closing,"vatIn")!==v.splitIn || bal(closing,"vatCredit")!==credit) reason="Reconcile earlier open VAT or manual VAT postings first.";
+  const lines=[];
+  function line(r,n) { if(n) lines.push({acct:roleCode(b,r),dr:Math.max(n,0),cr:Math.max(-n,0),desc:"VAT reconciliation"}); }
+  line("vatOut",v.splitOut); line("vatIn",-v.splitIn);
+  line("vatCredit",Math.max(-net,0)-credit);
+  line("vat",v.net-v.splitOut+v.splitIn-Math.max(net,0));
+  const paid=b.txns.filter(t=>t.kind==="moneyout" && t.date>=p.from && t.date<=p.to).reduce((a,t)=>a+postings(t,b).filter(x=>x.code===roleCode(b,"vat")).reduce((n,x)=>n+x.v,0),0);
+  return {credit,net,closed,reason,lines,paid,due:Math.max(0,-bal(now,"vat")),pending:bal(closing,"vatPending"),control:-bal(closing,"vat")};
+}
+function vatSaveJournal(b,t) {
+  const ps=postings(t,b);
+  if (ps.some(p=>!acctOf(b,p.code)) || ps.reduce((s,p)=>s+p.v,0)!==0) return toast("Check VAT ledger accounts first.");
+  const old=b.changedAt;
+  b.txns.push(t); b.txns.sort(byDate); b.changedAt=new Date().toISOString();
+  if (!bkWrite()) {b.txns=b.txns.filter(x=>x!==t); b.changedAt=old; return;}
+  renderBooks(); toast("VAT journal recorded in Books.");
+}
 function postings(t, b) {
   const P = [], add = (code, v) => { v = Math.round(v); if (code && v) P.push({ code, v }); }, k = t.kind;
   if (["invoice", "bill", "moneyin", "moneyout"].includes(k)) {
     const sign = (k === "invoice" || k === "moneyin") ? -1 : 1;
     let gross = 0;
-    for (const l of t.lines || []) { const s = lineSplit(l, t.incl, b); gross += s.net + s.vat; add(l.acct, sign * s.net); add(roleCode(b, "vat"), sign * s.vat); }
+    for (const l of t.lines || []) { const s=lineSplit(l,t.incl,b); gross+=s.net+s.vat; vatLedgerLine(t,l,s,b,add); }
     add(k === "invoice" ? roleCode(b, "ar") : k === "bill" ? roleCode(b, "ap") : t.bank, -sign * gross);
   } else if (k === "receipt") { add(t.bank, t.amount); add(roleCode(b, "ar"), -t.amount); }
   else if (k === "billpay") { add(roleCode(b, "ap"), t.amount); add(t.bank, -t.amount); }
@@ -6310,16 +6395,17 @@ function txnDesc(t, b) {
   return bits.join(" · ");
 }
 function vatSummary(b, from, to) {
-  const r = { sS: 0, oV: 0, sZ: 0, sE: 0, pS: 0, iV: 0, pZ: 0, pE: 0, rows: [] };
+  const r = { sS: 0, oV: 0, sZ: 0, sE: 0, pS: 0, iV: 0, pZ: 0, pE: 0, rows: [], pending:0, denied:0, cost:0, charged:0, released:0, splitOut:0, splitIn:0, missing:0, releases:[] };
   for (const t of b.txns) {
+    if(t.vatRelease && t.date>=from && t.date<=to){const n=t.vatRelease.amount; r.denied+=t.vatRelease.cost||0; r.released+=n; r.iV+=n; r.splitIn+=n; r.releases.push(t); continue;}
     if (t.date < from || t.date > to || t.opening || !["invoice", "bill", "moneyin", "moneyout"].includes(t.kind)) continue;
     const sale = t.kind === "invoice" || t.kind === "moneyin";
     for (const l of t.lines || []) {
       const s = lineSplit(l, t.incl, b);
       if (s.code === "N") continue;
-      if (sale) { if (s.code === "S") { r.sS += s.net; r.oV += s.vat; } else if (s.code === "Z") r.sZ += s.net; else r.sE += s.net; }
-      else { if (s.code === "S") { r.pS += s.net; r.iV += s.vat; } else if (s.code === "Z") r.pZ += s.net; else r.pE += s.net; }
-      r.rows.push({ t, l, s, sale });
+      if (sale) { if (s.code === "S") { r.sS += s.net; r.oV += s.vat; if(t.splitVAT) r.splitOut+=s.vat; } else if (s.code === "Z") r.sZ += s.net; else r.sE += s.net; }
+      else { if (s.code === "S") { const a=vatParts(t,l,s); r.pS+=s.net; r.charged+=s.vat; r.iV+=a.claim; r.pending+=a.pending; r.cost+=a.cost; if(t.splitVAT) r.splitIn+=a.claim; if(!t.ebm && a.claim) r.missing++; } else if (s.code === "Z") r.pZ += s.net; else r.pE += s.net; }
+      r.rows.push({ t, l, s, sale, ...(sale?{}:vatParts(t,l,s)) });
     }
   }
   r.net = r.oV - r.iV;
@@ -6462,7 +6548,7 @@ function bkMonthly(b, d) {
   ends.forEach((e, i) => {
     const bal = tbAt(b, e);
     cashAccts.forEach((a, j) => cashBy[j].push(bal[a.code] || 0));
-    vatOwed.push(-(bal[vatC] || 0)); citOwed.push(-(bal[citC] || 0));
+    vatOwed.push(bkVatPosition(b,bal)); citOwed.push(-(bal[citC] || 0));
     const v = vatSummary(b, months[i] + "-01", e); vatOut.push(v.oV); vatIn.push(v.iV);
   });
   const rows = months.map(k => M[k]);
@@ -6503,7 +6589,7 @@ function bkCashFlows(b, D, d) {
     let net = 0; const rest = [];
     for (const p of postings(t, b)) { if (cashC.has(p.code)) net += p.v; else rest.push(p); }
     if (Math.abs(net) < 1) continue;
-    const core = rest.filter(p => p.code !== vatC && p.code !== citC), tot = core.reduce((x, p) => x + Math.abs(p.v), 0);
+    const core = rest.filter(p => !["vat","vatIn","vatOut","vatPending"].includes(acctOf(b,p.code)?.role) && p.code !== citC), tot = core.reduce((x, p) => x + Math.abs(p.v), 0);
     if (net > 0) {
       if (!tot) { F[i].cust += net; continue; }
       for (const p of core) F[i][["ncl", "eq"].includes(cat[p.code]) ? "fund" : "cust"] += net * Math.abs(p.v) / tot;
@@ -6624,7 +6710,7 @@ function bkDashboard(b) {
 }
 function bkOverview(b) {
   const d = bkAsAt, bal = tbAt(b, d), fs = fyStartFor(b, d), pl = plFrom(b, bal);
-  const cash = sumWhere(b, bal, a => a.cat === "cash"), ar = bal[roleCode(b, "ar")] || 0, ap = -(bal[roleCode(b, "ap")] || 0), vat = -(bal[roleCode(b, "vat")] || 0);
+  const cash = sumWhere(b, bal, a => a.cat === "cash"), ar = bal[roleCode(b, "ar")] || 0, ap = -(bal[roleCode(b, "ap")] || 0), vat = bkVatPosition(b,bal);
   const TX = bkTaxEst(b, pl.pbt, pl.rev + pl.oi, monthsIn(fs, d)), est = TX.est, od = openItems(b, "invoice", d).filter(o => o.status === "Overdue").reduce((s, o) => s + o.out, 0);
   let h = asAtField("Figures as at");
   h += `<div class="kpis">` + [
@@ -6632,7 +6718,7 @@ function bkOverview(b) {
     bkTile("Customers owe you", rwf(ar), b.currency, od > 0 ? `<span class="down">${rwf(od)} overdue</span>` : `<span class="flat">Nothing overdue</span>`),
     bkTile("You owe suppliers", rwf(ap), b.currency),
     bkTile("Profit before tax this year", rwf(pl.pbt), b.currency, `<span class="flat">Since ${niceISO(fs)}</span>`),
-    b.vatReg ? bkTile("VAT payable to RRA", rwf(vat), b.currency) : "",
+    b.vatReg ? bkTile(vat<0?"VAT credit":"Net VAT liability", rwf(Math.abs(vat)), b.currency) : "",
     bkTile(TX.label, rwf(est), b.currency, `<span class="flat">Provided so far: ${rwf(pl.tax)}</span>`)
   ].join("") + `</div>`;
   h += `<div class="panel"><div class="panel-head"><h3>Record a transaction</h3></div><div class="bk-quick">` + [["invoice", "New sales invoice"], ["receipt", "Payment received"], ["bill", "New supplier bill"], ["billpay", "Pay a bill"], ["moneyin", "Money in"], ["moneyout", "Money out"], ["transfer", "Transfer between accounts"], ["journal", "Journal entry"]].map(([k, l], i) => `<button class="btn ${i === 0 ? "primary" : ""}" type="button" data-act="new" data-kind="${k}">${l}</button>`).join("") + `</div></div>`;
@@ -6715,11 +6801,63 @@ function bkVatPeriod(kind) {
   else { f = new Date(t.getFullYear(), 0, 1); e = t; }
   return { from: isoOf(f), to: isoOf(e) };
 }
+function vatReviewPanel(b,p,v,r) {
+  const amount=(label,value)=>'<tr><td class="lbl">'+esc(label)+'</td><td class="n">'+rwf(value)+'</td></tr>';
+  const action=(code,label)=>'<button type="button" class="btn small" data-act="'+code+'">'+esc(label)+'</button>';
+  let html='<h3 style="margin-top:20px">VAT reconciliation · '+esc(b.currency)+'</h3><table class="st"><tbody>'+
+    amount("Purchase VAT charged",v.charged)+amount("Non-recoverable VAT included in cost",v.cost)+amount("New VAT pending evidence",v.pending)+amount("Previously pending VAT released",v.released)+amount("Pending VAT moved to cost",v.denied)+
+    amount("Eligible input VAT including releases",v.iV)+amount("Output VAT",v.oV)+amount("Credit brought forward",r.credit)+
+    amount(r.net<0?"Credit to carry forward":"Return payable before payments",Math.abs(r.net))+
+    amount("Payments to RRA during period",r.paid)+amount("Pending evidence balance at period end",r.pending)+
+    amount("VAT control at period end (credit positive)",r.control)+amount("Outstanding VAT control liability · all entries",r.due)+'</tbody></table>';
+  html+='<p class="help">Earlier entries remain in VAT payable until edited. Check prior returns and payments before your first confirmation. Confirming saves a journal and locks VAT lines through the period end. No filing or payment is sent to RRA.</p>';
+  if (r.reason) html+='<p class="help"><strong>'+esc(r.reason)+'</strong></p>';
+  if (!r.reason || r.closed) html+='<details class="sched"><summary>Reconciliation journal</summary><table class="st"><tbody>'+(r.closed?r.closed.lines:r.lines).map(l=>amount(l.acct+" "+acctName(b,l.acct)+(l.dr?" · Dr":" · Cr"),l.dr||l.cr)).join("")+'</tbody></table></details>';
+  html+='<div class="actions" style="margin:12px 0">'+action("vat-refresh","Reconcile VAT")+
+    (!r.reason?action("vat-confirm","Confirm VAT return"):"")+(r.due?action("vat-pay","Record VAT payment"):"")+action("vat-export","Export VAT working papers")+'</div>';
+  const review=v.rows.filter(x=>!x.sale && x.s.vat && !x.t.ebm);
+  if(review.length) html+='<details class="sched"><summary>Missing purchase references ('+review.length+')</summary>'+review.map(x=>'<p>'+esc(niceISO(x.t.date)+" · "+(x.t.contact||"")+" · "+(x.t.ref||"")+" · "+vatModes[x.mode])+'</p>').join("")+'</details>';
+  if(v.releases.length) html+='<details class="sched"><summary>Pending VAT decisions</summary>'+v.releases.map(x=>'<p>'+esc(niceISO(x.date)+" · "+x.ref+" · eligible "+rwf(x.vatRelease.amount)+" · cost "+rwf(x.vatRelease.cost||0))+'</p>').join("")+'</details>';
+  const pending=[];
+  for (const t of b.txns) if (t.splitVAT && vatBuy(t.kind) && t.date<=p.to) t.lines.forEach((l,i)=>{
+    if (l.vat!=="S" || l.recovery!=="pending" || b.txns.some(x=>x.vatRelease?.source===t.id && x.vatRelease.index===i)) return;
+    pending.push('<p>'+esc(niceISO(t.date)+" · "+(t.contact||"")+" · "+(t.ref||"")+" · "+(l.desc||"")+" · "+rwf(lineSplit(l,t.incl,b).vat))+' <button type="button" class="btn tiny" data-act="vat-release" data-id="'+esc(t.id)+'" data-i="'+i+'">Resolve input VAT</button></p>');
+  });
+  if(pending.length) html+='<details class="sched"><summary>Unresolved pending purchases ('+pending.length+')</summary><p class="help">Enter a reference and decision date in the open period. Use 100% for full recovery or 0% for a denied claim. Any remainder goes to the original cost account. Review stock or asset adjustments before posting.</p><div class="fgrid"><label>Evidence reference<input id="vat-proof"></label><label>Eligible %<input id="vat-release-pct" type="number" min="0" max="100" value="100"></label><label>Decision date<input type="date" id="vat-claim-date" value="'+(p.to<todayISO()?p.to:todayISO())+'"></label></div>'+pending.join("")+'</details>';
+  return html;
+}
+function vatAction(b,a,act) {
+  const p=bkVat;
+  if (!p || !isISO(p.from) || !isISO(p.to) || p.from>p.to) return toast("Check the VAT period.");
+  const v=vatSummary(b,p.from,p.to), r=vatReconcile(b,p,v);
+  if (act==="vat-refresh") return renderBooks();
+  if (act==="vat-export") return bkExportXLSX();
+  if (act==="vat-pay") {
+    if (!r.due) return toast("No VAT control liability outstanding.");
+    return openForm("moneyout",{contact:"RRA",vatPayment:true,lines:[{acct:roleCode(b,"vat"),desc:"VAT payment to RRA",amt:String(r.due),vat:"N"}]});
+  }
+  if (act==="vat-confirm") {
+    if (r.reason) return toast(r.reason);
+    if (!a.dataset.armed) {a.dataset.armed="1"; a.textContent="Post journal and lock through "+niceISO(p.to);return;}
+    return vatSaveJournal(b,{id:uid(),date:p.to,kind:"journal",ref:"VAT "+p.from+" to "+p.to,memo:"VAT return confirmed in Books",vatClose:{from:p.from,credit:r.credit,net:r.net},lines:r.lines});
+  }
+  if(act==="vat-release"){
+    const t=b.txns.find(x=>x.id===a.dataset.id), i=Number(a.dataset.i), l=t?.lines?.[i], date=$("vat-claim-date").value, proof=$("vat-proof").value.trim();
+    if(!l || l.recovery!=="pending" || b.txns.some(x=>x.vatRelease?.source===t.id && x.vatRelease.index===i)) return;
+    if(!proof || !isISO(date) || date<t.date || date<p.from || date>p.to || date>todayISO() || b.txns.some(x=>x.vatClose && date<=x.date)) return toast("Enter evidence and a valid date in an open VAT period.");
+    const n=lineSplit(l,t.incl,b).vat, raw=$("vat-release-pct").value, pct=Number(raw);
+    if(!raw || !(pct>=0 && pct<=100)) return toast("Enter an eligible percentage from 0 to 100.");
+    const claim=Math.round(n*pct/100), key=JSON.stringify([date,proof,pct]);
+    if(a.dataset.review!==key){a.dataset.armed=""; a.dataset.review=key;}
+    if(!a.dataset.armed){a.dataset.armed="1";a.textContent="Post eligible "+rwf(claim)+" and cost "+rwf(n-claim);return;}
+    vatSaveJournal(b,{id:uid(),kind:"journal",date,ref:proof,memo:"Verified input VAT "+(t.ref||t.contact||""),vatRelease:{source:t.id,index:i,amount:claim,cost:n-claim},lines:[{acct:roleCode(b,"vatIn"),dr:claim,cr:0},{acct:l.acct,dr:n-claim,cr:0},{acct:roleCode(b,"vatPending"),dr:0,cr:n}].filter(x=>x.dr||x.cr)});
+  }
+}
 function bkVatView(b) {
   if (!b.vatReg) return `<div class="panel"><h3>VAT</h3><p class="help" style="margin-top:8px">This company is set as not registered for VAT, so no VAT is added to entries. Turn VAT on in Setup if it registers.</p><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="bk-tab" data-bk="setup">Open Setup</button></div></div>`;
   const vf = bkVatFreq(b);
   if (!bkVat) bkVat = bkVatPeriod(vf === "q" ? "quarter" : "last");
-  const v = vatSummary(b, bkVat.from, bkVat.to), vatBal = -(tbAt(b, bkVat.to)[roleCode(b, "vat")] || 0);
+  const v=vatSummary(b,bkVat.from,bkVat.to), rec=vatReconcile(b,bkVat,v);
   let h = `<div class="panel"><div class="panel-head"><h3>VAT return summary</h3><div class="actions">${(vf === "q" ? [["quarter", "Last quarter"], ["last", "Last month"], ["this", "This month"], ["year", "This year"]] : [["last", "Last month"], ["this", "This month"], ["quarter", "Last quarter"], ["year", "This year"]]).map(([k, l]) => `<button class="btn small" type="button" data-act="vat-period" data-p="${k}">${l}</button>`).join("")}</div></div>
   <div class="fgrid" style="max-width:420px"><div><label for="bk-vat-from">From</label><input type="date" id="bk-vat-from" value="${bkVat.from}"></div><div><label for="bk-vat-to">To</label><input type="date" id="bk-vat-to" value="${bkVat.to}"></div></div>
   <div class="table-box" style="margin-top:12px"><table class="st narrow"><thead><tr><th>${esc(b.currency)}</th><th class="n">Value excluding VAT</th><th class="n">VAT</th></tr></thead><tbody>
@@ -6729,12 +6867,12 @@ function bkVatView(b) {
   <tr><td class="lbl">Exempt sales</td><td class="n">${rwf(v.sE)}</td><td class="n">–</td></tr>
   <tr class="sub"><td class="lbl">Total sales</td><td class="n">${rwf(v.sS + v.sZ + v.sE)}</td><td class="n">${rwf(v.oV)}</td></tr>
   <tr class="sec"><td colspan="3">Purchases (input VAT)</td></tr>
-  <tr><td class="lbl">Purchases at 18%</td><td class="n">${rwf(v.pS)}</td><td class="n">${rwf(v.iV)}</td></tr>
+  <tr><td class="lbl">Purchases at 18%</td><td class="n">${rwf(v.pS)}</td><td class="n">${rwf(v.charged)}</td></tr>
   <tr><td class="lbl">Zero-rated and exempt purchases</td><td class="n">${rwf(v.pZ + v.pE)}</td><td class="n">–</td></tr>
-  <tr class="total"><td class="lbl">${v.net >= 0 ? "VAT payable to RRA" : "VAT refundable"}</td><td></td><td class="n">${rwf(Math.abs(v.net))}</td></tr></tbody></table></div>
-  <p class="help" style="margin-top:10px"><strong>Declared ${vf === "q" ? "quarterly" : "monthly"}.</strong> The return and payment for a period ending ${niceISO(bkVat.to)} are due by ${niceISO(vatDue(bkVat.to))}, even if nothing is payable. Exempt sales carry no VAT. Input VAT on costs that relate to exempt sales may not be claimable, so check before filing. The VAT payable account stood at ${esc(b.currency)} ${rwf(vatBal)} on ${niceISO(bkVat.to)}.</p>
-  <div class="actions" style="margin-top:10px">${v.net > 0 ? `<button class="btn small primary" type="button" data-act="vat-pay">Record VAT payment of ${rwf(v.net)}</button>` : ""}</div>`;
-  h += `<details class="sched"><summary>Show the ${v.rows.length} lines behind these figures</summary><div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Entry</th><th>Treatment</th><th class="n">Net</th><th class="n">VAT</th></tr></thead><tbody>${v.rows.map(x => `<tr><td>${niceISO(x.t.date)}</td><td class="lbl">${esc(KIND_LABEL[x.t.kind])} ${esc(x.t.ref || "")} <span class="muted">${esc(x.t.contact || "")} · ${esc(x.l.desc || "")}</span></td><td>${{ S: "Standard 18%", Z: "Zero-rated", E: "Exempt" }[x.s.code]}</td><td class="n">${rwf(x.sale ? x.s.net : -x.s.net)}</td><td class="n">${rwf(x.sale ? x.s.vat : -x.s.vat)}</td></tr>`).join("")}</tbody></table></div></details>`;
+  <tr class="total"><td class="lbl">Net VAT before prior credit (eligible input only)</td><td></td><td class="n">${rwf(v.net)}</td></tr></tbody></table></div>
+  <p class="help">Reporting frequency · ${vf==="q"?"Quarterly":"Monthly"}. Period due date ${niceISO(vatDue(bkVat.to))}. Check eligibility and supporting documents before filing.</p>
+  ${vatReviewPanel(b,bkVat,v,rec)}`;
+  h += `<details class="sched"><summary>Show the ${v.rows.length} lines behind these figures</summary><div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Entry</th><th>Treatment</th><th class="n">Net</th><th class="n">VAT</th></tr></thead><tbody>${v.rows.map(x => `<tr><td>${niceISO(x.t.date)}</td><td class="lbl">${esc(KIND_LABEL[x.t.kind])} ${esc(x.t.ref || "")} <span class="muted">${esc(x.t.contact || "")} · ${esc(x.l.desc || "")}</span></td><td>${{ S: "Standard 18%", Z: "Zero-rated", E: "Exempt" }[x.s.code]}${!x.sale && x.s.vat?" · "+vatModes[x.mode]+" · eligible "+rwf(x.claim):""}</td><td class="n">${rwf(x.sale ? x.s.net : -x.s.net)}</td><td class="n">${rwf(x.sale ? x.s.vat : -x.s.vat)}</td></tr>`).join("")}</tbody></table></div></details>`;
   return h + `</div>`;
 }
 function bkReports(b) {
@@ -6824,7 +6962,7 @@ function openForm(kind, init = {}) {
 }
 function booksAcctOptions(b, kind, sel) {
   const ar = roleCode(b, "ar"), ap = roleCode(b, "ap"), obe = roleCode(b, "obe");
-  let list = b.accounts.filter(a => a.code !== obe);
+  let list = b.accounts.filter(a => a.code !== obe && (kind==="opening" || !bkVatAccounts.some(x=>x[3]===a.role)));
   if (kind === "invoice") list = list.filter(a => typeOf(a.cat) === "income");
   else if (kind === "bill") list = list.filter(a => ["expense", "asset"].includes(typeOf(a.cat)) && a.cat !== "cash" && a.code !== ar);
   else if (kind === "moneyin" || kind === "moneyout") list = list.filter(a => a.cat !== "cash" && a.code !== ar && a.code !== ap);
@@ -6842,6 +6980,10 @@ function linesHTML(b, F) {
     if (jr) h += `<td><input class="n" inputmode="decimal" data-l="${i}" data-lf="dr" value="${esc(l.dr ?? "")}" aria-label="Debit, line ${i + 1}"></td><td><input class="n" inputmode="decimal" data-l="${i}" data-lf="cr" value="${esc(l.cr ?? "")}" aria-label="Credit, line ${i + 1}"></td>`;
     else { h += `<td><input class="n" inputmode="decimal" data-l="${i}" data-lf="amt" value="${esc(l.amt ?? "")}" aria-label="Amount, line ${i + 1}"></td>`; if (vat) h += `<td><select data-l="${i}" data-lf="vat" aria-label="VAT, line ${i + 1}">${VAT_OPTS.map(([c, n]) => `<option value="${c}" ${(l.vat || "N") === c ? "selected" : ""}>${n}</option>`).join("")}</select></td>`; }
     h += `<td><button class="btn tiny" type="button" data-act="rm-line" data-i="${i}" aria-label="Remove line ${i + 1}" ${F.lines.length <= 1 ? "disabled" : ""}>×</button></td></tr>`;
+    if (vat && vatBuy(F.kind)) {
+      const mode=l.recovery||"full";
+      h+='<tr data-recovery="'+i+'" '+(l.vat==="S"?"":"hidden")+'><td colspan="5"><div class="actions"><label>Input VAT · line '+(i+1)+' <select data-l="'+i+'" data-lf="recovery">'+Object.entries(vatModes).map(([k,n])=>'<option value="'+k+'" '+(mode===k?"selected":"")+'>'+n+'</option>').join("")+'</select></label><label data-pct '+(mode==="partial"?"":"hidden")+'>Recoverable % <input type="number" min="0" max="100" step="any" style="max-width:110px" data-l="'+i+'" data-lf="percent" value="'+esc(l.percent??"")+'"></label></div></td></tr>';
+    }
   });
   return h + `</tbody></table></div><div class="actions" style="margin-top:8px"><button class="btn small" type="button" data-act="add-line">Add a line</button></div>`;
 }
@@ -6860,7 +7002,7 @@ function renderForm() {
   } else if (k === "invoice" || k === "bill") {
     const who = k === "invoice" ? "Customer" : "Supplier";
     h = dl(k === "invoice" ? ["invoice", "receipt"] : ["bill", "billpay"]) + `<div class="fgrid">${L(who, "contact", I("contact", "text", F.contact, 'list="bk-dl" autocomplete="off"'))}${L(k === "invoice" ? "Invoice number" : "Supplier's bill number", "ref", I("ref", "text", F.ref))}${L(F.opening ? "Original date" : "Date", "date", I("date", "date", F.date))}${L("Due date", "due", I("due", "date", F.due))}${F.opening ? L(`Amount still unpaid (${esc(b.currency)})`, "amount", I("amount", "text", F.amount, 'inputmode="decimal"')) : L(k === "invoice" ? "EBM / e-invoice receipt number" : "Supplier's EBM invoice number", "ebm", I("ebm", "text", F.ebm, 'autocomplete="off"'))}</div>`;
-    if (!F.opening) h += linesHTML(b, F) + (k === "invoice" ? `<p class="help" style="margin-top:8px">This records the sale in your books. The customer's invoice itself must come from RRA's EBM or e-invoicing system; enter its receipt number above.</p>` : `<p class="help" style="margin-top:8px">Input VAT can only be claimed with the supplier's EBM invoice, so enter its number above.</p>`);
+    if (!F.opening) h += linesHTML(b, F) + (k === "invoice" ? `<p class="help" style="margin-top:8px">This records the sale in your books. The customer's invoice itself must come from RRA's EBM or e-invoicing system; enter its receipt number above.</p>` : `<p class="help" style="margin-top:8px">Enter the supporting invoice reference for recoverable VAT. Choose Pending documentation if evidence is missing.</p>`);
   } else if (k === "moneyin" || k === "moneyout") {
     h = dl(["moneyin", "moneyout", "invoice", "bill"]) + `<div class="fgrid">${L("Date", "date", I("date", "date", F.date))}${L(k === "moneyin" ? "Into account" : "From account", "bank", bankSel("bank", F.bank))}${L(k === "moneyin" ? "Received from" : "Paid to", "contact", I("contact", "text", F.contact, 'list="bk-dl" autocomplete="off"'))}${L("Reference", "ref", I("ref", "text", F.ref))}${L(k === "moneyin" ? "EBM receipt number, if this is a sale" : "Supplier's EBM invoice number, if any", "ebm", I("ebm", "text", F.ebm, 'autocomplete="off"'))}</div>` + linesHTML(b, F);
   } else if (k === "receipt" || k === "billpay") {
@@ -6910,7 +7052,7 @@ function saveForm() {
   if (openItem && F.date >= b.start) return err(`Unpaid items at the start must be dated before ${niceISO(b.start)}.`);
   const t = { id: F.id || uid(), kind: k, date: F.date, ref: String(F.ref || "").trim(), memo: String(F.memo || "").trim() };
   if (["invoice", "bill", "moneyin", "moneyout"].includes(k) && !openItem && String(F.ebm || "").trim()) t.ebm = String(F.ebm).trim();
-  const clean = () => F.lines.filter(l => l.acct || num(l.amt)).map(l => ({ acct: l.acct, desc: String(l.desc || "").trim(), amt: num(l.amt), vat: b.vatReg ? (l.vat || "N") : "N" }));
+  const clean = () => F.lines.filter(l => l.acct || num(l.amt)).map(l => ({ acct: l.acct, desc: String(l.desc || "").trim(), amt: num(l.amt), ...(vatBuy(k) && l.vat==="S"?{recovery:l.recovery||"full",percent:Number(l.percent)||0}:{}), vat: b.vatReg ? (l.vat || "N") : "N" }));
   const checkLines = ls => !ls.length ? "Add at least one line." : ls.some(l => !acctOf(b, l.acct)) ? "Choose an account on every line." : ls.some(l => l.amt <= 0) ? "Amounts must be more than zero." : "";
   if (k === "invoice" || k === "bill") {
     t.contact = String(F.contact || "").trim();
@@ -6949,6 +7091,13 @@ function saveForm() {
     else { if (!ls.length) return err("Enter at least one balance."); const ex = b.txns.find(x => x.kind === "opening" && x.id !== t.id); if (ex) t.id = ex.id; t.date = addDays(b.start, -1); }
     t.lines = ls;
   }
+  const vatError=vatCheckDoc(b,t);
+  if(vatError) return err(vatError);
+  if(F.vatPayment){
+    const owed=-(tbAt(b,"9999-12-31")[roleCode(b,"vat")]||0);
+    if(t.lines.length!==1 || t.lines[0].acct!==roleCode(b,"vat") || t.lines[0].vat!=="N" || t.lines[0].amt>owed) return err("Use VAT payable, No VAT and an amount up to the outstanding control balance.");
+  }
+  if(postings(t,b).reduce((s,p)=>s+p.v,0)!==0) return err("Entry does not balance. Review accounts and amounts.");
   if (k === "invoice" && !openItem && !F.id && t.ref === b.invPrefix + pad4(b.nextInv)) b.nextInv++;
   const i = b.txns.findIndex(x => x.id === t.id);
   if (i >= 0) b.txns[i] = t; else b.txns.push(t);
@@ -6959,6 +7108,7 @@ function saveForm() {
 function bkDelete(id) {
   const b = book(), t = b.txns.find(x => x.id === id);
   if (!t) return;
+  if(vatLocked(b,t)) return toast("This VAT entry is locked.");
   if ((t.kind === "invoice" || t.kind === "bill") && b.txns.some(x => x.inv === id)) { toast("Delete the payments recorded against this first."); return; }
   b.txns = b.txns.filter(x => x.id !== id);
   for (const key of Object.keys(b.recon)) if (key.startsWith(id + "|")) delete b.recon[key];
@@ -6969,6 +7119,7 @@ function bkSaveSettings() {
   if (!name) { toast("Give the company a name."); return; }
   if (!isISO(start)) { toast("Choose the date the books start."); return; }
   if (b.txns.some(t => t.date < start && t.kind !== "opening" && !t.opening)) { toast(`Some entries are dated before ${niceISO(start)}. Move them first, or choose an earlier start date.`); return; }
+  if(b.vatReg && !$("bk-s-vat").checked && b.txns.some(t=>t.vatClose || t.lines?.some(l=>l.vat==="S"))) return toast("Keep VAT enabled for historical VAT transactions.");
   b.name = name; b.fyStart = +$("bk-s-fy").value || 1;
   if (start !== b.start) { b.start = start; const op = b.txns.find(t => t.kind === "opening"); if (op) op.date = addDays(start, -1); }
   b.invPrefix = $("bk-s-prefix").value;
@@ -7017,7 +7168,9 @@ async function bkExportXLSX() {
   }
   if (b.vatReg) {
     const p = bkVat || bkVatPeriod("last"), v = vatSummary(b, p.from, p.to);
-    add([["", "Value excluding VAT", "VAT"], ["Standard-rated sales at 18%", v.sS, v.oV], ["Zero-rated sales", v.sZ, 0], ["Exempt sales", v.sE, ""], ["Purchases at 18%", v.pS, v.iV], ["Zero-rated and exempt purchases", v.pZ + v.pE, ""], xr("total", [v.net >= 0 ? "VAT payable" : "VAT refundable", "", Math.abs(v.net)])], "VAT summary", [36, 20, 14], { period: `${niceISO(p.from)} to ${niceISO(p.to)}`, desc: "Output and input VAT for the period" });
+    const rec=vatReconcile(b,p,v);
+    add([["","Net base","VAT"],["Standard sales",v.sS,v.oV],["Zero-rated sales",v.sZ,0],["Exempt sales",v.sE,0],["Standard purchases",v.pS,v.charged],["Zero-rated purchases",v.pZ,0],["Exempt purchases",v.pE,0],["Pending","",v.pending],["Non-recoverable","",v.cost],["Released","",v.released],["Denied after review","",v.denied],["Eligible input VAT","",v.iV],["Previous credit","",rec.credit],["Paid during period","",rec.paid],["VAT control at period end","",rec.control],xr("total",[rec.net<0?"Credit carried forward":"Return payable","",Math.abs(rec.net)])],"VAT summary",[38,20,18],{period:p.from+" to "+p.to,desc:rec.closed?"Confirmed in Books":"Review before filing"});
+    add([["Date","Reference","Party","Evidence","Type","Net","VAT","Eligible","Pending","Cost"],...v.rows.map(x=>[x.t.date,x.t.ref||"",x.t.contact||"",x.t.ebm||"",x.sale?"Sale "+x.s.code:x.s.code==="S"?vatModes[x.mode]:"Purchase "+x.s.code,x.s.net,x.s.vat,x.claim||0,x.pending||0,x.cost||0]),...v.releases.map(t=>[t.date,t.memo,"",t.ref,"Released",0,0,t.vatRelease.amount,-t.vatRelease.amount-(t.vatRelease.cost||0),t.vatRelease.cost||0])],"VAT details",[14,20,26,20,26,16,16,16,16,16],{period:p.from+" to "+p.to,desc:"Supporting documents and eligibility"});
   }
   add([["Code", "Name", "Line in the reports"]].concat(b.accounts.map(a => [a.code, a.name, catLabel(a.cat)])), "Accounts", [10, 40, 30], { unit: "", desc: "Chart of accounts" });
   const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
@@ -7053,7 +7206,7 @@ $("view-books").addEventListener("click", e => {
   else if (act === "new") openForm(a.dataset.kind);
   else if (act === "new-open-item") openForm(a.dataset.kind, { opening: true });
   else if (act === "new-company") openForm("company");
-  else if (act === "edit") { const t = b.txns.find(x => x.id === id); if (t) openForm(t.kind, t); }
+  else if (act === "edit") { const t = b.txns.find(x => x.id === id); if(vatLocked(b,t)) return toast("This VAT entry is locked."); if (t) openForm(t.kind, t); }
   else if (act === "pay") {
     const t = b.txns.find(x => x.id === id); if (!t) return;
     const o = openItems(b, t.kind, "9999-12-31").find(x => x.t.id === id);
@@ -7074,10 +7227,10 @@ $("view-books").addEventListener("click", e => {
   }
   else if (act === "j-all") { bkJAll = true; renderBooks(); }
   else if (act === "vat-period") { bkVat = bkVatPeriod(a.dataset.p); renderBooks(); }
-  else if (act === "vat-pay") {
-    const v = vatSummary(b, bkVat.from, bkVat.to);
-    openForm("moneyout", { contact: "RRA", lines: [{ acct: roleCode(b, "vat"), desc: `VAT return ${niceISO(bkVat.from)} to ${niceISO(bkVat.to)}`, amt: String(Math.round(v.net)), vat: "N" }] });
-  }
+  else if (act.startsWith("vat-")) vatAction(b,a,act);
+
+
+
   else if (act === "post-tax") {
     const d = bkAsAt, pl = plFrom(b, tbAt(b, d)), TX = bkTaxEst(b, pl.pbt, pl.rev + pl.oi, monthsIn(fyStartFor(b, d), d)), amt = Math.round(TX.est - pl.tax);
     const tx = (b.accounts.find(x => x.cat === "tax") || {}).code, cit = roleCode(b, "cit");
@@ -7111,7 +7264,7 @@ $("view-books").addEventListener("click", e => {
 });
 $("view-books").addEventListener("change", e => {
   const el = e.target, b = book();
-  if (el.id === "bk-company") { BK.cur = el.value; bkWrite(); bkBank = null; bkLedger = null; bkRestore = null; bkReconBal = ""; bkJAll = false; renderBooks(); }
+  if (el.id === "bk-company") { BK.cur = el.value; bkVat=null; bkWrite(); bkBank = null; bkLedger = null; bkRestore = null; bkReconBal = ""; bkJAll = false; renderBooks(); }
   else if (el.id === "bk-asat") { if (isISO(el.value)) { bkAsAt = el.value; renderBooks(); } }
   else if (el.dataset.recon) { if (el.checked) b.recon[el.dataset.recon] = true; else delete b.recon[el.dataset.recon]; bkSave(); renderBooks(); }
   else if (el.id === "bk-rec-date") { if (isISO(el.value)) { bkReconDate = el.value; renderBooks(); } }
@@ -7153,6 +7306,8 @@ function bkFormInput(e) {
     l[lf] = el.value;
     if (lf === "acct" && !l.vatTouched && "vat" in l) { l.vat = defaultVat(b, el.value); const s = el.closest("tr").querySelector('[data-lf="vat"]'); if (s) s.value = l.vat; }
     if (lf === "vat") l.vatTouched = true;
+    const row=$("bk-modal").querySelector('[data-recovery="'+el.dataset.l+'"]');
+    if(row){ row.hidden=l.vat!=="S"; row.querySelector("[data-pct]").hidden=l.recovery!=="partial"; }
   }
   updateFormTotals();
 }
