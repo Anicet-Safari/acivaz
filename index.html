@@ -809,15 +809,23 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 
     <div class="notice bad" id="save-warn" role="alert" hidden><span><strong>Your latest changes are not saved.</strong> <span data-save-msg></span> They may be lost when this page closes. Download a full backup now, then free some space or leave private browsing.</span><button class="btn small primary" type="button" data-ws="backup">Back up everything now</button></div>
 
+    <div class="notice warn" role="status" id="st-alert" hidden></div>
     <!-- WELCOME -->
     <section class="view home" id="view-home" hidden>
       <div class="fp-top">
         <div class="fp-copy">
-          <h1>Turn your trial balance into a professional financial reporting pack.</h1>
-          <p class="fp-lead">Prepare draft financial statements, notes and management reports from a trial balance, or from books kept here. Add a five-year forecast, a valuation and a lender pitchbook. Export to PDF, Excel and PowerPoint, all in your browser.</p>
+          <h1>Turn financial figures into a plan for your business.</h1>
+          <p class="fp-lead">Start with draft financial statements, a trial balance or your books. Build a management report, forecast cash flow and value your business. Assess a loan or project even before you have accounts.</p>
           <div class="fp-cta">
-            <button class="btn primary big" type="button" id="hm-open" data-goto="clients">Add your first client</button>
+            <button class="btn primary big" id="hm-statements">Use financial statements</button>
+            <button class="btn big" id="solo-btn">Assess a loan or project</button>
+            <button class="btn big" type="button" id="hm-open" data-goto="clients">Add your first client</button>
             <button class="btn big" type="button" data-ws="sample">See the example report</button>
+          </div>
+          <div class="panel" id="solo-box" hidden style="margin-top:16px">
+            <h3>Separate appraisal</h3><p class="help">Save a new project without importing accounts. Replace the illustrative assumptions with your figures.</p>
+            <div class="fgrid"><label>Company<input id="solo-name" maxlength="120"></label><label>Project name<input id="solo-project" maxlength="100"></label><label>Currency<input id="solo-cur" value="RWF" maxlength="3"></label><label>Amounts in<select id="solo-unit"><option value="1">Units</option><option value="k">Thousands</option><option value="m">Millions</option></select></label></div>
+            <button class="btn primary" id="solo-start" style="margin-top:12px">Create appraisal</button>
           </div>
           <p class="fp-note">Free for two months on this device, with no sign-up and no card. <button class="linkish" type="button" data-goto-pricing>How paying works</button></p>
           <p class="fp-note">Built and supported in Kigali. Ask a question on <a href="https://wa.me/250784551341?text=Hello%2C%20I%20would%20like%20to%20know%20more%20about%20Acivaz." target="_blank" rel="noopener">WhatsApp</a>.</p>
@@ -836,7 +844,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <div class="fp-band-in">
           <div class="fp-band-text">
             <h2>What your client receives</h2>
-            <p>Pages from the PDFs Acivaz made for the example company: the cover of the financial statements, and the charts and ratio scorecard from the management report. Every figure comes from the trial balance.</p>
+            <p>Pages from the PDFs Acivaz made for the example company: the cover of the financial statements, and the charts and ratio scorecard from the management report. Figures come from your statements, trial balance or Books.</p>
           </div>
           <div class="fp-sheets">
             <figure><img src="page-statements-cover.webp?v=42" width="640" height="905" alt="Cover page of the financial statements PDF, with the contents listed by page" loading="lazy"><figcaption>Financial statements, cover</figcaption></figure>
@@ -1149,6 +1157,49 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <div class="sub" id="imp-sub"></div>
         </div>
       </div>
+      <div class="actions" id="source-tabs" style="margin-bottom:18px">
+        <button type="button" class="btn primary" id="src-tb">Trial balance</button>
+        <button type="button" class="btn" id="src-fs">Financial statements</button>
+        <button class="btn" id="st-copy" hidden>Load saved figures</button><button type="button" class="btn" data-goto="books">Open Books</button>
+        <button type="button" class="btn" data-goto="appraisal">Loans and projects</button>
+      </div>
+      <div id="stmt-entry" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Start from financial statements</h2><button class="btn small" id="st-reset">Clear form</button></div>
+          <p class="help">Use a draft or signed income statement and balance sheet. Enter figures below or map one worksheet at a time. Each save creates a separate draft period. Existing periods and Books stay unchanged.</p>
+          <div class="fgrid" style="margin:16px 0">
+            <label>Company<input id="st-name" maxlength="120"></label>
+            <label>Period end<input type="date" id="st-date"></label>
+            <label>Months covered<input type="number" min="1" max="12" id="st-months" value="12"></label>
+            <label>Currency<input id="st-cur" maxlength="3" value="RWF"></label>
+            <label>Figures in<select id="st-unit"><option value="1">Units</option><option value="k">Thousands</option><option value="m">Millions</option></select></label>
+            <label>Source<select id="st-type"><option>Draft statements</option><option>Signed statements</option></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="st-prev"> Include the previous financial year (full years only, with the previous closing balance sheet as opening balances)</label>
+          <div class="actions" style="margin:16px 0">
+            <label class="btn" for="st-file">Choose Excel or CSV</label><input type="file" hidden id="st-file" accept=".xls,.xlsx,.csv,.txt">
+            <button class="btn" id="st-paste-btn">Paste rows</button><button class="linkish" id="st-template">Download statement template</button>
+          </div>
+          <div id="st-clip" hidden><textarea id="st-paste" rows="4" placeholder="Line,Current,Previous" aria-label="Statement rows"></textarea><button class="btn small" id="st-read">Read pasted rows</button></div>
+          <div id="st-picker" hidden>
+            <div class="fgrid" style="margin:12px 0"><label>Worksheet<select id="st-sheet"></select></label><label>Line description<select id="st-label"></select></label><label>Current amounts<select id="st-now"></select></label><label id="st-old-box">Previous amounts<select id="st-old"></select></label></div>
+            <p class="help">Check the columns and proposed matches. Ignore subtotals. Include either a total or its components. Multiple rows mapped to one line are added together. Change signs for costs shown as negatives.</p>
+            <div class="table-box" id="st-preview" style="max-height:360px;overflow:auto"></div>
+            <div class="actions" style="margin:12px 0"><button class="btn" id="st-apply">Apply selected lines</button><button class="linkish" id="st-dismiss">Close worksheet</button></div>
+          </div>
+          <div role="status" id="st-msg" style="margin:10px 0"></div>
+        </div>
+        <div class="panel">
+          <h2>Review statement figures</h2>
+          <p class="help">Enter costs, liabilities and closing equity as positive amounts. Use negatives for reversals or losses. Include this period’s profit in closing equity. Keep depreciation separate from other expenses. Enter 0 only for confirmed nil amounts.</p>
+          <div class="grid-2" id="st-lines"></div>
+          <div class="actions" style="margin:14px 0"><button class="btn small" id="st-zero">Confirm remaining blanks are zero</button></div>
+          <div id="st-checks" aria-live="polite"></div>
+          <div class="actions" style="margin-top:16px"><label>Open after saving<select id="st-target"><option value="pack">Management report</option><option value="forecast">Forecast</option><option value="budget">Budget</option><option value="valuation">Valuation</option><option value="bplan">Business plan</option><option value="appraisal">Loans and projects</option></select></label><button class="btn primary" id="st-save">Save new draft and open</button></div>
+          <p class="help" id="st-result" role="alert"></p>
+        </div>
+      </div>
+      <div id="st-trial">
       <div class="notice" id="imp-sample" hidden><span><strong>You are looking at example data.</strong> Loading a trial balance here starts a new client, named in Pack settings. To add it to an existing client, open that client's period first.</span><button class="linkish" type="button" data-view="clients">Go to Clients</button></div>
       <div class="grid-2">
         <div class="panel">
@@ -1169,6 +1220,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <button class="btn" type="button" id="btn-paste">Read pasted rows</button>
             <button class="btn" type="button" id="btn-sample">Load example data</button>
           </div>
+          <label id="tb-sheet-box" hidden>Trial balance worksheet<select id="tb-sheet"></select></label>
           <div id="colpick" hidden style="margin-top:18px">
             <h3 style="margin-bottom:8px">Match your columns</h3>
             <div class="form">
@@ -1235,6 +1287,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -1503,10 +1556,11 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <article class="m-art">
           <section id="m-start">
             <h2>Getting started</h2>
-            <p>Acivaz turns a trial balance into a professional financial reporting pack: draft financial statements with notes, and a management report. The top bar follows an accountant's workflow: <strong>Clients → Period → Import → Map → Adjust → Review → Export</strong>. Books, forecasting, valuation, loan schedules and business plans are under <strong>More tools</strong>. The bar also shows the open client and period, its review status, and when your work was last saved on this device.</p>
+            <p><strong>Starting from statements.</strong> Open Import → Financial statements. Map a worksheet at a time or enter line amounts directly. Confirm the scale, review missing lines and compare profit to the original. Each save creates a new draft. Reopen Import → Load saved figures to make a revision. For separate loan and project analysis, choose Assess a loan or project on Home.</p>
+            <p>Acivaz turns financial statements or a trial balance into a professional financial reporting pack: draft financial statements with notes, and a management report. The top bar follows an accountant's workflow: <strong>Clients → Period → Import → Map → Adjust → Review → Export</strong>. Books, forecasting, valuation, loan schedules and business plans are under <strong>More tools</strong>. The bar also shows the open client and period, its review status, and when your work was last saved on this device.</p>
             <h3>How the figures flow</h3>
             <figure class="m-fig"><div class="fig-box"><svg viewBox="0 0 960 450" role="img" aria-label="Figures flow from Books or an uploaded trial balance, through mapping, into the pack; the forecast starts from the pack and feeds the budget and valuation; every download is free for the first two months, then needs an unlock code" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12"><defs><marker id="mfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect x="20" y="30" width="160" height="100" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="56" font-weight="700" font-size="13" fill="var(--ink)">1 Books</text><text x="34" y="78" fill="var(--ink)">Invoices and bills</text><text x="34" y="97" fill="var(--ink)">Bank, MoMo, journals</text><text x="34" y="116" fill="var(--ink)">VAT and 28% tax</text><rect x="20" y="170" width="160" height="80" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="196" font-weight="700" font-size="13" fill="var(--ink)">2 Data</text><text x="34" y="218" fill="var(--ink)">Trial balance file</text><text x="34" y="237" fill="var(--ink)">Excel or CSV</text><rect x="260" y="90" width="140" height="100" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="274" y="116" font-weight="700" font-size="13" fill="var(--ink)">Trial balance</text><text x="274" y="138" fill="var(--ink)">This period</text><text x="274" y="157" fill="var(--ink)">Comparative</text><text x="274" y="176" fill="var(--ink)">Opening</text><rect x="440" y="105" width="120" height="70" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="454" y="131" font-weight="700" font-size="13" fill="var(--ink)">3 Mapping</text><text x="454" y="153" fill="var(--ink)">Account to line</text><rect x="600" y="30" width="170" height="190" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="614" y="56" font-weight="700" font-size="13" fill="var(--ink)">4–5 Reports</text><text x="614" y="78" fill="var(--ink)">Profit or loss</text><text x="614" y="97" fill="var(--ink)">Financial position</text><text x="614" y="116" fill="var(--ink)">Cash flows</text><text x="614" y="135" fill="var(--ink)">Notes</text><text x="614" y="154" fill="var(--ink)">Ratios</text><text x="614" y="173" fill="var(--ink)">Charts</text><text x="614" y="192" fill="var(--ink)">Commentary</text><rect x="420" y="270" width="170" height="70" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="434" y="296" font-weight="700" font-size="13" fill="var(--ink)">6 Forecast</text><text x="434" y="318" fill="var(--ink)">3 years, 3 scenarios</text><rect x="630" y="270" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="296" font-weight="700" font-size="13" fill="var(--ink)">7 Budget</text><text x="644" y="318" fill="var(--ink)">Year 1 by month</text><rect x="630" y="342" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="368" font-weight="700" font-size="13" fill="var(--ink)">8 Valuation</text><text x="644" y="390" fill="var(--ink)">DCF, sensitivity</text><rect x="420" y="370" width="170" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="434" y="396" font-weight="700" font-size="13" fill="var(--ink)">9 Loans and projects</text><text x="434" y="418" fill="var(--ink)">Own inputs</text><rect x="820" y="30" width="120" height="400" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="834" y="56" font-weight="700" font-size="13" fill="var(--ink)">Downloads</text><text x="834" y="78" fill="var(--ink)">PDF and Excel</text><text x="834" y="97" fill="var(--ink)"></text><text x="834" y="116" fill="var(--ink)">two-month free trial,</text><text x="834" y="135" fill="var(--ink)">then RWF 20,000</text><text x="834" y="154" fill="var(--ink)">a month by MoMo</text><text x="834" y="173" fill="var(--ink)"></text><text x="834" y="192" fill="var(--ink)">Backups are</text><text x="834" y="211" fill="var(--ink)">always free</text><path d="M180 80 H220 V120 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="72" text-anchor="start" font-size="11" fill="var(--muted)">Build pack</text><path d="M180 210 H220 V155 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="226" text-anchor="start" font-size="11" fill="var(--muted)">Upload</text><path d="M400 140 H439" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M560 140 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M770 90 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M685 220 V245 H505 V269" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="595" y="239" text-anchor="middle" font-size="11" fill="var(--muted)">Actuals, annualised</text><path d="M590 298 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 322 H610 V370 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 298 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 370 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 412 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/></svg></div>
-              <figcaption>Figures come either from the books or from an uploaded trial balance. Mapping places each account on a line of the pack. The forecast starts from the pack's actuals, scaled to a full year, and feeds the budget and valuation. Loans and projects use their own inputs. Every PDF or Excel download is free during the two-month trial, then needs an unlock code.</figcaption></figure>
+              <figcaption>Figures come from statements, books or an uploaded trial balance. Mapping places each account on a line of the pack. The forecast starts from the pack's actuals, scaled to a full year, and feeds the budget and valuation. Loans and projects use their own inputs. Every PDF or Excel download is free during the two-month trial, then needs an unlock code.</figcaption></figure>
             <p>There are two ways in. If you keep the client's books in Acivaz, start at <strong>Books</strong> and press <strong>Build management pack</strong> when you're ready. If the books are kept in other software, start at <strong>Data</strong> and upload a trial balance.</p>
             <p>Both ways open on example data, a fictional bakery and Acivaz Ltd with illustrative figures, so you can see every screen working before you enter your own figures.</p>
             <div class="m-tip"><strong>Your data stays on your device.</strong> Files you load and books you keep are processed in your browser and never uploaded. The flip side is that clearing your browser data erases them, so back up your books regularly (see <button class="linkish" type="button" data-jump="m-books-backup">Backup and restore</button>).</div>
@@ -1934,7 +1988,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div class="ex-grid" id="ex-cards">
         <div class="panel ex-card"><h3>Financial statements</h3><p>Directors' report, the four statements, notes and the approval page, in the IFRS for SMEs format.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:fs">PDF</button><button class="btn small" type="button" data-ex="xlsx:fs">Excel</button></div></div>
         <div class="panel ex-card"><h3>Management report</h3><p>A one-page summary at a glance, then key figures, charts, ratio scorecard and commentary for owners and the board.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:mgmt">PDF</button><button class="btn small" type="button" data-ex="xlsx:mgmt">Excel</button></div></div>
-        <div class="panel ex-card"><h3>Full reporting pack</h3><p>Both reports in one file, with the trial balance, adjustments and cash flow workings in Excel.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:all">PDF</button><button class="btn small" type="button" data-ex="xlsx:all">Excel</button></div></div>
+        <div class="panel ex-card"><h3>Full reporting pack</h3><p>Both reports in one file, with available supporting figures and workings in Excel.</p><div class="actions"><button class="btn small primary" type="button" data-ex="pdf:all">PDF</button><button class="btn small" type="button" data-ex="xlsx:all">Excel</button></div></div>
       </div>
       <div class="panel ex-deck">
         <div class="panel-head"><h3>Presentations for PowerPoint</h3><span class="sub">Editable slides: every chart and table can be changed in PowerPoint</span></div>
@@ -2344,6 +2398,7 @@ function guessCols(header, body) {
   return { code, name, cur, cmp, bud, opn, curCr, cmpCr };
 }
 function openColumnPicker(rows) {
+  delete $("btn-usecols").dataset.replace;
   const hi = headerIndex(rows);
   const header = rows[hi].map((h, i) => String(h).trim() || "Column " + (i + 1));
   const body = rows.slice(hi + 1);
@@ -2414,7 +2469,7 @@ const acctKey = a => (a.code || "") + "|" + String(a.name || "").toLowerCase();
 function autoMap(keepEdits) {
   const saved = savedMap();
   for (const a of A) {
-    if (a.src === "books" || (keepEdits && (a.src === "edited" || a.adjNew))) continue;
+    if (a.src === "statement" || a.src === "books" || (keepEdits && (a.src === "edited" || a.adjNew))) continue;
     const s = saved[acctKey(a)];
     if (s && CATS.some(c => c.k === s)) { a.cat = s; a.src = "saved"; }
     else if (!a.adjNew) { a.cat = guessCat(a.code, a.name, a.cur); a.src = "auto"; }
@@ -2453,7 +2508,7 @@ function openPeriod(id, view) {
   if (curPeriod()) persist();
   if (!loadPeriodData(id)) return;
   wsSave(); renderAll();
-  show(view || (A.length ? (show.cur && !["home", "clients", "manual"].includes(show.cur) ? show.cur : "review") : "data"));
+  show(view || (S.standalone ? "appraisal" : A.length ? (show.cur && !["home", "clients", "manual"].includes(show.cur) ? show.cur : "review") : "data"));
 }
 function loadSample() {
   S = { ...SAMPLE_SETTINGS };
@@ -2504,10 +2559,10 @@ function ensureWorkingPeriod(name, label) {
 /* Books send their figures to the matching client: the open period if it is that client's, otherwise a period of that name */
 function periodForBooks(name, label) {
   const c0 = curClient();
-  if (c0 && sameName(c0.name, name)) return curPeriod();
+  if (c0 && sameName(c0.name, name) && sameName(curPeriod().label,label) && !S.statement && !S.standalone && !ADJ.length && RV.status==="draft" && !RV.versions?.length && (!A.length || A.every(a=>a.src==="books"))) return curPeriod();
   if (curPeriod()) persist();
   let c = WS.clients.find(x => sameName(x.name, name)), p;
-  if (c) p = periodsOf(c.id).find(x => sameName(x.label, label)) || newPeriodRec(c.id, label, (periodsOf(c.id)[0] || {}).id);
+  if (c) p = periodsOf(c.id).find(x => sameName(x.label,label) && !x.n && !x.nAdj && !x.nVer && !store.get(pdKey(x.id))?.S?.standalone) || newPeriodRec(c.id, label, (periodsOf(c.id)[0] || {}).id);
   else p = newClient(name, label);
   wsSave(); loadPeriodData(p.id); wsSave();
   return p;
@@ -2689,7 +2744,7 @@ function firstPeriodText() {
   return `These are the company's first financial statements, covering the period from its ${incLabel()} to ${S.cur}. There are therefore no comparative figures, and the opening balances are nil.`;
 }
 function defaultPolicies() {
-  return `These management accounts have been prepared from the company's trial balance for use by the board and management. They have not been audited or reviewed.
+  return `These management accounts have been prepared from ${S.statement ? 'summary financial statements supplied by management' : 'the company’s trial balance'} for use by the board and management. They have not been audited or reviewed.
 
 Amounts are in ${S.currency} and the layout follows IFRS for SMEs. Income and expenses are recognised on an accruals basis. The figures cover ${S.months} month${Number(S.months) === 1 ? "" : "s"} to the end of the period (${S.cur}), ${cmpSentence()}
 
@@ -3321,11 +3376,11 @@ function renderNotes(built, cmp) {
 }
 function renderChecks(cur, cf) {
   const out = [];
-  if (signsReversed()) out.push(`<span class="chip bad">Revenue and expenses show as negative: your file has credits as positive <button class="linkish" type="button" data-flip-signs>Flip all signs</button></span>`);
+  if (!S.statement && signsReversed()) out.push(`<span class="chip bad">Revenue and expenses show as negative: your file has credits as positive <button class="linkish" type="button" data-flip-signs>Flip all signs</button></span>`);
   const allPos = A.length > 3 && A.every(a => (a.cur || 0) >= 0);
-  out.push(Math.abs(cur.tb) < 1 ? `<span class="chip good">Trial balance balances</span>` : `<span class="chip bad">Trial balance out by ${S.currency} ${Math.round(Math.abs(cur.tb)).toLocaleString("en-US")}${allPos ? ": every balance is positive, so credits need a minus sign or their own Credit column" : ""} ${allPos ? `<button class="linkish" data-goto="data" type="button">Reload</button>` : ""}</span>`);
+  out.push(Math.abs(cur.tb) < 1 ? `<span class="chip good">${S.statement?"Statement figures reconcile":"Trial balance balances"}</span>` : `<span class="chip bad">Trial balance out by ${S.currency} ${Math.round(Math.abs(cur.tb)).toLocaleString("en-US")}${allPos ? ": every balance is positive, so credits need a minus sign or their own Credit column" : ""} ${allPos ? `<button class="linkish" data-goto="data" type="button">Reload</button>` : ""}</span>`);
   const un = A.filter(a => !a.cat).length;
-  out.push(un === 0 ? `<span class="chip good">All ${A.length} accounts mapped</span>` : `<span class="chip bad">${un} account${un > 1 ? "s" : ""} not mapped <button class="linkish" data-goto="map" type="button">Fix</button></span>`);
+  out.push(un === 0 ? `<span class="chip good">All ${A.length} ${S.statement?"statement lines":"accounts mapped"}</span>` : `<span class="chip bad">${un} account${un > 1 ? "s" : ""} not mapped <button class="linkish" data-goto="map" type="button">Fix</button></span>`);
   const diff = cur.ta - cur.tel;
   out.push(Math.abs(diff) < 1 ? `<span class="chip good">Balance sheet ties</span>` : `<span class="chip warn">Balance sheet differs by ${S.currency} ${Math.round(Math.abs(diff)).toLocaleString("en-US")}</span>`);
   if (cf) out.push(Math.abs(cf.diff) < 1 ? `<span class="chip good">Cash flow reconciles to cash</span>` : `<span class="chip warn">Cash flow differs from cash by ${S.currency} ${Math.round(Math.abs(cf.diff)).toLocaleString("en-US")}</span>`);
@@ -4004,7 +4059,7 @@ function modelDefaults() {
     val: { wacc: 18, tg: 5, mid: true, multLo: 4, multHi: 6 },
     fyStart: 1, season: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     loan: { amt: scale, rate: 16, months: 60, grace: 0, type: "annuity" },
-    proj: { inv: scale, life: 7, cf1: roundM(scale * 0.27), growth: 5, salvage: roundM(scale * 0.12), rate: 18 }
+    proj: { inv: scale, life: 7, cf1: A.length ? roundM(scale * 0.27) : 270000, growth: 5, salvage: A.length ? roundM(scale * 0.12) : 120000, rate: 18 }
   };
 }
 function M() {
@@ -4767,7 +4822,7 @@ function renderModelResults() {
   const titles = { forecast: `${NY_WORD}-year forecast`, budget: `Budget for ${labels[1]}`, valuation: "Business valuation", appraisal: "Loans and projects", bplan: "Business plan" };
   $("model-eyebrow").textContent = { forecast: "Step 6 · Forecast", budget: "Step 7 · Budget", valuation: "Step 8 · Valuation", appraisal: "Step 9 · Loans and projects", bplan: "Step 10 · Business plan" }[modelView];
   $("model-title").textContent = titles[modelView];
-  $("model-sub").textContent = modelView === "appraisal" ? `${S.company} · amounts in ${unitText()}` : `${S.company} · ${scen} case · built from ${S.cur}, annualised from ${S.months} month${Number(S.months) === 1 ? "" : "s"}`;
+  $("model-sub").textContent = modelView === "appraisal" ? `${S.company}${!A.length?" · standalone · verify illustrative inputs":""} · amounts in ${unitText()}` : `${S.company} · ${scen} case · built from ${S.cur}, annualised from ${S.months} month${Number(S.months) === 1 ? "" : "s"}`;
   document.querySelectorAll(".unit-label").forEach(e => e.textContent = "Amounts in " + unitText());
   // checks
   const chips = [];
@@ -5892,7 +5947,7 @@ async function exportXLSX(only) {
   }
   if (part === "all" || part === "fs") {
     const adj = ADJ.length > 0;
-    X.sheet([["Account code", "Account name"].concat(adj ? ["Imported", "Adjustments"] : []).concat([S.cur, S.cmp, S.bud, S.opn || "Opening", "Line in the reports"])].concat(A.map(a => [a.code, a.name].concat(adj ? [R0(a.raw ?? a.cur), R0(a.adj || 0)] : []).concat([R0(a.cur), R0(a.cmp), R0(a.bud), R0(a.opn), a.cat ? catLabel(a.cat) : "Not mapped"]))), "Mapping", [14, 40].concat(adj ? [16, 16] : []).concat([16, 16, 16, 16, 30]), { title: adj ? "Adjusted trial balance and mapping" : "Trial balance and mapping", desc: "Each account and the line it is reported on" });
+    X.sheet([["Account code", "Account name"].concat(adj ? ["Imported", "Adjustments"] : []).concat([S.cur, S.cmp, S.bud, S.opn || "Opening", "Line in the reports"])].concat(A.map(a => [a.code, a.name].concat(adj ? [R0(a.raw ?? a.cur), R0(a.adj || 0)] : []).concat([R0(a.cur), R0(a.cmp), R0(a.bud), R0(a.opn), a.cat ? catLabel(a.cat) : "Not mapped"]))), "Mapping", [14, 40].concat(adj ? [16, 16] : []).concat([16, 16, 16, 16, 30]), { title: adj ? "Adjusted trial balance and mapping" : S.statement?"Statement figures · equity excludes period profit":"Trial balance and mapping", desc: S.statement?"Summary figures on a debit-positive basis. No ledger entries created.":"Each account and the line it is reported on" });
     if (adj) {
       const rows = [["Reference", "Date", "Description", "Account code", "Account", "Debit", "Credit", "Posted by"]];
       let td = 0, tc = 0;
@@ -5982,14 +6037,15 @@ async function saveFile(filename, data) {
 
 /* ---------- Loading user data ---------- */
 async function readFile(file) {
+  tbWorkbook=null; $("tb-sheet-box").hidden=true;
   const nm = file.name.toLowerCase();
   try {
     if (/\.(xlsx|xls)$/.test(nm)) {
       if (!window.XLSX) { toast("The Excel reader didn't load. Save the sheet as CSV and try again."); return; }
       const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" }).filter(r => r.some(c => String(c).trim() !== ""));
-      if (!rows.length) { toast("The first sheet is empty."); return; }
-      openColumnPicker(rows);
+      tbWorkbook=wb; $("tb-sheet-box").hidden=wb.SheetNames.length<2;
+      $("tb-sheet").innerHTML=wb.SheetNames.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join("");
+      tbSheet();
     } else {
       const rows = parseCSV(await file.text());
       if (!rows.length) { toast("That file has no rows."); return; }
@@ -5998,10 +6054,12 @@ async function readFile(file) {
   } catch (e) { toast("That file couldn't be read. Try saving it as CSV."); }
 }
 function useColumns() {
+  if(S.statement || S.standalone) return toast("Create a new reporting period for a trial balance.");
   if (!grid) return;
   const v = id => parseInt($(id).value, 10);
   const cols = { code: v("col-code"), name: v("col-name"), cur: v("col-cur"), cmp: v("col-cmp"), bud: v("col-bud"), opn: v("col-opn"), curCr: v("col-cur-cr"), cmpCr: v("col-cmp-cr") };
   if (cols.cur < 0 || cols.name < 0) { $("col-status").textContent = "Choose the account name and this period's balance."; return; }
+  if(!isSample && A.length && !$("btn-usecols").dataset.replace){$("btn-usecols").dataset.replace="1";$("col-status").textContent="This replaces the current figures. Existing adjustments and forecast assumptions will be retained. Check the period and click again to continue.";return;} delete $("btn-usecols").dataset.replace;
   readSettingsForm();
   const accts = buildAccounts(grid.body, cols);
   if (!accts.length) { $("col-status").textContent = "No account rows with numbers were found in those columns."; return; }
@@ -7997,7 +8055,7 @@ function reviewChecks() {
   const cs = v => S.currency + " " + Math.round(Math.abs(v)).toLocaleString("en-US");
   const discBlank = FS_DISC.filter(([k]) => !String(d[k] || "").trim()).map(x => x[1].toLowerCase());
   const auto = [
-    { k: "tb", l: "Trial balance balances", ok: !!cur && Math.abs(cur.tb) < 1, why: !cur ? "No trial balance imported yet." : Math.abs(cur.tb) < 1 ? "Debits equal credits after adjustments." : `Out by ${cs(cur.tb)}.`, go: cur && Math.abs(cur.tb) >= 1 ? "data" : "" },
+    { k: "tb", l: S.statement?"Statement figures reconcile":"Trial balance balances", ok: !!cur && Math.abs(cur.tb) < 1, why: !cur ? "No trial balance imported yet." : Math.abs(cur.tb) < 1 ? "Debits equal credits after adjustments." : `Out by ${cs(cur.tb)}.`, go: cur && Math.abs(cur.tb) >= 1 ? "data" : "" },
     { k: "mapped", l: "Every account is on a line of the reports", ok: !!A.length && un === 0, why: !A.length ? "" : un ? `${un} account${un > 1 ? "s" : ""} not mapped.` : `All ${A.length} accounts mapped.`, go: un ? "map" : "" },
     { k: "bs", l: "Balance sheet ties", ok: !!cur && Math.abs(cur.ta - cur.tel) < 1, why: !cur ? "" : Math.abs(cur.ta - cur.tel) < 1 ? "Total assets equal equity and liabilities." : `Differs by ${cs(cur.ta - cur.tel)}.` },
     { k: "cmp", l: "Comparative figures", ok: !cur ? null : S.firstPeriod ? !(hasCmp() || hasPYData()) : hasCmp() || hasPYData(),
@@ -8021,7 +8079,7 @@ function renderReview() {
   syncReview();
   const p = curPeriod(), c = curClient(), st = effStatus(), t = (RV && RV.ticks) || {};
   $("rv-title").textContent = p ? "Review · " + p.label : "Review";
-  $("rv-sub").textContent = p ? `${c.name} · ${A.length} accounts · ${ADJ.length} adjustment${ADJ.length === 1 ? "" : "s"}` : "Example data";
+  $("rv-sub").textContent = p ? `${c.name} · ${A.length} ${S.statement?"statement lines":"accounts"} · ${ADJ.length} adjustment${ADJ.length === 1 ? "" : "s"}` : "Example data";
   $("rv-badge").innerHTML = rsChip(st, true);
   $("rv-note-sample").hidden = !isSample;
   const { auto, manual } = reviewChecks(), lock = isSample || st === "final";
@@ -8575,7 +8633,7 @@ document.addEventListener("click", async e => {
     const p = newPeriodRec(cid, l, roll && roll.checked ? (periodsOf(cid)[0] || {}).id : null);
     wsSave(); openPeriod(p.id, "data"); toast(`${l} created. Import its trial balance.`);
   }
-  else if (act === "open") { if (curPeriod() && b.dataset.p === curPeriod().id) show(A.length ? "review" : "data"); else openPeriod(b.dataset.p); }
+  else if (act === "open") { if (curPeriod() && b.dataset.p === curPeriod().id) show(S.standalone?"appraisal":A.length ? "review" : "data"); else openPeriod(b.dataset.p); }
   else if (act === "del-period") {
     if (!armed(b, "Confirm delete")) return;
     const id = b.dataset.p, wasCur = curPeriod() && curPeriod().id === id, p = WS.periods.find(x => x.id === id);
@@ -8616,11 +8674,13 @@ function renderNav() {
   renderSaveChip();
 }
 function renderImportHead() {
+  // Distinguish a summary source from account-level imports.
   const p = curPeriod(), c = curClient();
-  $("imp-title").textContent = p ? "Import · " + p.label : "Import a trial balance";
+  $("imp-title").textContent = p ? "Import · " + p.label : "Import financial data";
   $("imp-sub").textContent = p ? `${c.name}. ${A.length ? `${A.length} accounts loaded. A new file replaces them; this period's adjustments, mappings and disclosures are kept.` : "No trial balance for this period yet."}` : "Example data is open.";
   $("imp-sample").hidden = !isSample;
   $("map-title").textContent = p ? "Map · " + p.label : "Account mapping";
+  stUpdate();
 }
 
 /* ---------- Full backup and restore: every client, period, mapping, disclosure, book and attached file ---------- */
@@ -8706,10 +8766,236 @@ async function renderRecovery() {
 }
 
 /* ---------- Views and events ---------- */
+// Statement import keeps reviewed lines separate from the general ledger.
+const stFields=[...PY_PL,...PY_BS];
+const stAlias={
+ rev:["sales","net sales","turnover","sales revenue","net revenue","revenue from contracts with customers"],
+ cos:["cost of goods sold","direct costs","cost of revenue","cost of services","cogs"],
+ staff:["personnel expenses","employee costs","salaries and wages","staff expenses","employee benefits expense"],
+ selling:["selling expenses","distribution costs","selling and distribution expenses"],
+ admin:["administrative expenses","administration expenses","general and administrative expenses","other operating expenses"],
+ dep:["depreciation expense","depreciation and amortisation","depreciation and amortization"],
+ oi:["other operating income"],fin:["interest expense","interest expenses","finance cost"],tax:["income tax expense","tax expense","corporate income tax"],
+ nca:["ppe","property plant equipment","fixed assets","net fixed assets"],inv:["inventory","stock"],rec:["accounts receivable","trade debtors"],oca:["prepayments","other receivables"],
+ cash:["cash and cash equivalents","cash at bank","bank and cash"],teq:["equity","shareholders equity","total shareholders equity","owners equity","total capital and reserves"],
+ ncl:["long term debt","long term loans","non current borrowings"],pay:["accounts payable","trade creditors"],ocl:["other payables","accrued expenses"]
+};
+const stNorm=s=>String(s).toLowerCase().replace(/['’]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
+function stMatch(label){
+ const n=stNorm(label);
+ return stFields.find(([k,l])=>[l,...stAlias[k]].some(x=>stNorm(x)===n))?.[0]||"";
+}
+function stNumber(x){
+ if(typeof x==="number") return Number.isFinite(x)?x:null;
+ let s=String(x??"").trim().replace(/[−]/g,"-");
+ if(/^\(.*\)$/.test(s)) s="-"+s.slice(1,-1).trim();
+ if(!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(s)) return null;
+ const n=Number(s.replace(/,/g,"")); return Number.isFinite(n)?n:null;
+}
+const stPrev=()=>$("st-prev").checked;
+let stSheets=[],stRows=[],stOwner="",stSource="",stTicket=0;
+const stKey=()=>curPeriod()?.id||"example";
+function stToggle(on){
+ $("stmt-entry").hidden=!on; $("st-trial").hidden=on;
+ $("src-fs").classList.toggle("primary",on); $("src-tb").classList.toggle("primary",!on);
+ if(on && stOwner!==stKey()) stReset();
+}
+function stReset(){
+ stOwner=stKey(); stTicket++; stSheets=[]; stRows=[]; stSource="";
+ $("st-name").value=curClient()?.name||""; $("st-date").value="";
+ $("st-cur").value=isSample?"RWF":S.currency; $("st-months").value=12;
+ $("st-prev").checked=false; $("st-unit").value="1"; $("st-type").selectedIndex=0;
+ $("st-clip").hidden=$("st-picker").hidden=true;
+ $("st-paste").value=""; $("st-result").textContent=$("st-msg").textContent="";
+ $("st-lines").innerHTML=[PY_PL,PY_BS].map((list,i)=>'<div style="min-width:0"><h3 style="margin:18px 0 8px">'+(i?"Balance sheet":"Profit or loss")+'</h3><table class="st"><thead><tr><th>Line</th><th>Current</th><th data-prior>Previous</th></tr></thead><tbody>'+list.map(([k,l])=>'<tr><td class="lbl" style="white-space:normal;width:40%">'+esc(l)+'</td>'+["c","p"].map(t=>'<td '+(t==="p"?"data-prior":"")+'><input class="cell-in" style="width:100%;min-width:0;text-align:right" inputmode="decimal" id="st-'+t+'-'+k+'" aria-label="'+(t==="p"?"Previous ":"Current ")+esc(l)+'"></td>').join("")+'</tr>').join("")+'</tbody></table></div>').join("");
+ stLayout();
+}
+function stLayout(){
+ $("st-lines").querySelectorAll("[data-prior]").forEach(el=>el.hidden=!stPrev());
+ $("st-old-box").hidden=!stPrev(); stPreview(); stCheck();
+}
+function stValues(t){
+ const data={scale:UNIT[$("st-unit").value].div};
+ let missing=0;
+ for(const [k] of stFields){
+   const el=$("st-"+t+"-"+k), n=stNumber(el.value);
+   const bad=n===null || Math.abs(n*data.scale)>Number.MAX_SAFE_INTEGER/20;
+   el.setAttribute("aria-invalid",bad&&!!el.value.trim()?"true":"false");
+   if(bad) missing++; else data[k]=n;
+ }
+ if(missing) return {error:missing+" missing or invalid amounts"};
+ const r=pyCompute(data);
+ if(!r.bsOk) return {error:"Enter a balance sheet with financial position figures."};
+ const diff=r.ta-r.tel;
+ return {data,r,error:Math.abs(diff)>0.00001?"Balance sheet difference "+diff.toLocaleString("en-US",{maximumFractionDigits:6}):""};
+}
+function stCheck(){
+ const sets=[stValues("c")]; if(stPrev()) sets.push(stValues("p"));
+ $("st-checks").innerHTML=sets.map(({data,r,error},i)=>'<p class="chip '+(error?"warn":"good")+'">'+(i?"Previous":"Current")+' · '+(r?'Profit '+rwf(r.np)+' · Assets '+rwf(r.ta)+' · ':'')+esc(error||"Balanced")+'</p>').join(" ");
+ $("st-result").textContent=""; return sets;
+}
+function stWorkbook(sheets){
+ stSheets=sheets; if(!sheets.length) throw Error("No readable worksheets.");
+ $("st-sheet").innerHTML=sheets.map(([name],i)=>'<option value="'+i+'">'+esc(name)+'</option>').join("");
+ $("st-picker").hidden=false; stSheet();
+}
+function stSheet(){
+ const rows=stSheets[+$("st-sheet").value][1]; stRows=rows;
+ const n=rows.reduce((mx,r)=>Math.max(mx,r.length),0);
+ const opts=Array.from({length:n},(_,i)=>'<option value="'+i+'">'+Xcol(i)+' · '+esc(String(rows[0]?.[i]??"").slice(0,26))+'</option>').join("");
+ for(const [i,k] of ["label","now","old"].entries()) {const el=$("st-"+k); el.innerHTML=opts;el.selectedIndex=i<n?i:-1;}
+ stPreview();
+}
+function Xcol(i){return (i>=26?Xcol(Math.floor(i/26)-1):"")+String.fromCharCode(65+i%26);}
+function stPreview(){
+ if($("st-picker").hidden) return;
+ const ix=["label","now",...(stPrev()?["old"]:[])].map(k=>$("st-"+k).selectedIndex);
+ const box=$("st-preview");$("st-apply").disabled=true;
+ if(ix.includes(-1)||new Set(ix).size!==ix.length){box.textContent="Select distinct columns for every period.";return;}
+ if(stRows.length>2000){box.textContent="Select up to 2,000 rows by pasting the relevant lines.";return;}
+ box.innerHTML='<table class="st"><thead><tr><th>Description</th><th>Current</th>'+(stPrev()?'<th>Previous</th>':'')+'<th>Report line</th><th>Flip sign</th></tr></thead><tbody>'+stRows.map((r,i)=>{
+  const label=String(r[ix[0]]??"").trim();if(!label)return "";
+  const match=stMatch(label);
+  return '<tr><td class="lbl">'+esc(label)+'</td>'+ix.slice(1).map(j=>'<td class="n">'+esc(String(r[j]??""))+'</td>').join("")+'<td><select aria-label="Map row '+(i+1)+'" data-strow="'+i+'"><option value="">Ignore</option>'+stFields.map(([k,l])=>'<option value="'+k+'" '+(k===match?"selected":"")+'>'+esc(l)+'</option>').join("")+'</select></td><td><input aria-label="Reverse row '+(i+1)+'" type="checkbox" id="st-rev-'+i+'"></td></tr>';
+ }).join("")+'</tbody></table>'; $("st-apply").disabled=false;
+}
+function stApply(){
+ const out={}, msg=$("st-msg");
+ for(const el of $("st-preview").querySelectorAll("[data-strow]")){
+  const k=el.value; if(!k) continue;
+  const i=+el.dataset.strow;
+  for(const [t,col] of (stPrev()?[["c","now"],["p","old"]]:[["c","now"]])){
+   const val=stNumber(stRows[i][$("st-"+col).selectedIndex]);
+   if(val===null){msg.textContent="Row "+(i+1)+" has a missing or invalid amount. Correct the source or ignore the row and enter it manually.";return;}
+   const id="st-"+t+"-"+k;out[id]=(out[id]||0)+val*($("st-rev-"+i).checked?-1:1);
+  }
+ }
+ const ids=Object.keys(out); if(!ids.length){msg.textContent="Select at least one report line.";return;}
+ const fp=JSON.stringify(out);
+ if(ids.some(id=>$(id).value!=="") && $("st-apply").dataset.arm!==fp){$("st-apply").dataset.arm=fp; msg.textContent="Some mapped lines already contain figures. Click Apply again to replace those lines only.";return;}
+ delete $("st-apply").dataset.arm;
+ for(const id of ids) $(id).value=String(+out[id].toFixed(8));
+ stSource="Mapped and reviewed";stCheck();
+ msg.textContent="Applied "+ids.length+" amounts. Select another sheet or review the figures below.";
+}
+
+function stLines(sets){
+ const signed=(r,k)=> k==="teq"?-r.eq:["rev","oi","ncl","pay","ocl"].includes(k)?-r[k]:r[k];
+ return stFields.map(([k,l])=>({code:"",name:k==="teq"?"Equity excluding period profit":l,cat:k==="teq"?"eq":k,cur:signed(sets[0].r,k),cmp:sets[1]?signed(sets[1].r,k):null,bud:null,opn:null,src:"statement"}));
+}
+function stSave(){
+ const sets=stCheck(), label=$("st-date").value, name=$("st-name").value.trim(), currency=$("st-cur").value.trim().toUpperCase(), months=Number($("st-months").value);
+ const error=s=>$("st-result").textContent=s;
+ if(!name||!label||!/^[A-Z]{3}$/.test(currency)||!Number.isInteger(months)||months<1||months>12) return error("Check company, period end, currency and months covered.");
+ if(stPrev()&&months!==12) return error("Only use a prior closing year for a full-year comparison.");
+ if(sets.some(x=>x.error)) return error("Complete and balance the statements before saving.");
+ const target=$("st-target").value;
+ const matches=WS.clients.filter(x=>sameName(x.name,name));
+ if(matches.length>1&&!sameName(curClient()?.name,name))return error("Open the correct client in Clients before saving.");
+ if(curPeriod()&&!persist()) return error("Back up your current period before continuing. Storage is unavailable.");
+ const c=sameName(curClient()?.name,name)?curClient():matches[0];
+ const prior=+label.slice(0,4)-1, mo=+label.slice(5,7);
+ const priorDate=isoOf(new Date(prior,mo-1,Math.min(+label.slice(8),new Date(prior,mo,0).getDate())));
+ const info={type:$("st-type").value,method:stSource||"Manual entry",sets:sets.map(x=>x.data)};
+ const settings={...blankSettings(c?.name||name),cur:label,cmp:stPrev()?priorDate:"Comparative",cmpOpen:stPrev(),months,currency,unit:$("st-unit").value,statement:info};
+ const rows=stLines(sets);
+ const prev=WS.cur, stamp=nowISO(),client=c||{id:wsId("c"),name,created:stamp};
+ let title=label+" · Statements",n=1;
+ while(WS.periods.some(x=>x.client===client.id&&x.label===title)) title=label+" · Statements "+(++n);
+ const p={id:wsId("p"),client:client.id,label:title,created:stamp,updated:stamp,n:rows.length,nAdj:0,nVer:0,status:"draft"};
+ const rv=blankReview(); rv.history.push({at:stamp,by:userName(),act:info.type,note:info.method+" · "+label});
+ if(!store.set(pdKey(p.id),{S:settings,A:rows,adj:[],rv})) return error("Could not save this period. Check browser storage.");
+ if(!c) WS.clients.push(client); WS.periods.push(p); WS.cur=p.id;
+ if(!wsSave()){WS.cur=prev;WS.periods.pop();if(!c)WS.clients.pop();return error("Could not save the client list. Check browser storage.");}
+ loadPeriodData(p.id); modelScen="base"; grid=null; $("colpick").hidden=true; $("paste").value="";
+ stOwner="";renderAll();show(target);toast("Statement draft saved. Review assumptions before sharing.");
+}
+function stLoadSaved(){
+ stToggle(true);stReset();
+ const data=S.statement;
+ $("st-name").value=S.company; $("st-date").value=S.cur; $("st-unit").value=S.unit;
+ $("st-type").value=data.type; $("st-cur").value=S.currency; $("st-months").value=S.months;
+ $("st-prev").checked=data.sets.length===2;
+ data.sets.forEach((v,i)=>stFields.forEach(([k])=>$("st-"+(i?"p":"c")+"-"+k).value=String(v[k]*v.scale/UNIT[S.unit].div)));
+ stLayout();$("st-msg").textContent="Loaded the reviewed figures. Saving creates a separate draft.";
+}
+$("src-fs").onclick=()=>stToggle(true);
+$("src-tb").onclick=()=>stToggle(false);
+$("st-reset").onclick=stReset;
+$("st-prev").onchange=stLayout;
+$("st-unit").onchange=stCheck;
+$("st-lines").oninput=stCheck;
+$("st-zero").onclick=()=>{for(const t of stPrev()?["c","p"]:["c"])for(const [k] of stFields){const el=$("st-"+t+"-"+k);if(!el.value.trim())el.value="0";}stCheck();};
+$("st-apply").onclick=stApply;
+$("st-save").onclick=stSave;
+$("st-paste-btn").onclick=()=>{$("st-clip").hidden=false;$("st-paste").focus();};
+$("st-read").onclick=()=>{const s=$("st-paste").value.trim();if(s)stWorkbook([["Pasted rows",s.includes("\t")?s.split(/\r?\n/).map(x=>x.split("\t")):parseCSV(s)]]);};
+$("st-sheet").onchange=stSheet;
+for(const k of ["label","now","old"]) $("st-"+k).onchange=stPreview;
+$("st-dismiss").onclick=()=>{$("st-picker").hidden=true;};
+$("st-file").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value="";
+ const ticket=++stTicket;
+ try{
+  let sheets;
+  if(/\.xlsx?$/i.test(file.name)){
+   const wb=XLSX.read(await file.arrayBuffer(),{type:"array",sheetRows:2001});
+   sheets=wb.SheetNames.map(name=>[name,XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:"",blankrows:false})]);
+  }else sheets=[[file.name,parseCSV(await file.text())]];
+  if(ticket===stTicket){stWorkbook(sheets);$("st-msg").textContent="Check mapped amounts against the source. Paste values for formulas with no saved result.";}
+ }catch(err){if(ticket===stTicket)$("st-msg").textContent="The file could not be read. Paste the financial statement rows instead.";}
+};
+$("st-template").onclick=()=>saveFile("Acivaz-statements.csv",new Blob([["Line,Current,Previous",...stFields.map(([,l])=>'"'+l+'",,')].join("\r\n")],{type:"text/csv"}));
+$("hm-statements").onclick=()=>{show("data");stToggle(true);};
+$("st-copy").onclick=stLoadSaved;
+function stUpdate(){
+ const p=curPeriod(), prior=stOwner;
+ if(prior!==stKey()) {
+  stReset();stToggle(!!S.statement);tbWorkbook=null;$("tb-sheet-box").hidden=true;
+  grid=null;$("colpick").hidden=true;$("paste").value="";
+ }
+ $("st-copy").hidden=!S.statement;
+ $("src-tb").hidden=!!S.statement;
+ if(S.standalone) $("imp-sub").textContent="This is a separate loan and project appraisal. Choose Financial statements to create a new reporting draft or use Clients for a new trial balance period.";
+ if(S.statement) {
+  stToggle(true);
+  $("imp-sub").textContent=S.company+" · "+S.statement.type+" · "+S.statement.method+". Load saved figures to revise them in a new draft. Use a new period to import a trial balance.";
+ }
+ const year=v=>String(v).match(/(?:19|20)\d{2}/)?.[0];
+ const mismatch=p&&year(p.label)&&year(S.cur)&&year(p.label)!==year(S.cur);
+ $("st-alert").hidden=!mismatch&&!S.statement;
+ $("st-alert").textContent=mismatch?"Check the dates before exporting. Workspace period "+p.label+" · Report figures "+S.cur+". Verify the period and current label in Import.":S.statement?S.statement.type+" · "+S.company+" · "+S.cur+" · Summary figures only. Check notes, debt, assumptions and disclosures before sharing.":"";
+}
+
+function stStandalone(){
+ const name=$("solo-name").value.trim(), label=$("solo-project").value.trim(), currency=$("solo-cur").value.trim().toUpperCase();
+ if(!name||!label||!/^[A-Z]{3}$/.test(currency))return toast("Enter a company, project and three-letter currency.");
+ if(curPeriod()&&!persist())return;
+ const c=WS.clients.find(x=>sameName(x.name,name));
+ const p=c?newPeriodRec(c.id,label):newClient(name,label);
+ if(!p||!wsSave()||!loadPeriodData(p.id))return toast("Could not open this project.");
+ S.cur=label;S.currency=currency;S.unit=$("solo-unit").value;S.standalone=true;
+ if(!persist())return;
+ $("solo-box").hidden=true;renderAll();show("appraisal");
+}
+$("solo-start").onclick=stStandalone;
+$("solo-btn").onclick=()=>{$("solo-box").hidden=!$("solo-box").hidden;if(!$("solo-box").hidden){$("solo-name").value=curClient()?.name||"";$("solo-project").value="";$("solo-project").focus();}};
+let tbWorkbook;
+function tbSheet(){
+ if(!tbWorkbook)return;
+ const name=tbWorkbook.SheetNames[+$("tb-sheet").value];
+ const rows=XLSX.utils.sheet_to_json(tbWorkbook.Sheets[name],{header:1,raw:true,defval:""}).filter(r=>r.some(c=>String(c).trim()!==""));
+ grid=null;$("colpick").hidden=true;
+ if(!rows.length)return toast("Choose a worksheet containing your trial balance.");
+ openColumnPicker(rows);
+}
+$("tb-sheet").onchange=tbSheet;
+
 const NEEDS_TB = ["pack", "fs", "review", "export", "map", "adjust", ...MODEL_VIEWS];
 function show(view) {
   if (view === "legal") view = "home"; // Legal papers are switched off for now
-  if (!A.length && NEEDS_TB.includes(view)) { if (show.cur !== "data") toast("Import a trial balance for this period first."); view = "data"; }
+  if(S.statement && ["map","adjust"].includes(view)){toast("Summary figures have no ledger. Load saved figures to revise the statements.");view="data";}
+  if (view!=="appraisal" && !A.length && NEEDS_TB.includes(view)) { if (show.cur !== "data") toast("Start with statements or a trial balance in Import."); view = "data"; }
   if (typeof track === "function" && show.last !== view) { show.last = view; try { track("view-" + view); } catch (e) {} }
   show.cur = view;
   syncReview();
@@ -8736,6 +9022,7 @@ function show(view) {
   if (view === "export") renderExport();
   renderNav();
   window.scrollTo({ top: 0 });
+  stUpdate();
 }
 function closeMenus(except) {
   document.querySelectorAll('.tab-parent[aria-expanded="true"]').forEach(b => { if (b === except) return; b.setAttribute("aria-expanded", "false"); $(b.getAttribute("aria-controls")).hidden = true; });
@@ -8843,7 +9130,7 @@ $("s-flip").addEventListener("change", () => {
 });
 document.addEventListener("click", e => {
   if (!e.target.closest("[data-flip-signs]")) return;
-  flipAllSigns(); autoMap(true); persist(); renderMapping(); renderPack();
+  if(S.statement)return; flipAllSigns(); autoMap(true); persist(); renderMapping(); renderPack();
   toast("Signs flipped. Revenue and costs now read the right way round.");
 });
 $("map").addEventListener("change", e => {
