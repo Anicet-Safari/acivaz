@@ -329,7 +329,7 @@ table.st td.heat { color: var(--ink); }
 table.st td.heat.hl { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 700; }
 table.st td.dim, table.st th.dim { color: var(--muted); }
 details.sched summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 6px; }
-.bk-nav { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.bk-nav { display: flex; flex-wrap: wrap; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); }
 .bk-nav button { flex: none; border: 0; border-bottom: 2px solid transparent; background: none; padding: 8px 12px 6px; cursor: pointer; color: var(--muted); font-weight: 500; white-space: nowrap; font-size: 14px; }
 .bk-nav button:hover { color: var(--ink); }
 .bk-nav button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
@@ -798,7 +798,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     </nav>
     <nav id="space-nav" aria-label="Workspace tasks" hidden>
       <button class="tab" id="tab-guide" data-view="guide">Overview</button>
-      <button class="tab" id="tab-books" data-view="books">Books & VAT</button>
+      <button class="tab" id="tab-books" data-view="books">Books</button>
+      <button class="tab" id="tab-tax" data-view="tax">Tax &amp; Compliance</button>
       <button class="tab" id="tab-data" data-view="data">Add financial data</button>
       <button class="tab" id="tab-map" data-view="map">Classify accounts<span class="count" id="unmapped-count" hidden></span></button>
       <button class="tab" id="tab-adjust" data-view="adjust">Adjustments<span class="count plain" id="adj-count" hidden></span></button>
@@ -1261,7 +1262,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         <button type="button" role="tab" data-act="bk-tab" data-bk="purchases">Purchases</button>
         <button type="button" role="tab" data-act="bk-tab" data-bk="bank">Bank</button>
         <button type="button" role="tab" data-act="bk-tab" data-bk="journal">All entries</button>
-        <button type="button" role="tab" data-act="bk-tab" data-bk="vat">VAT</button>
+<button type="button" role="tab" data-act="bk-tab" data-bk="tax">Tax &amp; Compliance</button><button type="button" role="tab" data-act="bk-tab" data-bk="vat">VAT</button><button type="button" role="tab" data-act="bk-tab" data-bk="payroll">Payroll</button><button type="button" role="tab" data-act="bk-tab" data-bk="history">History</button>
         <button type="button" role="tab" data-act="bk-tab" data-bk="reports">Reports</button>
         <button type="button" role="tab" data-act="bk-tab" data-bk="setup">Setup</button>
       </nav>
@@ -1498,7 +1499,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3>How the figures flow</h3>
             <figure class="m-fig"><div class="fig-box"><svg viewBox="0 0 960 450" role="img" aria-label="Figures flow from Books or an uploaded trial balance, through mapping, into the pack; the forecast starts from the pack and feeds the budget and valuation; all downloads are free" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12"><defs><marker id="mfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect x="20" y="30" width="160" height="100" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="56" font-weight="700" font-size="13" fill="var(--ink)">1 Books</text><text x="34" y="78" fill="var(--ink)">Invoices and bills</text><text x="34" y="97" fill="var(--ink)">Bank, MoMo, journals</text><text x="34" y="116" fill="var(--ink)">VAT and 28% tax</text><rect x="20" y="170" width="160" height="80" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="196" font-weight="700" font-size="13" fill="var(--ink)">2 Data</text><text x="34" y="218" fill="var(--ink)">Trial balance file</text><text x="34" y="237" fill="var(--ink)">Excel or CSV</text><rect x="260" y="90" width="140" height="100" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="274" y="116" font-weight="700" font-size="13" fill="var(--ink)">Trial balance</text><text x="274" y="138" fill="var(--ink)">This period</text><text x="274" y="157" fill="var(--ink)">Comparative</text><text x="274" y="176" fill="var(--ink)">Opening</text><rect x="440" y="105" width="120" height="70" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="454" y="131" font-weight="700" font-size="13" fill="var(--ink)">3 Mapping</text><text x="454" y="153" fill="var(--ink)">Account to line</text><rect x="600" y="30" width="170" height="190" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="614" y="56" font-weight="700" font-size="13" fill="var(--ink)">4–5 Reports</text><text x="614" y="78" fill="var(--ink)">Profit or loss</text><text x="614" y="97" fill="var(--ink)">Financial position</text><text x="614" y="116" fill="var(--ink)">Cash flows</text><text x="614" y="135" fill="var(--ink)">Notes</text><text x="614" y="154" fill="var(--ink)">Ratios</text><text x="614" y="173" fill="var(--ink)">Charts</text><text x="614" y="192" fill="var(--ink)">Commentary</text><rect x="420" y="270" width="170" height="70" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="434" y="296" font-weight="700" font-size="13" fill="var(--ink)">6 Forecast</text><text x="434" y="318" fill="var(--ink)">3 years, 3 scenarios</text><rect x="630" y="270" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="296" font-weight="700" font-size="13" fill="var(--ink)">7 Budget</text><text x="644" y="318" fill="var(--ink)">Year 1 by month</text><rect x="630" y="342" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="368" font-weight="700" font-size="13" fill="var(--ink)">8 Valuation</text><text x="644" y="390" fill="var(--ink)">DCF, sensitivity</text><rect x="420" y="370" width="170" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="434" y="396" font-weight="700" font-size="13" fill="var(--ink)">9 Loans and projects</text><text x="434" y="418" fill="var(--ink)">Own inputs</text><rect x="820" y="30" width="120" height="400" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="834" y="56" font-weight="700" font-size="13" fill="var(--ink)">Downloads</text><text x="834" y="78" fill="var(--ink)">PDF and Excel</text><text x="834" y="97" fill="var(--ink)"></text><text x="834" y="116" fill="var(--ink)">PowerPoint</text><text x="834" y="135" fill="var(--ink)">Free downloads</text><text x="834" y="154" fill="var(--ink)"></text><text x="834" y="173" fill="var(--ink)"></text><text x="834" y="192" fill="var(--ink)">Backups are</text><text x="834" y="211" fill="var(--ink)">always free</text><path d="M180 80 H220 V120 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="72" text-anchor="start" font-size="11" fill="var(--muted)">Build pack</text><path d="M180 210 H220 V155 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="226" text-anchor="start" font-size="11" fill="var(--muted)">Upload</text><path d="M400 140 H439" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M560 140 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M770 90 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M685 220 V245 H505 V269" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="595" y="239" text-anchor="middle" font-size="11" fill="var(--muted)">Actuals, annualised</text><path d="M590 298 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 322 H610 V370 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 298 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 370 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 412 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/></svg></div>
               <figcaption>Figures come from statements, books or an uploaded trial balance. Mapping places each account on a line of the pack. The forecast starts from the pack's actuals, scaled to a full year, and feeds the budget and valuation. Loans and projects use their own inputs. PDF, Excel and PowerPoint downloads are free.</figcaption></figure>
-            <p>Choose <strong>Add financial data</strong> to import a trial balance or statements. In Accounting, choose <strong>Books &amp; VAT</strong> to keep transaction records. Check the company selected in Books before generating financial reports.</p>
+            <p>Choose <strong>Add financial data</strong> to import a trial balance or statements. In Accounting, choose <strong>Books</strong> to keep transaction records. Check the company selected in Books before generating financial reports.</p>
             <p>Both ways open on example data, a fictional bakery and Acivaz Ltd with illustrative figures, so you can see every screen working before you enter your own figures.</p>
             <div class="m-tip"><strong>Your data stays on your device.</strong> Files you load and books you keep are processed in your browser and never uploaded. The flip side is that clearing your browser data erases them, so back up your books regularly (see <button class="linkish" type="button" data-jump="m-books-backup">Backup and restore</button>).</div>
           </section>
@@ -2384,7 +2385,7 @@ function persist() {
   const p = curPeriod();
   if (!p) return true;
   const c = clientOf(p);
-  if (c && S.company && c.name !== S.company) c.name = S.company;
+  if(c && S.company!==c.name && !changeCompanyName(c,String(S.company||"").trim())){S.company=c.name;$("s-company").value=c.name;toast("Check the company name in Companies & projects.");}
   p.updated = nowISO(); p.n = A.length; p.nAdj = ADJ.length; p.status = effStatus(); p.nVer = (RV.versions || []).length;
   const ok = store.set(pdKey(p.id), { S, A, adj: ADJ, rv: RV });
   wsSave();
@@ -2393,9 +2394,9 @@ function persist() {
 }
 function loadPeriodData(id) {
   const p = WS.periods.find(x => x.id === id); if (!p) return false;
-  const d = store.get(pdKey(id)) || {}, c = clientOf(p);
+  const d = store.get(pdKey(id)) || {}, c = clientOf(p); if(c?.archived)return false;
   S = { ...blankSettings(c ? c.name : ""), ...(d.S || {}) };
-  if (c && !S.company) S.company = c.name;
+  if(c)S.company=c.name;
   A = Array.isArray(d.A) ? d.A.map(a => ({ opn: null, ...a })) : [];
   ADJ = Array.isArray(d.adj) ? d.adj : [];
   RV = { ...blankReview(), ...(d.rv || {}) };
@@ -2456,11 +2457,11 @@ function ensureWorkingPeriod(name, label) {
   return p;
 }
 /* Books send their figures to the matching client: the open period if it is that client's, otherwise a period of that name */
-function periodForBooks(name, label) {
+function periodForBooks(name, label, cid) {
   const c0 = curClient();
-  if (c0 && sameName(c0.name, name) && sameName(curPeriod().label,label) && !S.statement && !S.standalone && !ADJ.length && RV.status==="draft" && !RV.versions?.length && (!A.length || A.every(a=>a.src==="books"))) return curPeriod();
+  if (c0 && (!cid||c0.id===cid) && sameName(c0.name, name) && sameName(curPeriod().label,label) && !S.statement && !S.standalone && !ADJ.length && RV.status==="draft" && !RV.versions?.length && (!A.length || A.every(a=>a.src==="books"))) return curPeriod();
   if (curPeriod()) persist();
-  let c = WS.clients.find(x => sameName(x.name, name)), p;
+  let c=cid?WS.clients.find(x=>x.id===cid):WS.clients.find(x=>!x.archived&&sameName(x.name,name)),p;
   if (c) p = periodsOf(c.id).find(x => sameName(x.label,label) && !x.n && !x.nAdj && !x.nVer && !store.get(pdKey(x.id))?.S?.standalone) || newPeriodRec(c.id, label, (periodsOf(c.id)[0] || {}).id);
   else p = newClient(name, label);
   wsSave(); loadPeriodData(p.id); wsSave();
@@ -5835,6 +5836,7 @@ function useColumns() {
   if (real(cols.bud)) S.bud = hdr(cols.bud);
   if (real(cols.opn)) S.opn = hdr(cols.opn);
   const wasSample = isSample;
+  if(!curPeriod()&&WS.clients.some(c=>sameName(c.name,S.company)))return toast("Open or restore the existing company before importing.");
   if (wasSample) { S.policies = null; S.model = null; }
   ensureWorkingPeriod(S.company, $("s-period").value.trim() || S.cur);
   if (wasSample && $("s-period").value.trim()) curPeriod().label = $("s-period").value.trim();
@@ -6151,7 +6153,7 @@ function vatSaveJournal(b,t) {
   const ps=postings(t,b);
   if (ps.some(p=>!acctOf(b,p.code)) || ps.reduce((s,p)=>s+p.v,0)!==0) return toast("Check VAT ledger accounts first.");
   const old=b.changedAt;
-  b.txns.push(t); b.txns.sort(byDate); b.changedAt=new Date().toISOString();
+  txAudit(b,"VAT journal",null,t);  b.txns.push(t); b.txns.sort(byDate); b.changedAt=new Date().toISOString();
   if (!bkWrite()) {b.txns=b.txns.filter(x=>x!==t); b.changedAt=old; return;}
   renderBooks(); toast("VAT journal recorded in Books.");
 }
@@ -6329,19 +6331,23 @@ function renderBooks() {
   $("bk-title").textContent = b.name;
   $("brand-co").textContent = b.name;
   $("bk-sub").textContent = `Financial year starts ${MONTHS[b.fyStart - 1]} · books from ${niceISO(b.start)} · ${b.vatReg ? "VAT registered" : "Not registered for VAT"} · amounts in ${b.currency}`;
-  $("bk-company").innerHTML = BK.books.map(x => `<option value="${x.id}" ${x.id === b.id ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+  $("bk-company").innerHTML = '<option value="" '+(b.example?"selected":"")+'>Example books</option>'+WS.clients.filter(x=>!x.archived).map(x => `<option value="${esc(x.id)}" ${x.bookId===b.id?"selected":""}>${esc(x.name)}</option>`).join("");
+  const taxMode=["tax","vat","payroll"].includes(bkView);
+  $("tab-"+(taxMode?"tax":"books")).setAttribute("aria-current","page");$("tab-"+(taxMode?"books":"tax")).removeAttribute("aria-current");
+  document.querySelectorAll("#bk-nav [data-bk]").forEach(x=>{x.hidden=taxMode?!["tax","vat","payroll","history","setup","overview"].includes(x.dataset.bk):["vat","payroll"].includes(x.dataset.bk);if(x.dataset.bk==="overview")x.textContent=taxMode?"Back to Books":"Overview";});
   document.querySelectorAll("#bk-nav [data-bk]").forEach(x => x.setAttribute("aria-selected", x.dataset.bk === bkView));
   const all = tbAt(b, "9999-12-31"), sum = Object.values(all).reduce((s, v) => s + v, 0), obe = all[roleCode(b, "obe")] || 0;
   const chips = [Math.abs(sum) < 1 ? `<span class="chip good">Debits equal credits</span>` : `<span class="chip bad">Books out by ${rwf(sum)}</span>`];
   chips.push(...bkTaxChips(b));
+  if(b.needsSetup)chips.push('<button class="btn small" data-act="bk-tab" data-bk="setup">Confirm start date, currency and tax settings</button>');
   if (Math.abs(obe) >= 1) chips.push(`<span class="chip warn">Opening balances: ${rwf(Math.abs(obe))} still to explain <button class="linkish" type="button" data-act="bk-tab" data-bk="setup">Check</button></span>`);
   if (b.example) chips.push(`<span class="chip plain">Example data</span>`);
   else if (!b.lastBackup) chips.push(b.txns.length ? `<span class="chip warn">Not backed up yet <button class="linkish" type="button" data-act="backup">Back up now</button></span>` : `<span class="chip plain">No entries yet</span>`);
   else if (b.changedAt && b.changedAt > b.lastBackup) chips.push(`<span class="chip warn">Changes since your backup on ${niceISO(b.lastBackup.slice(0, 10))} <button class="linkish" type="button" data-act="backup">Back up now</button></span>`);
   else chips.push(`<span class="chip good">Backed up ${niceISO(b.lastBackup.slice(0, 10))}</span>`);
   $("bk-checks").innerHTML = chips.join("");
-  const views = { overview: bkOverview, dashboard: bkDashboard, sales: x => bkDocs(x, "invoice"), purchases: x => bkDocs(x, "bill"), bank: bkBankView, journal: bkJournal, vat: bkVatView, reports: bkReports, setup: bkSetup };
-  $("bk-body").innerHTML = (views[bkView] || bkOverview)(b);
+  const views = { tax:taxDashboard,payroll:payrollView,history:auditView,overview: bkOverview, dashboard: bkDashboard, sales: x => bkDocs(x, "invoice"), purchases: x => bkDocs(x, "bill"), bank: bkBankView, journal: bkJournal, vat: bkVatView, reports: bkReports, setup: bkSetup };
+  $("bk-body").innerHTML = '<div id="correction"></div>'+(views[bkView] || bkOverview)(b);
 }
 /* Books dashboard and VAT and tax tracker */
 function bkMonthList(fs, d) {
@@ -6575,7 +6581,7 @@ function bkDocs(b, kind) {
   const outT = list.reduce((s, o) => s + Math.max(0, o.out), 0);
   let h = `<div class="panel"><div class="panel-head"><h3>${isInv ? "Sales invoices" : "Supplier bills"}</h3><div class="actions"><button class="btn small primary" type="button" data-act="new" data-kind="${kind}">${isInv ? "New sales invoice" : "New supplier bill"}</button><button class="btn small" type="button" data-act="new" data-kind="${isInv ? "receipt" : "billpay"}">${isInv ? "Payment received" : "Pay a bill"}</button></div></div>`;
   h += `<div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Number</th><th>${who}</th><th>Due</th><th class="n">Total</th><th class="n">Outstanding</th><th>Status</th><th></th></tr></thead><tbody>` +
-    (list.map(o => `<tr><td>${niceISO(o.t.date)}</td><td>${esc(o.t.ref || "")}${o.t.opening ? ` <span class="muted">(at start)</span>` : ""}</td><td class="lbl">${esc(o.t.contact || "")}</td><td>${niceISO(o.t.due)}</td><td class="n">${rwf(o.gross)}</td><td class="n">${o.out > 0 ? rwf(o.out) : "–"}</td><td><span class="chip ${cls[o.status]}">${o.status}</span></td><td><div class="row-actions">${o.out > 0 ? `<button class="btn tiny" type="button" data-act="pay" data-id="${o.t.id}">${isInv ? "Receive" : "Pay"}</button>` : ""}<button class="btn tiny" type="button" data-act="edit" data-id="${o.t.id}">Edit</button><button class="btn tiny" type="button" data-act="del" data-id="${o.t.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="8" class="muted">None yet.</td></tr>`) +
+    (list.map(o => `<tr><td>${niceISO(o.t.date)}</td><td>${esc(o.t.ref || "")}${o.t.opening ? ` <span class="muted">(at start)</span>` : ""}</td><td class="lbl">${esc(o.t.contact || "")}</td><td>${niceISO(o.t.due)}</td><td class="n">${rwf(o.gross)}</td><td class="n">${o.out > 0 ? rwf(o.out) : "–"}</td><td><span class="chip ${cls[o.status]}">${o.status}</span></td><td><div class="row-actions">${o.out > 0 ? `<button class="btn tiny" type="button" data-act="pay" data-id="${o.t.id}">${isInv ? "Receive" : "Pay"}</button>` : ""}<button class="btn tiny" type="button" data-act="edit" data-id="${o.t.id}">Edit</button><button class="btn tiny" type="button" data-act="del" data-id="${o.t.id}">Void</button>${b.txns.filter(x=>x.inv===o.t.id).map(x=>`<button class="btn tiny" data-act="del" data-id="${esc(x.id)}">Undo payment · ${niceISO(x.date)} · ${rwf(x.amount)}</button>`).join("")}</div></td></tr>`).join("") || `<tr><td colspan="8" class="muted">None yet.</td></tr>`) +
     `<tr class="total"><td colspan="5" class="lbl">Total outstanding</td><td class="n">${rwf(outT)}</td><td colspan="2"></td></tr></tbody></table></div></div>`;
   h += `<div class="panel"><div class="panel-head"><h3>${isInv ? "What customers owe, by age" : "What you owe suppliers, by age"}</h3>${asAtField("As at")}</div>${ageingTable(openItems(b, kind, bkAsAt), who)}</div>`;
   return h;
@@ -6610,7 +6616,7 @@ function bkBankView(b) {
 function bkJournal(b) {
   const all = b.txns.filter(t => !bkJFilter || t.kind === bkJFilter).slice().sort((x, y) => byDate(y, x)), rows = bkJAll ? all : all.slice(0, 150);
   let h = `<div class="panel"><div class="panel-head"><h3>All entries</h3><div class="actions"><select id="bk-jfilter" class="bk-select" aria-label="Show entries of type"><option value="">All types</option>${Object.entries(KIND_LABEL).map(([k, l]) => `<option value="${k}" ${bkJFilter === k ? "selected" : ""}>${l}</option>`).join("")}</select><button class="btn small primary" type="button" data-act="new" data-kind="journal">Journal entry</button></div></div>`;
-  h += `<div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Details</th><th class="n">Amount</th><th></th></tr></thead><tbody>${rows.map(t => `<tr><td>${niceISO(t.date)}</td><td>${KIND_LABEL[t.kind]}</td><td>${esc(t.ref || "")}</td><td class="lbl">${esc(txnDesc(t, b))}</td><td class="n">${rwf(txnTotals(t, b).gross)}</td><td><div class="row-actions"><button class="btn tiny" type="button" data-act="edit" data-id="${t.id}">Edit</button><button class="btn tiny" type="button" data-act="del" data-id="${t.id}">Delete</button></div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No entries.</td></tr>`}</tbody></table></div>`;
+  h += `<div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Details</th><th class="n">Amount</th><th></th></tr></thead><tbody>${rows.map(t => `<tr><td>${niceISO(t.date)}</td><td>${KIND_LABEL[t.kind]}</td><td>${esc(t.ref || "")}</td><td class="lbl">${esc(txnDesc(t, b))}</td><td class="n">${rwf(txnTotals(t, b).gross)}</td><td><div class="row-actions"><button class="btn tiny" type="button" data-act="edit" data-id="${t.id}">Edit</button><button class="btn tiny" type="button" data-act="del" data-id="${t.id}">${t.inv?"Undo payment":"Void"}</button>${t.kind==="journal"?`<button class="btn tiny" data-act="reverse-journal" data-id="${esc(t.id)}">Reverse</button>`:""}</div></td></tr>`).join("") || `<tr><td colspan="6" class="muted">No entries.</td></tr>`}</tbody></table></div>`;
   if (all.length > rows.length) h += `<div class="actions" style="margin-top:8px"><button class="btn small" type="button" data-act="j-all">Show all ${all.length} entries</button></div>`;
   return h + `</div>`;
 }
@@ -6731,7 +6737,7 @@ function bkSetup(b) {
   }
   const obe = tbAt(b, "9999-12-31")[roleCode(b, "obe")] || 0;
   h += `<div class="grid-2"><div class="panel"><div class="panel-head"><h3>Company</h3></div><div class="fgrid">
-   <div style="grid-column:1/-1"><label for="bk-s-name">Company name</label><input id="bk-s-name" type="text" value="${esc(b.name)}"></div>
+   <div style="grid-column:1/-1"><label for="bk-s-name">Company name</label><input id="bk-s-name" ${b.example?"readonly":""} type="text" value="${esc(b.name)}"></div>
    <div><label for="bk-s-fy">Financial year starts in</label><select id="bk-s-fy">${MONTHS.map((m, i) => `<option value="${i + 1}" ${b.fyStart === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select></div>
    <div><label for="bk-s-start">Books start on</label><input id="bk-s-start" type="date" value="${b.start}"></div>
    <div><label for="bk-s-prefix">Invoice number prefix</label><input id="bk-s-prefix" type="text" value="${esc(b.invPrefix)}"></div>
@@ -6741,7 +6747,7 @@ function bkSetup(b) {
    <div class="fgrid" style="margin-top:12px">
     <div><label for="bk-s-taxreg">Income tax regime</label><select id="bk-s-taxreg"><option value="real" ${b.taxReg !== "flat" ? "selected" : ""}>Tax on profit</option><option value="flat" ${b.taxReg === "flat" ? "selected" : ""}>Small business flat rate</option></select></div>
     <div><label for="bk-s-cit">Tax rate on profit (%)</label><input id="bk-s-cit" type="number" min="0" max="100" step="0.5" value="${bkCitPct(b)}"></div>
-    <div><label for="bk-s-vatfreq">VAT and PAYE returns</label><select id="bk-s-vatfreq"><option value="auto" ${!b.vatFreq ? "selected" : ""}>By turnover: now ${bkVatFreq(b) === "q" ? "quarterly" : "monthly"}</option><option value="m" ${b.vatFreq === "m" ? "selected" : ""}>Monthly</option><option value="q" ${b.vatFreq === "q" ? "selected" : ""}>Quarterly</option></select></div></div>
+    <div><label for="bk-s-vatfreq">VAT returns</label><select id="bk-s-vatfreq"><option value="auto" ${!b.vatFreq ? "selected" : ""}>By turnover: now ${bkVatFreq(b) === "q" ? "quarterly" : "monthly"}</option><option value="m" ${b.vatFreq === "m" ? "selected" : ""}>Monthly</option><option value="q" ${b.vatFreq === "q" ? "selected" : ""}>Quarterly</option></select></div></div>
    <p class="help" style="margin-top:8px">28% is the standard rate. Some entities pay less, for example 0% for approved microfinance institutions and cooperatives, 20% or 25% for newly listed companies, and 3% or 15% under investment incentives. Businesses with turnover up to RWF 20 million may pay the flat rate instead; choosing tax on profit binds for three years. Businesses with turnover up to RWF 200 million declare VAT and PAYE quarterly, or monthly if they choose.</p>
    <div class="actions" style="margin-top:12px"><button class="btn primary small" type="button" data-act="save-settings">Save company settings</button></div></div>`;
   const op = b.txns.find(t => t.kind === "opening"), oinv = b.txns.filter(t => t.opening && t.kind === "invoice").length, obill = b.txns.filter(t => t.opening && t.kind === "bill").length;
@@ -6759,7 +6765,7 @@ function bkSetup(b) {
    <div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="add-sector">Add sector accounts</button></div>
    <p class="help" style="margin-top:6px">Accounts the company already has, by name, are skipped. If a code is taken by a different account, the new one gets the next free code. Nothing is overwritten.</p></div>`;
   h += `<div class="grid-2"><div class="panel"><div class="panel-head"><h3>Backup</h3></div><p class="help">Your books are kept in this browser only. Clearing browser data erases them. Back up after each session and keep the file somewhere safe, such as Google Drive or your email. A backup includes every company.</p><div class="actions" style="margin-top:10px"><button class="btn small primary" type="button" data-act="backup">Back up now</button><label class="btn small" for="bk-restore-file">Restore from a backup</label></div><p class="help" style="margin-top:8px">${b.lastBackup ? "Last backed up " + esc(new Date(b.lastBackup).toLocaleString("en-GB")) : "Not backed up yet."}</p></div>
-   <div class="panel"><div class="panel-head"><h3>Delete this company</h3></div><p class="help">Removes ${esc(b.name)} and all its entries from this browser. Back up first if you might need them.</p><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="del-company">Delete company</button></div></div></div>`;
+   <div class="panel"><button class="btn" data-goto="clients">Manage or archive company</button></div></div>`;
   return h;
 }
 
@@ -6863,7 +6869,9 @@ function saveForm() {
     if (!name) return err("Give the company a name.");
     if (!isISO(F.start)) return err("Choose the date the books start.");
     const nb = newBook(name, { fyStart: +F.fyStart || 1, start: F.start, vatReg: !!F.vatReg, sector: F.sector || "general" });
-    BK.books.push(nb); BK.cur = nb.id; bkWrite(); closeForm();
+    if(WS.clients.some(c=>sameName(c.name,name))||BK.books.some(x=>sameName(x.name,name)))return err("Company already exists. Open or restore it in Companies & projects.");
+    BK.books.push(nb);if(!bkWrite()){BK.books.pop();return false;}
+    const client=clientOf(newClient(name,"First period"));client.bookId=nb.id;if(!wsSave())return false;closeForm();selectRegistered(client);
     bkView = "setup"; bkBank = null; bkLedger = null; renderBooks(); toast(`${name} created. Enter its opening balances next.`);
     return true;
   }
@@ -6912,6 +6920,7 @@ function saveForm() {
     else { if (!ls.length) return err("Enter at least one balance."); const ex = b.txns.find(x => x.kind === "opening" && x.id !== t.id); if (ex) t.id = ex.id; t.date = addDays(b.start, -1); }
     t.lines = ls;
   }
+  if(F.id&&protectedEntry(b,b.txns.find(x=>x.id===F.id)))return err("Protected entry. Review History.");
   const vatError=vatCheckDoc(b,t);
   if(vatError) return err(vatError);
   if(F.vatPayment){
@@ -6921,19 +6930,12 @@ function saveForm() {
   if(postings(t,b).reduce((s,p)=>s+p.v,0)!==0) return err("Entry does not balance. Review accounts and amounts.");
   if (k === "invoice" && !openItem && !F.id && t.ref === b.invPrefix + pad4(b.nextInv)) b.nextInv++;
   const i = b.txns.findIndex(x => x.id === t.id);
+  const preSave=JSON.stringify(b);
+  txAudit(b,i>=0?"Edit":"Create",b.txns[i],t);
   if (i >= 0) b.txns[i] = t; else b.txns.push(t);
   b.txns.sort(byDate);
-  bkSave(); closeForm(); renderBooks(); toast(`${KIND_LABEL[k]} saved.`);
+  b.changedAt=nowISO();if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(preSave);return false;} closeForm(); renderBooks(); toast(`${KIND_LABEL[k]} saved.`);
   return true;
-}
-function bkDelete(id) {
-  const b = book(), t = b.txns.find(x => x.id === id);
-  if (!t) return;
-  if(vatLocked(b,t)) return toast("This VAT entry is locked.");
-  if ((t.kind === "invoice" || t.kind === "bill") && b.txns.some(x => x.inv === id)) { toast("Delete the payments recorded against this first."); return; }
-  b.txns = b.txns.filter(x => x.id !== id);
-  for (const key of Object.keys(b.recon)) if (key.startsWith(id + "|")) delete b.recon[key];
-  bkSave(); renderBooks(); toast(`${KIND_LABEL[t.kind]} deleted.`);
 }
 function bkSaveSettings() {
   const b = book(), name = $("bk-s-name").value.trim(), start = $("bk-s-start").value;
@@ -6941,8 +6943,8 @@ function bkSaveSettings() {
   if (!isISO(start)) { toast("Choose the date the books start."); return; }
   if (b.txns.some(t => t.date < start && t.kind !== "opening" && !t.opening)) { toast(`Some entries are dated before ${niceISO(start)}. Move them first, or choose an earlier start date.`); return; }
   if(b.vatReg && !$("bk-s-vat").checked && b.txns.some(t=>t.vatClose || t.lines?.some(l=>l.vat==="S"))) return toast("Keep VAT enabled for historical VAT transactions.");
-  b.name = name; b.fyStart = +$("bk-s-fy").value || 1;
-  if (start !== b.start) { b.start = start; const op = b.txns.find(t => t.kind === "opening"); if (op) op.date = addDays(start, -1); }
+  if(!b.example && name!==b.name && !changeCompanyName(ownerOf(b),name))return toast("Choose a unique company name.");b.needsSetup=false; b.fyStart = +$("bk-s-fy").value || 1;
+  if (start !== b.start) { b.start = start; const op = b.txns.find(t => t.kind === "opening"); if(op){const before={...op};op.date=addDays(start,-1);txAudit(b,"Move opening date",before,op);} }
   b.invPrefix = $("bk-s-prefix").value;
   b.nextInv = Math.max(1, parseInt($("bk-s-next").value, 10) || 1);
   b.currency = ($("bk-s-cur").value.trim() || "RWF").toUpperCase();
@@ -6992,6 +6994,7 @@ async function bkExportXLSX() {
     add([["","Net base","VAT"],["Standard sales",v.sS,v.oV],["Zero-rated sales",v.sZ,0],["Exempt sales",v.sE,0],["Standard purchases",v.pS,v.charged],["Zero-rated purchases",v.pZ,0],["Exempt purchases",v.pE,0],["Pending","",v.pending],["Non-recoverable","",v.cost],["Released","",v.released],["Denied after review","",v.denied],["Eligible input VAT","",v.iV],["Previous credit","",rec.credit],["Paid during period","",rec.paid],["VAT control at period end","",rec.control],xr("total",[rec.net<0?"Credit carried forward":"Return payable","",Math.abs(rec.net)])],"VAT summary",[38,20,18],{period:p.from+" to "+p.to,desc:rec.closed?"Confirmed in Books":"Review before filing"});
     add([["Date","Reference","Party","Evidence","Type","Net","VAT","Eligible","Pending","Cost"],...v.rows.map(x=>[x.t.date,x.t.ref||"",x.t.contact||"",x.t.ebm||"",x.sale?"Sale "+x.s.code:x.s.code==="S"?vatModes[x.mode]:"Purchase "+x.s.code,x.s.net,x.s.vat,x.claim||0,x.pending||0,x.cost||0]),...v.releases.map(t=>[t.date,t.memo,"",t.ref,"Released",0,0,t.vatRelease.amount,-t.vatRelease.amount-(t.vatRelease.cost||0),t.vatRelease.cost||0])],"VAT details",[14,20,26,20,26,16,16,16,16,16],{period:p.from+" to "+p.to,desc:"Supporting documents and eligibility"});
   }
+  add([["Obligation","Code","Balance","Review date"],...fiscalRows(b,d)],"Tax balances",[34,14,20,28],{desc:"Ledger balances and indicative review dates"});
   add([["Code", "Name", "Line in the reports"]].concat(b.accounts.map(a => [a.code, a.name, catLabel(a.cat)])), "Accounts", [10, 40, 30], { unit: "", desc: "Chart of accounts" });
   const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
   await saveFile(`${b.name.replace(/[^\w\- ]+/g, "").trim()} - books to ${d}.xlsx`, new Blob([buf]));
@@ -7005,8 +7008,8 @@ function sendBooksToPack() {
   const rows = b.accounts.filter(a => [cur, cmp, opn].some(x => x && Math.abs(x[a.code] || 0) >= 1)).map(a => ({ code: a.code, name: a.name, cur: cur[a.code] || 0, cmp: cmp ? cmp[a.code] || 0 : null, bud: null, opn: opn ? opn[a.code] || 0 : null, cat: a.cat, src: "books" }));
   if (!rows.length) { toast("There are no entries to build a pack from yet."); return; }
   const rev = -sumWhere(b, cur, a => a.cat === "rev");
-  const keepPdf = S ? S.pdfModel : undefined, coName = b.name.replace(/\s*\(example\)\s*$/i, "");
-  periodForBooks(coName, `${MONTHS[m - 1]} ${y} YTD`);
+  const keepPdf=S?.pdfModel,coName=b.name; if(b.example&&WS.clients.some(c=>sameName(c.name,b.name)&&(!c.demoLedger||c.archived)))return toast("Restore or rename the matching company before using the example.");
+  periodForBooks(coName, `${MONTHS[m - 1]} ${y} YTD`,ownerOf(b)?.id); if(b.example&&curClient())curClient().demoLedger=true;
   A = rows;
   S = { ...SAMPLE_SETTINGS, company: coName, cur: `${MONTHS[m - 1]} ${y} YTD`, cmp: `${MONTHS[m - 1]} ${y - 1} YTD`, bud: "Budget", opn: `Opening ${niceISO(fs)}`, months: Math.min(12, Math.max(1, months)), unit: Math.abs(rev) >= 2e7 ? "m" : "k", currency: b.currency, flip: false, cmpOpen: false, policies: null, model: null, pdfModel: keepPdf, taxRate: bkCitPct(b) };
   isSample = false; compareTo = "cmp"; $("commentary").value = "";
@@ -7022,19 +7025,19 @@ $("view-books").addEventListener("click", e => {
   if (!a || a.disabled) return;
   const b = book(), act = a.dataset.act, id = a.dataset.id;
   if (act === "bk-tab") { bkView = a.dataset.bk; bkJAll = false; renderBooks(); window.scrollTo({ top: 0 }); }
+  else if(act?.startsWith("fiscal-"))fiscalAction(b,a,act);
   else if (act === "new") openForm(a.dataset.kind);
   else if (act === "new-open-item") openForm(a.dataset.kind, { opening: true });
   else if (act === "new-company") openForm("company");
-  else if (act === "edit") { const t = b.txns.find(x => x.id === id); if(vatLocked(b,t)) return toast("This VAT entry is locked."); if (t) openForm(t.kind, t); }
+  else if (act === "edit") { const t = b.txns.find(x => x.id === id); if(protectedEntry(b,t)||t?.payrollKey) return toast("Protected entry. Review History or reverse the payroll journal."); if (t) openForm(t.kind, t); }
   else if (act === "pay") {
     const t = b.txns.find(x => x.id === id); if (!t) return;
     const o = openItems(b, t.kind, "9999-12-31").find(x => x.t.id === id);
     openForm(t.kind === "invoice" ? "receipt" : "billpay", { contact: t.contact, inv: t.id, amount: o ? o.out : "" });
   }
-  else if (act === "del") {
-    if (a.dataset.armed) bkDelete(id);
-    else { a.dataset.armed = "1"; a.textContent = "Confirm"; a.classList.add("danger"); setTimeout(() => { if (a.isConnected) { delete a.dataset.armed; a.textContent = "Delete"; a.classList.remove("danger"); } }, 4000); }
-  }
+  else if(act==="del"||act==="reverse-journal")correctionPanel(b,a,id);
+  else if(act==="confirm-void"||act==="confirm-reverse")correctEntry(b,id,act==="confirm-reverse");
+  else if(act==="cancel-correction")renderBooks();
   else if (act === "pick-bank") { bkBank = a.dataset.code; renderBooks(); }
   else if (act === "save-recon") {
     const rows = bankLines(b, bkBank), sdt = bkReconDate || todayISO(), stmt = toNum(bkReconBal);
@@ -7056,8 +7059,8 @@ $("view-books").addEventListener("click", e => {
     if (Math.abs(amt) < 1) return;
     if (!tx || !cit) { toast("Add an income tax expense account first."); return; }
     if (d < b.start) { toast("Choose a date on or after the start of the books."); return; }
-    b.txns.push({ id: uid(), kind: "journal", date: d, ref: "", memo: `${TX.regime === "flat" ? "Income tax provision, flat-rate regime," : `Income tax provision at ${TX.rate}%`} to ${niceISO(d)}`, lines: amt > 0 ? [{ acct: tx, desc: "", dr: amt, cr: 0 }, { acct: cit, desc: "", dr: 0, cr: amt }] : [{ acct: cit, desc: "", dr: -amt, cr: 0 }, { acct: tx, desc: "", dr: 0, cr: -amt }] });
-    b.txns.sort(byDate); bkSave(); renderBooks(); toast("Income tax provision posted.");
+    const beforeTax=JSON.stringify(b);b.txns.push({ id: uid(), kind: "journal", date: d, ref: "", memo: `${TX.regime === "flat" ? "Income tax provision, flat-rate regime," : `Income tax provision at ${TX.rate}%`} to ${niceISO(d)}`, lines: amt > 0 ? [{ acct: tx, desc: "", dr: amt, cr: 0 }, { acct: cit, desc: "", dr: 0, cr: amt }] : [{ acct: cit, desc: "", dr: -amt, cr: 0 }, { acct: tx, desc: "", dr: 0, cr: -amt }] });
+    txAudit(b,"Income tax provision",null,b.txns[b.txns.length-1]);    b.txns.sort(byDate); b.changedAt=nowISO();if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(beforeTax);return;} renderBooks(); toast("Income tax provision posted.");
   }
   else if (act === "to-pack") sendBooksToPack();
   else if (act === "xlsx") bkExportXLSX();
@@ -7071,19 +7074,12 @@ $("view-books").addEventListener("click", e => {
     toast(n ? `${n} account${n === 1 ? "" : "s"} for ${sx.l.toLowerCase()} added.` : `${b.name} already has every account for ${sx.l.toLowerCase()}.`);
   }
   else if (act === "del-acct") { b.accounts = b.accounts.filter(x => x.code !== a.dataset.code); bkSave(); renderBooks(); toast("Account deleted."); }
-  else if (act === "restore-yes") { BK = bkRestore.store; bkRestore = null; if (!BK.books.some(x => x.id === BK.cur)) BK.cur = BK.books[0].id; bkWrite(); bkView = "overview"; bkBank = null; bkLedger = null; renderBooks(); toast("Books restored from the backup."); }
+  else if (act === "restore-yes") { BK = bkRestore.store; bkRestore = null; if (!BK.books.some(x => x.id === BK.cur)) BK.cur = BK.books[0].id; bkWrite(); bkView = "overview"; bkBank = null; bkLedger = null; show("clients"); toast("Books restored from the backup."); }
   else if (act === "restore-no") { bkRestore = null; renderBooks(); }
-  else if (act === "del-company") {
-    if (!a.dataset.armed) { a.dataset.armed = "1"; a.textContent = `Confirm: delete ${b.name}`; a.classList.add("danger"); setTimeout(() => { if (a.isConnected) { delete a.dataset.armed; a.textContent = "Delete company"; a.classList.remove("danger"); } }, 5000); return; }
-    const nm = b.name;
-    BK.books = BK.books.filter(x => x.id !== b.id);
-    if (!BK.books.length) BK.books.push(newBook("My company"));
-    BK.cur = BK.books[0].id; bkWrite(); bkView = "overview"; bkBank = null; bkLedger = null; renderBooks(); toast(`${nm} deleted.`);
-  }
 });
 $("view-books").addEventListener("change", e => {
   const el = e.target, b = book();
-  if (el.id === "bk-company") { BK.cur = el.value; bkVat=null; bkWrite(); bkBank = null; bkLedger = null; bkRestore = null; bkReconBal = ""; bkJAll = false; renderBooks(); }
+  if(el.id==="bk-company"){if(!el.value)openSample(["tax","vat","payroll"].includes(bkView)?"tax":"books");else selectRegistered(WS.clients.find(c=>c.id===el.value),true);}
   else if (el.id === "bk-asat") { if (isISO(el.value)) { bkAsAt = el.value; renderBooks(); } }
   else if (el.dataset.recon) { if (el.checked) b.recon[el.dataset.recon] = true; else delete b.recon[el.dataset.recon]; bkSave(); renderBooks(); }
   else if (el.id === "bk-rec-date") { if (isISO(el.value)) { bkReconDate = el.value; renderBooks(); } }
@@ -8338,15 +8334,16 @@ function renderClients() {
   const last = store.get("acv:lastFull");
   $("ws-backup-note").innerHTML = last ? `Last full backup ${esc(niceStamp(last))}` : WS.clients.length ? `<span class="chip warn">Not backed up yet</span>` : "";
   const cp = curPeriod();
-  const cards = WS.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => {
+  registerBooks();const cards = WS.clients.filter(c=>!c.archived).sort((a, b) => a.name.localeCompare(b.name)).map(c => {
     const ps = periodsOf(c.id), latest = ps[0];
     const rows = ps.map(p => { const isCur = cp && p.id === cp.id, st = isCur ? effStatus() : p.status || "draft"; return `<tr class="${isCur ? "is-cur" : ""}"><td><b>${esc(p.label)}</b>${isCur ? ` <span class="muted">· open</span>` : ""}</td><td>${rsChip(st)}</td><td class="n">${isCur ? A.length : p.n || 0}</td><td class="n">${isCur ? ADJ.length : p.nAdj || 0}</td><td class="n">${isCur ? (RV.versions || []).length : p.nVer || 0}</td><td style="white-space:nowrap">${esc(niceStamp(p.updated))}</td><td><div class="acts"><button class="btn small primary" type="button" data-ws="open" data-p="${p.id}">${isCur ? "Continue" : "Open"}</button><button class="btn small" type="button" data-ws="del-period" data-p="${p.id}">Delete</button></div></td></tr>`; }).join("");
-    return `<div class="panel ws-client"><div class="panel-head"><h3>${esc(c.name)} <span class="muted" style="font-family:var(--font-body);font-size:13px;font-weight:500">${ps.length} period${ps.length === 1 ? "" : "s"}</span></h3><div class="actions"><button class="btn small" type="button" data-ws="np-toggle" data-c="${c.id}">New period</button><button class="btn small" type="button" data-ws="del-client" data-c="${c.id}">Delete client</button></div></div>
+    return `<div class="panel ws-client"><div class="panel-head"><h3>${esc(c.name)} ${c.bookId&&!linkedBook(c)?" · Ledger missing, restore backup or relink below":""}<span class="muted" style="font-family:var(--font-body);font-size:13px;font-weight:500">${ps.length} period${ps.length === 1 ? "" : "s"}</span></h3><div class="actions"><button class="btn small" type="button" data-ws="np-toggle" data-c="${c.id}">New period</button><button class="btn small" type="button" data-ws="del-client" data-c="${c.id}">Archive company</button><button class="btn small" data-ws="open-ledger" data-c="${c.id}">Books</button><details><summary>Rename</summary><input aria-label="Company name" id="rename-${c.id}" value="${esc(c.name)}"><button class="btn small" data-ws="rename-company" data-c="${c.id}">Save name</button></details></div></div>
       <div class="ws-np" id="np-${c.id}" hidden><label>Period name<input type="text" id="np-label-${c.id}" placeholder="For example: Year ended 31 December 2027"></label>${latest ? `<label class="check" style="flex:0 1 auto;flex-direction:row;color:var(--ink)"><input type="checkbox" id="np-roll-${c.id}" checked><span>Roll forward settings and disclosures from ${esc(latest.label)}</span></label>` : ""}<button class="btn small primary" type="button" data-ws="np-create" data-c="${c.id}">Create period</button></div>
       ${ps.length ? `<div class="table-box"><table class="ws-table"><thead><tr><th>Reporting period</th><th>Status</th><th class="n">Accounts</th><th class="n">Adjustments</th><th class="n">Downloads</th><th>Last saved</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="help">No periods yet.</p>`}</div>`;
   });
-  $("ws-list").innerHTML = (cards.length ? cards.join("") : `<div class="panel"><p class="help" style="margin:0">No clients yet. Add your first client above, then import its trial balance.</p></div>`) +
+  $("ws-list").innerHTML = (cards.length ? cards.join("") : `<div class="panel"><p class="help" style="margin:0">No active companies. Add a company, link existing books or restore an archived company.</p></div>`) +
     `<div class="panel"><div class="panel-head"><h3>Example: ${esc(SAMPLE_SETTINGS.company)}</h3><span class="sub">A fictional maize and feed processor, to see every step before you load real figures</span></div><div class="actions"><button class="btn small" type="button" data-ws="sample">${isSample ? "Continue with the example" : "Open the example"}</button></div></div>`;
+  $("ws-list").innerHTML+=registerPanel();
   renderRestorePanel();
 }
 function deletePeriodData(id) {
@@ -8370,7 +8367,7 @@ document.addEventListener("click", async e => {
   else if (act === "create-client") {
     const n = $("ws-new-name").value.trim(), l = $("ws-new-period").value.trim();
     if (!n) { toast("Enter the client's name."); $("ws-new-name").focus(); return; }
-    if (WS.clients.some(c => sameName(c.name, n))) { toast("There is already a client with that name. Add a period to it instead."); return; }
+    if (WS.clients.some(c => sameName(c.name, n))) { toast("There is already a client with that name. Open it or restore it from Archived companies."); return; }
     const p = newClient(n, l || "First period");
     $("ws-new-name").value = ""; $("ws-new-period").value = "";
     openPeriod(p.id, "data"); toast(`${n} added. Add financial data for ${p.label}.`);
@@ -8392,16 +8389,7 @@ document.addEventListener("click", async e => {
     if (wasCur) { const other = p && periodsOf(p.client)[0]; if (other) { loadPeriodData(other.id); wsSave(); renderAll(); } else openSample(); }
     renderClients(); renderNav(); toast(`${p ? p.label : "Period"} deleted.`);
   }
-  else if (act === "del-client") {
-    const c = WS.clients.find(x => x.id === b.dataset.c); if (!c) return;
-    if (!armed(b, `Confirm: delete ${c.name} and its periods`)) return;
-    const wasCur = curClient() && curClient().id === c.id;
-    for (const p of periodsOf(c.id)) deletePeriodData(p.id);
-    store.del("acv:map:" + c.id); store.del(brandKey(c.id));
-    WS.clients = WS.clients.filter(x => x.id !== c.id); wsSave();
-    if (wasCur) openSample();
-    renderClients(); renderNav(); toast(`${c.name} deleted.`);
-  }
+  else if(["del-client","open-ledger","restore-client","rename-company","purge-client","link-ledger","adopt-ledger"].includes(act))registerAction(b,act);
   else if (act === "restore-yes") wsRestoreApply();
   else if (act === "restore-no") { wsRestoreJ = null; renderRestorePanel(); }
 });
@@ -8409,16 +8397,16 @@ document.addEventListener("click", async e => {
 /* ---------- Navigation: Clients → Period → Import → Map → Adjust → Review → Export ---------- */
 function renderNav() {
   const p = curPeriod(), c = curClient(), st = effStatus();
-  $("brand-co").textContent = isSample ? "Example data" : c ? c.name : "No client open";
+  $("brand-co").textContent = show.cur==="books"&&BK?.books.some(x=>x.id===BK.cur)?book().name:isSample ? "Example data" : c ? c.name : "No client open";
   $("hdr-status").innerHTML = p ? rsChip(st) : "";
-  $("period-tab").textContent = isSample ? SAMPLE_SETTINGS.company : p ? p.label : "Choose a client";
+  $("period-tab").textContent = isSample&&show.cur==="books"?"Example books":isSample ? SAMPLE_SETTINGS.company : p ? p.label : "Choose a client";
   const items = [];
   if (c) {
     for (const x of periodsOf(c.id)) { const on = x.id === p.id; items.push(`<button class="tab-item" type="button" data-period="${x.id}"${on ? ' aria-current="true"' : ""}><span class="step">${on ? "●" : "·"}</span><span><b>${esc(x.label)}</b><small>${RS_TEXT[on ? st : x.status || "draft"]} · ${on ? A.length : x.n || 0} accounts · saved ${esc(niceStamp(x.updated))}</small></span></button>`); }
     items.push(`<button class="tab-item" type="button" data-ws="new-period"><span class="step">+</span><span><b>New period for ${esc(c.name)}</b><small>Settings and disclosures roll forward; mappings are reused</small></span></button>`);
   } else items.push(`<button class="tab-item" type="button" data-view="clients"><span class="step">+</span><span><b>Choose a client</b><small>Each period belongs to a client. Open or add one in Companies & projects.</small></span></button>`);
   if (!isSample) items.push(`<button class="tab-item" type="button" data-ws="sample"><span class="step">·</span><span><b>Example data</b><small>${esc(SAMPLE_SETTINGS.company)}, fictional</small></span></button>`);
-  items.push(`<button class="tab-item" type="button" data-view="clients"><span class="step">·</span><span><b>All clients</b><small>${WS.clients.length} client${WS.clients.length === 1 ? "" : "s"}, ${WS.periods.length} period${WS.periods.length === 1 ? "" : "s"} on this device</small></span></button>`);
+  items.push(`<button class="tab-item" type="button" data-view="clients"><span class="step">·</span><span><b>All clients</b><small>${WS.clients.filter(x=>!x.archived).length} client${WS.clients.filter(x=>!x.archived).length === 1 ? "" : "s"}, ${WS.periods.filter(x=>!clientOf(x)?.archived).length} period${WS.periods.filter(x=>!clientOf(x)?.archived).length === 1 ? "" : "s"} on this device</small></span></button>`);
   $("menu-period").innerHTML = items.join("");
   $("adj-count").hidden = !ADJ.length; $("adj-count").textContent = ADJ.length;
   renderSaveChip();
@@ -8472,7 +8460,7 @@ $("ws-restore-file").addEventListener("change", async e => {
   if (!f) return;
   try {
     const j = JSON.parse(await f.text());
-    if (j && j.kind === "books-backup" && j.store && Array.isArray(j.store.books)) { bkRestore = j; bkView = "setup"; show("books"); toast("That is a books-only backup. Check it below, then restore the books."); return; }
+    if (j && j.kind === "books-backup" && j.store && Array.isArray(j.store.books)) { bkView="setup";show("books");if(show.cur!=="books")return;bkRestore=j;renderBooks(); toast("That is a books-only backup. Check it below, then restore the books."); return; }
     if (!j || j.kind !== "workspace-backup" || !j.ls || typeof j.ls !== "object") throw new Error("not a backup");
     wsRestoreJ = j; renderRestorePanel(); $("ws-restore").scrollIntoView({ block: "center" });
   } catch (err) { toast("That file isn't an Acivaz backup."); }
@@ -8623,7 +8611,7 @@ function stSave(){
  if(stPrev()&&months!==12) return error("Only use a prior closing year for a full-year comparison.");
  if(sets.some(x=>x.error)) return error("Complete and balance the statements before saving.");
  const target=$("st-target").value;
- const matches=WS.clients.filter(x=>sameName(x.name,name));
+ const matches=WS.clients.filter(x=>sameName(x.name,name)); if(matches.some(x=>x.archived))return error("Restore the archived company first.");
  if(matches.length>1&&!sameName(curClient()?.name,name))return error("Open the correct client in Clients before saving.");
  if(curPeriod()&&!persist()) return error("Back up your current period before continuing. Storage is unavailable.");
  const c=sameName(curClient()?.name,name)?curClient():matches[0];
@@ -8704,7 +8692,7 @@ function stStandalone(){
  const name=$("solo-name").value.trim(), label=$("solo-project").value.trim(), currency=$("solo-cur").value.trim().toUpperCase();
  if(!name||!label||!/^[A-Z]{3}$/.test(currency))return toast("Enter a company, project and three-letter currency.");
  if(curPeriod()&&!persist())return;
- const c=WS.clients.find(x=>sameName(x.name,name));
+ const c=WS.clients.find(x=>sameName(x.name,name)); if(c?.archived)return toast("Restore the archived company first.");
  const p=c?newPeriodRec(c.id,label):newClient(name,label);
  if(!p||!wsSave()||!loadPeriodData(p.id))return toast("Could not open this project.");
  S.cur=label;S.currency=currency;S.unit=$("solo-unit").value;S.standalone=true;
@@ -8725,8 +8713,9 @@ function tbSheet(){
 $("tb-sheet").onchange=tbSheet;
 // The active workspace changes navigation only. Accounting and model data stay in their original period.
 const spaces={
- accounting:{name:"Accounting",title:"Manage accounts",nav:["books","data","map","adjust","review","fs","pack","export"],tasks:[
- ["books","Keep the books","Record sales, purchases and payments or reconcile VAT.","Open Books"],
+ accounting:{name:"Accounting",title:"Manage accounts",nav:["books","tax","data","map","adjust","review","fs","pack","export"],tasks:[
+ ["books","Keep the books","Record sales, purchases and payments. Review transaction history.","Open Books"],
+ ["tax","Tax & Compliance","Review obligations, VAT, income tax, withholding and payroll.","Review taxes"],
  ["data","Prepare reports","Bring in a trial balance or enter financial statements for a new draft.","Add financial data"],
  ["review","Review a period","Check balances and disclosures, then export the reports.","Open checklist"]]},
  business:{name:"Business",title:"Plan a business",nav:["data","pack","forecast","budget","bplan","export"],tasks:[
@@ -8738,7 +8727,7 @@ const spaces={
  ["project","Appraise a project","Enter the investment and expected cash flows to calculate NPV, IRR and payback.","Project calculator"],
  ["valuation","Value a business","Use a company forecast for discounted cash flow and sensitivity analysis.","Open valuation"]]}
 };
-const navLabels={guide:"Overview",books:"Books & VAT",data:"Add financial data",map:"Classify accounts",adjust:"Adjustments",review:"Review",fs:"Financial statements",pack:"Management report",export:"Export",forecast:"Forecast",budget:"Budget",bplan:"Business plan",valuation:"Valuation",loan:"Loan calculator",project:"Project returns",appraisal:"Loan and project model"};
+const navLabels={guide:"Overview",books:"Books",tax:"Tax & Compliance",data:"Add financial data",map:"Classify accounts",adjust:"Adjustments",review:"Review",fs:"Financial statements",pack:"Management report",export:"Export",forecast:"Forecast",budget:"Budget",bplan:"Business plan",valuation:"Valuation",loan:"Loan calculator",project:"Project returns",appraisal:"Loan and project model"};
 let activeSpace="accounting";
 function chooseSpace(id){
  if(!Object.hasOwn(spaces,id))return;
@@ -8784,7 +8773,7 @@ document.addEventListener("click",e=>{
  }
 });
 function recentPeriods(){
- const ps=WS.periods.slice().sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).slice(0,3);
+ const ps=WS.periods.filter(p=>!clientOf(p)?.archived).sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).slice(0,3);
  $("hub-recent").innerHTML=ps.length?ps.map(p=>'<button class="linkish" style="display:block;margin-top:7px;text-align:left" data-recent="'+esc(p.id)+'">'+esc(clientOf(p)?.name||"Company")+' · '+esc(p.label)+' →</button>').join(""):'<p class="sub">Your saved periods and projects will appear here.</p>';
 }
 const calculators={
@@ -8853,6 +8842,9 @@ $("calc-store").onclick=()=>{
 };
 const NEEDS_TB = ["pack", "fs", "review", "export", "map", "adjust", ...MODEL_VIEWS];
 function show(view) {
+  if(view==="tax"){bkView="tax";view="books";}else if(view==="books"&&["tax","vat","payroll"].includes(bkView))bkView="overview";
+  if(view==="books"&&!prepareLedger())view="clients";
+  if(view!=="books")$("tab-tax").removeAttribute("aria-current");
   if(view==="appraisal" && !curPeriod()){activeSpace="appraisal";view="guide";}
   if (view === "legal") view = "home"; // Legal papers are switched off for now
   if(S.statement && ["map","adjust"].includes(view)){toast("Summary figures have no ledger. Load saved figures to revise the statements.");view="data";}
@@ -9026,6 +9018,239 @@ $("btn-remap").onclick = () => { autoMap(false); persist(); renderMapping(); toa
 function renderHome() {
   $("hm-open").textContent=WS.clients.length?"Companies & projects":"Add your first company"; recentPeriods();
   $("hm-install").hidden = !installEvt;
+}
+// The register owns the company ID. Only unlinked legacy records use names for initial matching.
+function linkedBook(c){return c?.bookId && BK?.books.find(x=>x.id===c.bookId);}
+function ownerOf(b){return WS.clients.find(c=>c.bookId===b.id);}
+function registerBooks(){
+ if(!BK)bkLoad();
+ let changed=false;
+ for(const c of WS.clients){
+  if(c.bookId || WS.clients.filter(y=>sameName(y.name,c.name)).length!==1)continue;
+  const matches=BK.books.filter(x=>!x.example&&sameName(x.name,c.name));
+  if(matches.length===1&&!ownerOf(matches[0])){c.bookId=matches[0].id;changed=true;}
+ }
+ if(changed)wsSave();
+}
+function pickBooks(id){
+ if(BK.cur!==id){bkAsAt=null;bkBank=null;bkLedger=null;bkVat=null;bkReconDate=null;bkReconBal="";bkRestore=null;bkJFilter="";bkJAll=false;bkF=null;$("bk-modal").hidden=true;}
+ BK.cur=id;
+}
+function prepareLedger(){
+ registerBooks();
+ const c=curClient();
+ let b=linkedBook(c);
+ if(!c||c.demoLedger){
+  b=BK.books.find(x=>x.example);
+  if(!b){b=seedExample();BK.books.push(b);}
+ }else if(!b){
+  if(c.archived||c.bookId||BK.books.some(x=>!x.example&&sameName(x.name,c.name))){
+   toast("Review the ledger link under Companies & projects first.");return false;
+  }
+  b=newBook(c.name,{vatReg:false,start:todayISO().slice(0,4)+"-01-01"});b.currency=S.currency||"RWF";
+  b.needsSetup=true;BK.books.push(b);c.bookId=b.id;
+  if(!bkWrite()){BK.books.pop();delete c.bookId;return false;}
+  if(!wsSave())return false;
+ }
+ if(c?.archived)return false;
+ if(c&&!b.example)b.name=c.name;
+ pickBooks(b.id);return true;
+}
+function selectRegistered(c,retain=false){
+ const tax=retain&&["tax","payroll","vat"].includes(bkView);
+ if(!c||c.archived)return;
+ if(curPeriod()&&!persist())return;
+ const p=periodsOf(c.id).find(x=>!store.get(pdKey(x.id))?.S?.standalone)||periodsOf(c.id)[0]||newPeriodRec(c.id,"First period");
+ loadPeriodData(p.id);wsSave();renderAll();bkView="overview";show(tax?"tax":"books");
+}
+function changeCompanyName(c,name){
+ if(!c||c.demoLedger||!name||WS.clients.some(x=>x!==c&&sameName(x.name,name)))return false;
+ registerBooks();
+ if(BK.books.some(x=>x.id!==c.bookId&&sameName(x.name,name)))return false;
+ const b=linkedBook(c),old=c.name;
+ c.name=name;if(b)b.name=name;
+ if(!wsSave()||(b&&!bkWrite())){c.name=old;if(b)b.name=old;wsSave();return false;}
+ if(curClient()===c){S.company=name;$("s-company").value=name;}
+ return true;
+}
+function archiveClient(c,archive){
+ if(!c)return;
+ registerBooks();
+ const current=curClient()===c,prev=WS.cur;
+ if(current&&!persist())return;
+ c.archived=archive;
+ if(current&&archive)WS.cur=null;
+ if(!wsSave()){c.archived=!archive;WS.cur=prev;return;}
+ if(archive&&BK.cur===c.bookId)pickBooks(null);
+ if(current&&archive){loadSample();renderAll();}
+ show("clients");toast(archive?"Company and linked books archived.":"Company restored.");
+}
+function registerPanel(){
+ const archived=WS.clients.filter(c=>c.archived),free=BK.books.filter(x=>!x.example&&!ownerOf(x));
+ return (free.length?'<div class="panel"><h3>Unlinked books</h3><p class="help">Check the company and transaction count before linking. A missing reporting period cannot be reconstructed from a name.</p>'+free.map((b,i)=>'<div class="actions"><b>'+esc(b.name)+'</b> · '+b.txns.length+' entries · '+esc(b.start)+'<select aria-label="Link ledger '+(i+1)+'" id="link-'+i+'"><option value="">Choose company</option>'+WS.clients.filter(c=>!c.archived&&!linkedBook(c)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("")+'</select><button class="btn small" data-ws="link-ledger" data-pos="'+i+'" data-ledger="'+esc(b.id)+'">Link books</button><button class="btn small" data-ws="adopt-ledger" data-ledger="'+esc(b.id)+'">Register separately</button></div>').join("")+'</div>':"")+
+ (archived.length?'<div class="panel"><h3>Archived companies</h3>'+archived.map(c=>'<div class="actions" style="margin:12px 0"><strong>'+esc(c.name)+'</strong> · '+periodsOf(c.id).length+' periods · '+(linkedBook(c)?.txns.length||0)+' entries <button class="btn" data-ws="restore-client" data-c="'+esc(c.id)+'">Restore company</button><details><summary>Permanent removal</summary><p>Removes this company, all reporting periods, attachments, linked books, tax records and history from this device. Keep a full backup first. Type the company name to continue.</p><input aria-label="Company name for removal" id="purge-'+esc(c.id)+'"><button class="btn danger" data-ws="purge-client" data-c="'+esc(c.id)+'">Permanently delete</button></details></div>').join("")+'</div>':"");
+}
+function registerAction(btn,action){
+ const c=WS.clients.find(x=>x.id===btn.dataset.c);
+ if(action==="open-ledger")return selectRegistered(c);
+ if(action==="restore-client")return archiveClient(c,false);
+ if(action==="del-client"){if(c&&armed(btn,"Confirm archive with books"))archiveClient(c,true);return;}
+ if(action==="rename-company"){
+  const name=$("rename-"+c.id).value.trim();
+  if(!changeCompanyName(c,name))return toast("Use a unique company name and check available storage.");
+  if(curClient()===c){persist();renderAll();}
+  show("clients");return;
+ }
+ if(action==="purge-client"){
+  if(!c?.archived||$("purge-"+c.id).value!==c.name)return toast("Type the exact archived company name.");
+  if(!armed(btn,"Confirm deletion of all records"))return;
+  const old=BK.books;
+  if(c.bookId)BK.books=old.filter(x=>x.id!==c.bookId);
+  if(!bkWrite()){BK.books=old;return;}
+  for(const p of periodsOf(c.id))deletePeriodData(p.id);
+  store.del("acv:map:"+c.id);store.del(brandKey(c.id));WS.clients=WS.clients.filter(x=>x!==c);wsSave();show("clients");return;
+ }
+ const ledger=BK.books.find(x=>x.id===btn.dataset.ledger);
+ if(!ledger||ownerOf(ledger))return;
+ let company;
+ if(action==="link-ledger"){
+  company=WS.clients.find(x=>x.id===$("link-"+btn.dataset.pos).value&&!x.archived&&!linkedBook(x));
+  if(!company)return toast("Select a company with no ledger first.");
+  if(btn.dataset.target!==company.id){btn.dataset.target=company.id;btn.dataset.armed="";}
+  if(!armed(btn,"Confirm link to "+company.name))return;
+ }else{
+  let name=ledger.name,i=1;
+  while(WS.clients.some(x=>sameName(x.name,name)))name=ledger.name+" ("+(++i)+")";
+  const p=newClient(name,"First period");company=clientOf(p);
+ }
+ company.bookId=ledger.id;ledger.name=company.name;wsSave();bkWrite();show("clients");
+}
+function txAudit(b,action,before,after,reason=""){
+ (b.audit ||= []).push({at:nowISO(),by:userName()||"Local user",action,before:before?JSON.parse(JSON.stringify(before)):null,after:after?JSON.parse(JSON.stringify(after)):null,reason});
+}
+function protectedEntry(b,t){
+ return !!t&&(vatLocked(b,t)||t.reverses||t.reversedBy||t.taxEntry||Object.keys(b.recon||{}).some(k=>k.startsWith(t.id+"|")&&b.recon[k]));
+}
+function auditView(b){
+ return '<div class="panel"><h3>Transaction history</h3><p class="help">Local record of changes since this update. Voiding removes an incorrect entry from active totals. Linked payments must be undone first. Reconciled entries and confirmed returns are protected.</p>'+(b.audit||[]).slice().reverse().map(x=>'<details class="sched"><summary>'+esc([niceStamp(x.at),x.by,x.action,(x.before||x.after)?.ref||"",x.reason].filter(Boolean).join(" · "))+'</summary><pre style="white-space:pre-wrap">'+esc(JSON.stringify({before:x.before,after:x.after},null,2))+'</pre></details>').join("")+'</div>';
+}
+function correctEntry(b,id,reverse){
+ const t=b.txns.find(x=>x.id===id);if(!t)return;
+ if(protectedEntry(b,t))return toast("Locked or reconciled entry. Check the return or bank reconciliation.");
+ if(b.txns.some(x=>x.inv===id))return toast("Undo linked payments before voiding this document.");
+ const reason=$("correct-reason").value.trim();
+ if(!reason)return toast("Enter a reason for this correction.");
+ const snap=JSON.stringify(b);
+ if(t.payrollKey&&!reverse)return toast("Reverse payroll journals in All entries.");
+ if(reverse){
+  const date=$("correct-date").value;
+  if(t.kind!=="journal"||!isISO(date)||date<t.date||date>todayISO())return toast("Choose a valid reversal date from the original date through today.");
+  const r={id:uid(),kind:"journal",date,reverses:id,memo:"Reversal · "+reason,ref:"REV "+(t.ref||id),lines:t.lines.map(l=>({...l,dr:l.cr,cr:l.dr}))};
+  txAudit(b,"Reverse journal",t,r,reason);t.reversedBy=r.id;b.txns.push(r);b.txns.sort(byDate);
+ }else{
+  txAudit(b,["receipt","billpay"].includes(t.kind)?"Undo payment":"Void",t,null,reason);
+  b.txns=b.txns.filter(x=>x.id!==id);
+ }
+ b.changedAt=nowISO();if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(snap);return;}
+ renderBooks();toast("Correction recorded. Review any reports already generated.");
+}
+function correctionPanel(b,a,id){
+ const t=b.txns.find(x=>x.id===id);
+ if(!t||protectedEntry(b,t))return toast("This entry is locked or reconciled.");
+ const reverse=a.dataset.act==="reverse-journal";
+ $("correction").innerHTML='<div class="panel"><h3>'+esc(reverse?"Reverse journal":t.inv?"Undo payment":"Void transaction")+'</h3><p>'+esc(niceISO(t.date)+" · "+txnDesc(t,b)+" · "+(t.ref||"")+" · "+rwf(txnTotals(t,b).gross))+'</p><label>Reason<input id="correct-reason" maxlength="240"></label>'+(reverse?'<label>Reversal date<input type="date" id="correct-date" value="'+todayISO()+'"></label>':'')+'<button class="btn primary" data-act="'+(reverse?"confirm-reverse":"confirm-void")+'" data-id="'+esc(id)+'">Confirm correction</button> <button class="btn" data-act="cancel-correction">Cancel</button></div>';
+ $("correct-reason").focus();
+}
+// These balances come from the ledger. Estimates are never booked by opening a dashboard.
+const fiscalAccounts={paye:["2160","PAYE payable"],rssb:["2170","RSSB payable"],wht:["2180","Withholding tax payable"],netPay:["2190","Net salaries payable"],deduct:["2195","Other payroll deductions payable"]};
+function fiscalSetup(b){
+ for(const [role,[code,name]] of Object.entries(fiscalAccounts)){
+  if(roleCode(b,role))continue;
+  let n=+code;while(acctOf(b,String(n)))n++;
+  b.accounts.push({code:String(n),name,cat:"ocl",role});
+ }
+}
+function fiscalRows(b,d){
+ const bal=tbAt(b,d),p=b.fiscal||{},m=+d.slice(5,7),y=+d.slice(0,4);
+ const due=q=>niceISO(isoOf(new Date(y,q?Math.ceil(m/3)*3:m,15)));
+ const rows=[];
+ function row(label,role,enabled,date){
+  const code=roleCode(b,role),amt=-(bal[code]||0);
+  if(enabled||amt)rows.push([label,code||"",amt,enabled?date:"Check profile"]);
+ }
+ if(b.vatReg||bkVatPosition(b,bal))rows.push(["VAT · net controls","",bkVatPosition(b,bal),b.vatReg?due(bkVatFreq(b)==="q"):"Check registration"]);
+ row("Income tax","cit",p.income!==false,b.fyStart===1&&b.taxReg!=="flat"?"31 Mar "+(y+1)+" · annual":"Check tax calendar");
+ row("PAYE","paye",p.payroll,due(p.quarterly));row("RSSB","rssb",p.payroll,due(false));row("Withholding tax","wht",p.wht,due(false));
+ if(bal["2150"])rows.push([acctName(b,"2150")+" · legacy","2150",-bal["2150"],"Reconcile separately"]);
+ row("Net salaries","netPay",p.payroll,"Payroll schedule");row("Other deductions","deduct",p.payroll,"Check scheme");
+ return rows;
+}
+function taxDashboard(b){
+ const p=b.fiscal||{},d=bkAsAt,pl=plFrom(b,tbAt(b,d)),tx=bkTaxEst(b,pl.pbt,pl.rev+pl.oi,monthsIn(fyStartFor(b,d),d));
+ const check=(key,label,on)=>`<label><input id="fc-${key}" type="checkbox" ${on?"checked":""}> ${label}</label>`;
+ const btn=(tab,label)=>`<button class="btn small" data-act="bk-tab" data-bk="${tab}">${label}</button>`;
+ return `<div class="panel"><div class="panel-head"><h3>Tax &amp; Compliance · ${esc(b.name)}</h3>${asAtField("Balances as at")}</div>
+ <p class="help">Posted balances in ${esc(b.currency)}. Positive amounts are payable and negative amounts are debits. Dates are standard reminders for the selected period. Verify your filing frequency, exceptions and extensions with RRA or RSSB. No returns or funds are sent.</p>
+ <div class="table-box"><table class="st"><thead><tr><th>Obligation</th><th>Account</th><th class="n">Balance</th><th>Review date</th><th></th></tr></thead><tbody>${fiscalRows(b,d).map(([label,code,amt,date])=>`<tr><td>${esc(label)}</td><td>${esc(code)}</td><td class="n">${rwf(amt)}</td><td>${esc(date)}</td><td>${!code?btn("vat","Review VAT"):amt>0?`<button class="btn tiny" data-act="fiscal-paid" data-code="${esc(code)}">Record payment</button>`:""}</td></tr>`).join("")}</tbody></table></div>
+ ${p.income!==false?`<p><b>Estimated income tax to date · ${rwf(tx.est)}</b> · ${esc(tx.label)} on ${tx.regime==="flat"?"annualised turnover":"accounting profit"}. Before tax adjustments and prepayments. ${btn("reports","Review provision")}</p>`:""}
+ <div class="actions">${btn("vat","VAT reconciliation")}${btn("payroll","Payroll")}${btn("history","History")}</div></div>
+ <div class="panel"><div class="panel-head"><h3>Company tax profile</h3>${btn("setup","VAT and income tax settings")}</div>
+ <p class="help">${b.vatReg?"VAT · "+(bkVatFreq(b)==="q"?"Quarterly":"Monthly")+(b.vatFreq?"":" (estimated)"):"VAT registration off"} · ${esc(tx.label)}. Select the obligations that apply. Existing balances remain visible.</p>
+ <div class="fgrid"><label>TIN (optional)<input id="fc-tin" maxlength="24" value="${esc(p.tin||"")}"></label>
+ ${check("income","Income tax",p.income!==false)}${check("payroll","PAYE and RSSB",p.payroll)}${check("quarterly","Quarterly PAYE if eligible",p.quarterly)}${check("wht","Withholding tax",p.wht)}</div>
+ <button class="btn primary" data-act="fiscal-save">Save tax profile</button></div>
+ ${p.wht?`<div class="panel"><h3>Withholding on outgoing payments</h3><p class="help">Enter the applicable base and verified rate. Review the result before recording a journal. Credit withholding payable and choose the appropriate debit account. Avoid duplicating the expense or supplier balance.</p><div class="fgrid"><label>Withholding base<input type="number" id="fc-base"></label><label>Rate (%)<input type="number" id="fc-rate"></label></div><button class="btn" data-act="fiscal-wht">Calculate withholding</button><div id="fc-result"></div></div>`:""}`;
+}
+function payrollView(b){
+ if(!b.fiscal?.payroll||b.currency!=="RWF")return '<div class="panel">Enable PAYE and RSSB in the tax profile. Payroll requires RWF books. <button class="btn" data-act="bk-tab" data-bk="tax">Tax profile</button></div>';
+ const field=(id,label,val="")=>`<label>${label}<input type="number" min="0" id="pay-${id}" value="${val}"></label>`;
+ return `<div class="panel"><div class="panel-head"><h3>Monthly payroll · primary employment</h3>${asAtField("Posting date")}</div><p class="help">One employee per month, 2025–2027, whole RWF. Use a staff code. Enter verified contribution bases separately. Include any applicable CBHI, medical or other employee deductions manually. Additional employer schemes require separate entries. Review before posting. This is a local worksheet.</p>
+ <div class="fgrid"><label>Staff code<input maxlength="30" id="pay-staff"></label>${field("gross","Gross cash pay")}${field("tax","Taxable income")}${field("pension","Pension base")}${field("hazard","Occupational hazard base")}${field("maternity","Maternity base")}${field("other","Other employee deductions",0)}</div>
+ <button class="btn primary" data-act="fiscal-preview">Preview payroll</button><div id="pay-preview"></div></div>
+ <div class="panel"><h3>Posted for ${esc(bkAsAt.slice(0,7))}</h3>${b.txns.filter(t=>t.payrollKey&&t.date.slice(0,7)===bkAsAt.slice(0,7)).map(t=>'<p>'+esc(t.ref)+' · '+rwf(t.payroll.net)+(t.reversedBy?" · reversed":" · net")+'</p>').join("")||"No payroll journals."}</div>`;
+}
+function payrollCalc(y,gross,tax,pension,hazard,maternity,other){
+ if(![2025,2026,2027].includes(y)||![gross,tax,pension,hazard,maternity,other].every(v=>Number.isSafeInteger(v)&&v>=0&&v<1e12)||!gross)throw Error("Check the year and all amounts. Enter zero where applicable.");
+ const paye=Math.round(Math.max(0,Math.min(tax,100000)-60000)*.1+Math.max(0,Math.min(tax,200000)-100000)*.2+Math.max(0,tax-200000)*.3);
+ const rate=y===2027?7:6,retirement=Math.round(pension*rate/100),leave=Math.round(maternity*.003),risk=Math.round(hazard*.02),employee=retirement+leave,employer=employee+risk,net=gross-paye-employee-other;
+ if(net<0)throw Error("Deductions exceed gross pay.");
+ return {gross,tax,pension,hazard,maternity,other,paye,rate,retirement,leave,risk,employee,employer,net};
+}
+function fiscalAction(b,a,act){
+ const d=bkAsAt,num=id=>$(id).value.trim()===""?NaN:Number($(id).value);
+ if(act==="fiscal-save"){
+  const old=JSON.stringify(b);
+  b.fiscal={tin:$("fc-tin").value.trim(),...Object.fromEntries(["income","payroll","quarterly","wht"].map(k=>[k,$("fc-"+k).checked]))};
+  fiscalSetup(b);b.changedAt=nowISO();
+  if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(old);return;}
+  renderBooks();return toast("Tax profile saved.");
+ }
+ if(act==="fiscal-paid"){
+  const row=fiscalRows(b,d).find(r=>r[1]===a.dataset.code&&r[2]>0);
+  if(row)return openForm("moneyout",{date:d,lines:[{acct:row[1],desc:row[0],amt:row[2],vat:"N"}]});return;
+ }
+ if(act==="fiscal-wht"||act==="fiscal-draft"){
+  const base=num("fc-base"),rate=num("fc-rate"),amt=Math.round(base*rate/100);
+  if(!(base>0&&rate>0&&rate<=100&&Number.isSafeInteger(amt)&&amt>0))return toast("Check the base and percentage.");
+  if(act==="fiscal-draft"&&a.dataset.amount===String(amt))return openForm("journal",{date:d,memo:"WHT · "+rate+"% of "+base,lines:[{acct:"",desc:"",dr:amt,cr:0},{acct:roleCode(b,"wht"),desc:"",dr:0,cr:amt}]});
+  $("fc-result").innerHTML=`<p>Withholding · ${rwf(amt)} · remaining base ${rwf(base-amt)} <button class="btn" data-act="fiscal-draft" data-amount="${amt}">Prepare journal</button></p>`;return;
+ }
+ if(!b.fiscal?.payroll||b.currency!=="RWF")return;
+ const staff=$("pay-staff").value.trim().toUpperCase(),key=d.slice(0,7)+"|"+staff;
+ if(!staff||d<b.start||d>todayISO())return toast("Enter a staff code and a posting date within the books through today.");
+ if(b.txns.some(t=>t.payrollKey===key&&!t.reversedBy))return toast("Already posted. Reverse the original journal first.");
+ let r;try{r=payrollCalc(+d.slice(0,4),...["gross","tax","pension","hazard","maternity","other"].map(k=>num("pay-"+k)));}catch(e){return toast(e.message);}
+ const signature=JSON.stringify([b.id,d,staff,r]);
+ if(act!=="fiscal-post"||signature!==a.dataset.signature){
+  $("pay-preview").innerHTML=`<p>${esc(staff)} · PAYE ${rwf(r.paye)} · Pension each (${r.rate}%) ${rwf(r.retirement)} · Maternity each (0.3%) ${rwf(r.leave)} · Employer risk (2%) ${rwf(r.risk)} · Other ${rwf(r.other)}</p><p><b>Net payable ${rwf(r.net)}</b> · Employer cost ${rwf(r.gross+r.employer)} · RSSB payable ${rwf(r.employee+r.employer)}</p><button class="btn primary" id="pay-confirm" data-act="fiscal-post">Confirm and post journal</button>`;
+  $("pay-confirm").dataset.signature=signature;return;
+ }
+ const lines=[["6000",r.gross],["6010",r.employer],["paye",-r.paye],["rssb",-r.employee-r.employer],["deduct",-r.other],["netPay",-r.net]].filter(x=>x[1]).map(([code,v])=>({acct:roleCode(b,code)||code,dr:Math.max(v,0),cr:Math.max(-v,0),desc:""}));
+ const t={id:uid(),kind:"journal",date:d,ref:"PAY "+key,memo:"Monthly payroll",payrollKey:key,payroll:r,lines};
+ if(lines.some(l=>!acctOf(b,l.acct))||["6000","6010"].some(k=>acctOf(b,k)?.cat!=="staff")||postings(t,b).reduce((s,x)=>s+x.v,0))return toast("Check payroll accounts and save the profile again.");
+ const old=JSON.stringify(b);txAudit(b,"Payroll",null,t);b.txns.push(t);b.txns.sort(byDate);b.changedAt=nowISO();
+ if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(old);return;}
+ renderBooks();toast("Payroll posted. Record payments separately.");
 }
 
 /* ---------- Start ---------- */
