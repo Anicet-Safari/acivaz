@@ -6822,7 +6822,7 @@ function openForm(kind, init = {}) {
   bkF = F; renderForm(); $("bk-modal").hidden = false;
   setTimeout(() => { const f = $("bk-m-body").querySelector("input:not([readonly]):not([type=checkbox]),select"); if (f) f.focus(); }, 30);
 }
-function acctOptions(b, kind, sel) {
+function booksAcctOptions(b, kind, sel) {
   const ar = roleCode(b, "ar"), ap = roleCode(b, "ap"), obe = roleCode(b, "obe");
   let list = b.accounts.filter(a => a.code !== obe);
   if (kind === "invoice") list = list.filter(a => typeOf(a.cat) === "income");
@@ -6838,7 +6838,7 @@ function linesHTML(b, F) {
   let h = vat ? `<label class="check" style="margin-top:12px"><input type="checkbox" id="bkf-incl" data-f="incl" ${F.incl ? "checked" : ""}><span>Amounts include VAT</span></label>` : "";
   h += `<div class="table-box" style="margin-top:10px"><table class="lines"><thead><tr><th style="width:32%">Account</th><th>Description</th>${jr ? `<th style="width:16%">Debit</th><th style="width:16%">Credit</th>` : `<th style="width:18%">Amount</th>${vat ? `<th style="width:14%">VAT</th>` : ""}`}<th style="width:40px"></th></tr></thead><tbody>`;
   F.lines.forEach((l, i) => {
-    h += `<tr><td><select data-l="${i}" data-lf="acct" aria-label="Account, line ${i + 1}">${acctOptions(b, F.kind, l.acct)}</select></td><td><input data-l="${i}" data-lf="desc" value="${esc(l.desc || "")}" aria-label="Description, line ${i + 1}"></td>`;
+    h += `<tr><td><select data-l="${i}" data-lf="acct" aria-label="Account, line ${i + 1}">${booksAcctOptions(b, F.kind, l.acct)}</select></td><td><input data-l="${i}" data-lf="desc" value="${esc(l.desc || "")}" aria-label="Description, line ${i + 1}"></td>`;
     if (jr) h += `<td><input class="n" inputmode="decimal" data-l="${i}" data-lf="dr" value="${esc(l.dr ?? "")}" aria-label="Debit, line ${i + 1}"></td><td><input class="n" inputmode="decimal" data-l="${i}" data-lf="cr" value="${esc(l.cr ?? "")}" aria-label="Credit, line ${i + 1}"></td>`;
     else { h += `<td><input class="n" inputmode="decimal" data-l="${i}" data-lf="amt" value="${esc(l.amt ?? "")}" aria-label="Amount, line ${i + 1}"></td>`; if (vat) h += `<td><select data-l="${i}" data-lf="vat" aria-label="VAT, line ${i + 1}">${VAT_OPTS.map(([c, n]) => `<option value="${c}" ${(l.vat || "N") === c ? "selected" : ""}>${n}</option>`).join("")}</select></td>`; }
     h += `<td><button class="btn tiny" type="button" data-act="rm-line" data-i="${i}" aria-label="Remove line ${i + 1}" ${F.lines.length <= 1 ? "disabled" : ""}>×</button></td></tr>`;
@@ -6911,7 +6911,7 @@ function saveForm() {
   const t = { id: F.id || uid(), kind: k, date: F.date, ref: String(F.ref || "").trim(), memo: String(F.memo || "").trim() };
   if (["invoice", "bill", "moneyin", "moneyout"].includes(k) && !openItem && String(F.ebm || "").trim()) t.ebm = String(F.ebm).trim();
   const clean = () => F.lines.filter(l => l.acct || num(l.amt)).map(l => ({ acct: l.acct, desc: String(l.desc || "").trim(), amt: num(l.amt), vat: b.vatReg ? (l.vat || "N") : "N" }));
-  const checkLines = ls => !ls.length ? "Add at least one line." : ls.some(l => !l.acct) ? "Choose an account on every line." : ls.some(l => l.amt <= 0) ? "Amounts must be more than zero." : "";
+  const checkLines = ls => !ls.length ? "Add at least one line." : ls.some(l => !acctOf(b, l.acct)) ? "Choose an account on every line." : ls.some(l => l.amt <= 0) ? "Amounts must be more than zero." : "";
   if (k === "invoice" || k === "bill") {
     t.contact = String(F.contact || "").trim();
     if (!t.contact) return err(`Enter the ${k === "invoice" ? "customer" : "supplier"}.`);
@@ -6941,7 +6941,7 @@ function saveForm() {
     Object.assign(t, { from: F.from, to: F.to, amount: a });
   } else {
     const ls = F.lines.filter(l => l.acct || num(l.dr) || num(l.cr)).map(l => ({ acct: l.acct, desc: String(l.desc || "").trim(), dr: num(l.dr), cr: num(l.cr) }));
-    if (ls.some(l => !l.acct)) return err("Choose an account on every line.");
+    if (ls.some(l => !acctOf(b, l.acct))) return err("Choose an account on every line.");
     if (ls.some(l => l.dr && l.cr)) return err("Put each amount in either Debit or Credit, not both.");
     if (ls.some(l => l.dr < 0 || l.cr < 0)) return err("Use positive amounts.");
     const dr = ls.reduce((s, l) => s + l.dr, 0), cr = ls.reduce((s, l) => s + l.cr, 0);
