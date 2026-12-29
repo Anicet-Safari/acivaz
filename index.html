@@ -611,6 +611,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .ex-card { display: flex; flex-direction: column; gap: 10px; }
 .ex-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
 .ex-card .actions { margin-top: auto; }
+#tb-check{margin:12px 0;background:white;padding:12px;overflow:auto;max-height:410px}#tb-check summary{cursor:pointer;font-weight:600;padding:8px 0}#tb-check td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}#tb-check td:first-child,#tb-check details td{text-align:left}#tb-check tr:first-child{font-weight:600;background:#edf2f5}#tb-check p{font-size:14px;margin:5px 0}
 #dm-editor{margin:18px 0}
 #dm-editor fieldset{min-width:0;border:1px solid var(--line);border-left:4px solid #C8542E;margin:18px 0;padding:10px 16px 14px}
 #dm-editor legend{font-weight:700;padding:0 8px}
@@ -1206,7 +1207,12 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           </div>
           <label id="tb-sheet-box" hidden>Trial balance worksheet<select id="tb-sheet"></select></label>
           <div id="colpick" hidden style="margin-top:18px">
-            <h3 style="margin-bottom:8px">Match your columns</h3>
+<h3>Review trial balance</h3>
+<p class="help">Choose the row containing the headings. Check that the current columns are closing balances. Source presets suggest a layout and can be overridden. Confirm all classifications after import.</p>
+<div class="form">
+<div class="field"><label for="tb-head">Heading row (non-empty rows)</label><select id="tb-head"></select></div>
+<div class="field"><label for="tb-source">Source hint (optional)</label><select id="tb-source"><option value="auto">Auto-detect layout</option><option value="qb">QuickBooks style · debit and credit</option><option value="sage">Sage style · debit and credit</option><option value="tally">Tally style · Dr/Cr suffix</option><option value="general">Other or custom layout</option></select></div>
+<div class="field"><label for="tb-layout">Balance format</label><select id="tb-layout"><option value="auto">Detect from headings</option><option value="split">Debit and credit columns</option><option value="signed">Single balance or Dr/Cr text</option></select></div></div>
             <div class="form">
               <div class="field"><label for="col-code">Account code</label><select id="col-code"></select></div>
               <div class="field"><label for="col-name">Account name</label><select id="col-name"></select></div>
@@ -1215,9 +1221,12 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
               <div class="field"><label for="col-cmp">Comparative balance, or debit</label><select id="col-cmp"></select></div>
               <div class="field"><label for="col-cmp-cr">Comparative credit (if in its own column)</label><select id="col-cmp-cr"></select></div>
               <div class="field"><label for="col-bud">Budget (optional)</label><select id="col-bud"></select></div>
+<div class="field"><label for="col-bud-cr">Budget credit (optional)</label><select id="col-bud-cr"></select></div>
               <div class="field"><label for="col-opn">Opening balances (optional)</label><select id="col-opn"></select></div>
+<div class="field"><label for="col-opn-cr">Opening credit (optional)</label><select id="col-opn-cr"></select></div>
             </div>
             <div class="preview" id="preview"></div>
+<div id="tb-check" class="table-box" aria-live="polite"></div>
             <div class="actions" style="margin-top:12px">
               <button class="btn primary" type="button" id="btn-usecols">Use these columns</button>
               <span class="status" id="col-status"></span>
@@ -1245,7 +1254,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <label class="check"><input type="checkbox" id="s-cmpopen"><span>My comparative column is last year's closing balance. Use it as the opening balance sheet for the cash flow statement.</span></label>
             <label class="check"><input type="checkbox" id="s-first"><span>This is the company's first period since incorporation. There are no comparative figures and the opening balances are zero, so the statement of changes in equity and the cash flow statement start from nil.</span></label>
             <div class="form" id="s-inc-wrap" hidden><div class="field"><label for="s-inc">Date of incorporation</label><input id="s-inc" type="date"></div></div>
-            <p class="help"><strong>Format.</strong> One row per account with an account code, an account name, a balance for this period and a comparative balance. A budget column is optional. Debits are positive and credits negative, for example sales as <code>-612,400,000</code>. Separate Debit and Credit columns also work, and a file with credits shown as positive is spotted and flipped automatically.</p>
+<p class="help">Use one line per account. Select signed closing balances, amounts ending in Dr or Cr, or separate debit and credit balances. Opening, comparative and budget columns are optional. Check that dates match your reporting period.</p>
             <p class="help"><strong>Use year-to-date balances</strong> for both periods, before closing entries. The profit for the period is then added to equity and the balance sheet ties. Months covered is used for debtor, creditor and inventory days.</p>
             <p class="help"><strong>For the cash flow statement</strong>, add an opening-balance column: the trial balance at the start of the financial year, after closing entries. Income and expense accounts are blank in that column.</p>
             <p class="help"><strong>No comparative column?</strong> For a company in its first period, tick the first-period option above. For any other company, enter last year's figures from its signed financial statements below.</p>
@@ -1689,11 +1698,11 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <p>Use Data when the books are kept in other software. Export a trial balance and load it here.</p>
             <ol>
               <li>Drop an Excel or CSV file on the box, press <strong>Choose file</strong>, or copy the rows in Excel and paste them, including the header row, then press <strong>Read pasted rows</strong>.</li>
-              <li>Under <strong>Match your columns</strong>, check the account code, account name, this period's balance and the comparative balance. Budget and opening balances are optional.</li>
+<li>Under <strong>Review trial balance</strong>, check the worksheet, heading row and selected columns. Source hints are illustrative. Use closing balances rather than period turnover.</li>
               <li>Press <strong>Use these columns</strong>.</li>
               <li>Fill in <strong>Pack settings</strong>: company name, period labels, the number of months covered, and whether to show amounts in millions, thousands or units.</li>
             </ol>
-            <p>The file needs one row per account. Debits are positive and credits negative, so sales appear as, for example, -612,400,000. If your export shows credits as positive, Acivaz notices from the revenue and cost accounts and flips the signs for you; you can also tick <strong>flip all signs</strong> yourself. If debits and credits are in separate columns, choose both in <strong>Match your columns</strong>.</p>
+<p>Review the debit and credit totals and expand the classification preview. Correct any current imbalance or unreadable amount before continuing. Check repeated accounts and exclusions manually. For signed balances, debits are positive and credits negative. ACIVAZ checks for a reversed revenue and cost pattern.</p>
             <p>Use year-to-date balances before closing entries, so that profit is added to equity and the balance sheet ties. For the cash flow statement, add an <strong>opening balances</strong> column, the trial balance at the start of the year. If your comparative column is last year's closing balance, tick the option to use it as the opening balance sheet instead. The opening balances feed the cash flow statement and the statement of changes in equity; the balance sheet shows them as a column only when there are no comparative figures.</p>
             <p><strong>No comparative figures?</strong> If the company is in its first period since incorporation, tick <strong>This is the company's first period</strong> in Pack settings and enter the date of incorporation. The statements then show one column, the opening balances are nil, the statement of changes in equity and the cash flow statement start from zero, and note 1 says these are the first financial statements. For any other company, IFRS for SMEs requires comparatives: if your trial balance has none, fill in <strong>Last year's figures</strong> in Import, line by line from last year's signed financial statements. They become the comparative column and the opening balance sheet. The Review checklist flags a period with neither.</p>
             <p><strong>Download template</strong> gives you a file in the right layout.</p>
@@ -2355,6 +2364,8 @@ const ACCT_RULES = [
 ];
 function guessCat(code, name, bal) {
   const n = normAcct(name), c = { n, cr: (Number(bal) || 0) < 0, d: String(code || "").trim().charAt(0) };
+  const french={"banque":"cash","creances clients":"rec","stocks":"inv","materiel industriel":"nca","fournisseurs":"pay","emprunt a long terme":"ncl","capital social":"shareCap","autres reserves":"otherRes","report a nouveau":"retained","ventes":"rev","cout des ventes":"cos","salaires":"staff","loyer":"admin"};
+  if(Object.hasOwn(french,n.trim()))return french[n.trim()];
   for (const [re, k] of ACCT_RULES) {
     if (!re.test(n)) continue;
     const r = typeof k === "function" ? k(c) : k;
@@ -2466,9 +2477,8 @@ const pct = (v, dp = 1) => (v === null || v === undefined || !isFinite(v)) ? "�
 
 /* ---------- Parsing ---------- */
 function parseCSV(text) {
-  const first = text.split("\n")[0];
-  const cnt = ch => (first.match(new RegExp(ch, "g")) || []).length;
-  const delim = cnt("\t") > 0 ? "\t" : cnt(";") > cnt(",") ? ";" : ",";
+  const lines=text.split(/\r?\n/).filter(x=>x.trim()).slice(0,25).map(x=>x.replace(/"(?:""|[^"])*"/g,""));
+  const delim=["\t",";",","].map(ch=>({ch,n:lines.filter(x=>x.includes(ch)).length})).sort((a,b)=>b.n-a.n)[0].ch;
   const rows = []; let row = [], cell = "", q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -2485,79 +2495,151 @@ function parseCSV(text) {
   if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
   return rows.filter(r => r.some(c => String(c).trim() !== ""));
 }
-function headerIndex(rows) {
-  for (let i = 0; i < Math.min(rows.length, 30); i++) {
-    const texts = rows[i].filter(c => String(c).trim() !== "" && toNum(c) === null).length;
-    if (texts >= 3) return i;
+const tbNorm=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const tbDr=h=>/\b(debit|debiteur|dr)\b/.test(h),tbCr=h=>/\b(credit|crediteur|cr)\b/.test(h);
+const tbYear=h=>+(tbNorm(h).match(/(?:^|[^0-9])((?:19|20)\d{2})(?!\d)/)?.[1]||0);
+const tbOpen=/\b(opening|b f|brought|start of|beginning|ouverture|initial|a nouveau)\b/;
+const tbClose=/\b(closing|ending|final|cloture|fin de periode|solde fin)\b/;
+const tbMove=/\b(movements?|mouvements?|turnover|activity|transactions?)\b/;
+const tbPrior=/\b(prior|previous|last|comparative|py|prev|precedent|anterieur|n 1)\b/;
+const tbBudget=/\b(budget|plan|target|forecast|prevision)\b/;
+const tbName=/\b(name|description|particulars|account|accounts|ledger|intitule|libelle|compte|designation|nom)\b/;
+const tbCode=/\b(code|account no|a c no|acc no|account number|ledger id|ref|numero|n compte|no compte|num compte|compte general)\b|^(no|number|n)$/;
+const tbValue=/\b(actual|current|balance|solde|closing|this|amount|debit|credit|dr|cr|debit eur|debiteur|crediteur|ytd|cy|montant|ouverture|cloture|opening|comparative|budget|mouvements|movements)\b/;
+function headerIndex(rows){
+ let best=-1,index=0;
+ rows.slice(0,50).forEach((r,i)=>{
+  const h=r.map(tbNorm),named=h.some(x=>tbName.test(x)&&!tbCode.test(x)),v=h.filter(x=>tbValue.test(x)||tbYear(x)).length;
+  if(h.filter(Boolean).length<2||!v&&!named||!named&&!h.some(x=>tbCode.test(x))&&h.some(x=>tbDr(x)||tbCr(x))&&i>0&&rows[i-1].some(x=>tbName.test(tbNorm(x))))return;
+  const score=(named?12:0)+(h.some(x=>tbCode.test(x))?4:0)+Math.min(v,7)*2;
+  if(score>best){best=score;index=i}
+ });
+ return index;
+}
+function tbHeader(rows,i){
+ const n=rows[i+1]||[],sub=n.map(tbNorm);
+ const tier=sub.filter(x=>tbDr(x)||tbCr(x)).length>=2&&sub.every(x=>!x||tbDr(x)||tbCr(x)||tbName.test(x)||tbCode.test(x));
+ const size=Math.max(...rows.slice(i,i+30).map(r=>r.length));let parent="";
+ const header=Array.from({length:size},(_,j)=>{
+  const h=String(rows[i][j]??"").trim();
+  if(h)parent=h;
+  const child=tier?String(n[j]??"").trim():"";
+  return (child?(tbDr(sub[j])||tbCr(sub[j])?parent+" "+child:child):h).trim()||"Column "+(j+1);
+ });
+ return {header,body:rows.slice(i+1+Number(tier)),start:i+2+Number(tier)};
+}
+function guessCols(header,body,mode="auto"){
+ const H=header.map(tbNorm);
+ let code=H.findIndex(x=>tbCode.test(x)),name=H.findIndex((x,i)=>i!==code&&/\b(name|description|particulars|intitule|libelle|nom|designation)\b/.test(x));
+ if(name>=0&&code<0)code=H.findIndex(x=>/^(compte|account|a c)$/.test(x));
+ if(name<0)name=H.findIndex((x,i)=>i!==code&&tbName.test(x));
+ const nums=H.map((h,i)=>i).filter(i=>i!==name&&i!==code&&body.slice(0,100).some(r=>toNum(r[i])!==null));
+ if(name<0)name=H.findIndex((x,i)=>i!==code&&!nums.includes(i)&&body.some(r=>String(r[i]??"").trim()));
+ const avail=H.map((x,i)=>i).filter(i=>i!==name&&i!==code&&!/^(id|row|line|page|currency|devise|date|period|branch|cost center)$/.test(H[i])&&(tbValue.test(H[i])||tbYear(H[i])||nums.includes(i)));
+ const group=re=>avail.filter(i=>re.test(H[i]));
+ const op=group(tbOpen),bu=group(tbBudget),pr=group(tbPrior);
+ const other=avail.filter(i=>![...op,...bu,...pr].includes(i)&&!tbMove.test(H[i]));
+ const closing=other.filter(i=>tbClose.test(H[i])),years=[...new Set(other.map(i=>tbYear(H[i])).filter(Boolean))].sort((a,b)=>b-a);
+ const byYear=y=>other.filter(i=>tbYear(H[i])===y);
+ let now=years.length>1?byYear(years[0]):other;
+ const closed=now.filter(i=>closing.includes(i));
+ if(closed.length)now=closed;
+ else if(now.some(i=>/\b(actual|current|this|cy|ytd)\b/.test(H[i])))now=now.filter(i=>/\b(actual|current|this|cy|ytd)\b/.test(H[i]));
+ function pair(list){
+  const d=list.find(i=>tbDr(H[i])&&!tbCr(H[i])),c=list.find(i=>tbCr(H[i])&&!tbDr(H[i]));
+  const plain=list.find(i=>!tbDr(H[i])&&!tbCr(H[i])&&tbValue.test(H[i]));
+  if(mode==="signed")return [plain??list.find(i=>!tbDr(H[i])&&!tbCr(H[i]))??-1,-1];
+  if(d!=null&&c!=null&&(plain==null||mode==="split"))return [d,c];
+  return [plain??list[0]??-1,-1];
+ }
+ let [cur,curCr]=pair(now),[cmp,cmpCr]=pair(pr.length?pr:years.length>1?byYear(years[1]):[]),[opn,opnCr]=pair(op),[bud,budCr]=pair(bu);
+ if(mode==="split"&&curCr<0){if(other.length===2&&!years.length&&other.every(i=>!tbValue.test(H[i])))[cur,curCr]=other;else cur=-1}
+ return {code,name,cur,curCr,cmp,cmpCr,opn,opnCr,bud,budCr};
+}
+const tbFields={code:"code",name:"name",cur:"cur",curCr:"cur-cr",cmp:"cmp",cmpCr:"cmp-cr",opn:"opn",opnCr:"opn-cr",bud:"bud",budCr:"bud-cr"};
+function tbSelected(){return Object.fromEntries(Object.entries(tbFields).map(([k,id])=>[k,parseInt($("col-"+id).value,10)>=0?Number($("col-"+id).value):-1]))}
+function tbScan(rows,c,flip=false,start=1){
+ const out=[],errors=[],warnings=[],seen=new Set(),skipped=[];
+ const err=t=>{if(errors.length<5)errors.push(t)};
+ const selected=Object.values(c).filter(i=>i>=0);
+ if(c.cur<0||c.name<0)err("Choose an account name and current closing balance.");
+ if(new Set(selected).size!==selected.length)err("Use each column only once.");
+ for(const k of ["cur","cmp","bud","opn"])if(c[k+"Cr"]>=0&&!(c[k]>=0))err("Choose a debit column for each separate credit.");
+ if(errors.length)return {out,errors,warnings,skipped,totals:[]};
+ for(const [j,r] of rows.entries()){
+  const name=String(r[c.name]??"").trim(),code=c.code>=0?String(r[c.code]??"").trim():"",n=tbNorm(name),line=start+j;
+  if((!code||/^(sub ?total|total|grand total)$/.test(tbNorm(code)))&&(/^(grand total|total general|sous total|sub total|subtotal|totaux|total)( |$)/.test(n)||/ (total|subtotal)$/.test(n)||/^(total|grand total)$/.test(tbNorm(code)))){skipped.push(name||code);continue}
+  if(tbName.test(n)&&tbValue.test(tbNorm(r[c.cur]))&&toNum(r[c.cur])===null)continue;
+  const read=i=>{
+   if(!(i>=0))return null;
+   const v=r[i],num=toNum(v);
+   if(num===null&&!/^(?:[-–—]+|nil)?$/i.test(String(v??"").trim()))err("Row "+line+" has an unreadable amount in column "+(i+1)+".");
+   return num;
+  };
+  const a={name:name||code,code,cat:"",src:"auto"};
+  let active=false;
+  for(const k of ["cur","cmp","opn","bud"]){
+   const d=read(c[k]),cr=read(c[k+"Cr"]),split=c[k+"Cr"]>=0;
+   if(d!=null||cr!=null)active=true;
+   if(split&&d&&cr)err("Row "+line+" has both debit and credit balances. Check that you selected closing balances.");
+   const v=d==null&&cr==null?null:split?Math.abs(d||0)-Math.abs(cr||0):d;
+   a[k]=v==null?(k==="cur"?0:null):v*(flip&&!split?-1:1);
   }
-  return 0;
+  if(!active)continue;
+  if(!name&&!code){if(a.cur||a.cmp||a.bud||a.opn)err("Row "+line+" has amounts without an account.");continue}
+  if(code&&seen.has(code))warnings.push("Repeated account code "+code+". Check for branches or duplicate lines.");
+  if(code)seen.add(code);
+  out.push(a);
+ }
+ if(!out.length)err("No account balances found. Check the header and columns.");
+ if(out.length&&out.every(a=>!a.cur))err("No non-zero closing balances. Verify the selected period.");
+ const totals=[];
+ for(const [k,label] of [["cur","Current"],["cmp","Comparative"],["opn","Opening"],["bud","Budget"]]){
+  if(!(c[k]>=0))continue;
+  let dr=0,cr=0;
+  for(const a of out){const x=a[k]||0;if(x>0)dr+=x;else cr-=x}
+  totals.push({k,label,dr,cr});
+  if(Math.abs(dr-cr)>=.005){const msg=label+" difference of "+fullAmt(Math.abs(dr-cr))+".";if(k==="cur")err(msg);else warnings.push(msg)}
+ }
+ return {out,errors,warnings,skipped,totals};
 }
-function guessCols(header, body) {
-  const H = header.map(h => String(h || "").toLowerCase());
-  const find = (re, not) => H.findIndex((h, i) => re.test(h) && !(not && not.includes(i)));
-  const numericCols = header.map((_, i) => body.slice(0, 20).filter(r => toNum(r[i]) !== null).length > Math.min(5, body.length / 2)).map((b, i) => b ? i : -1).filter(i => i >= 0);
-  let code = find(/code|acc(ount)?\s*(no|number|#)|^no\.?$|ledger\s*id|^ref/);
-  let name = find(/name|description|account|ledger|particulars/, [code]);
-  let bud = find(/budget|plan|target|forecast/);
-  let opn = find(/opening|b\/f|brought|start of|beginning/, [bud]);
-  let cmp = find(/prior|previous|last|comparative|py\b|prev/, [bud, opn]);
-  let cur = find(/current|this|actual|balance|closing|cy\b|ytd/, [bud, cmp, code, name, opn]);
-  if (cur < 0) cur = numericCols.filter(i => ![code, bud, cmp, opn].includes(i))[0] ?? -1;
-  if (cmp < 0) cmp = numericCols.filter(i => ![code, bud, cur, opn].includes(i))[0] ?? -1;
-  if (code === cur || code === cmp) code = -1;
-  if (name < 0) name = header.findIndex((_, i) => ![code, cur, cmp, bud, opn].includes(i));
-  // Separate debit and credit columns, e.g. "Debit", "Credit" or "Dr 2026", "Cr 2026"
-  const drs = H.map((h, i) => /\b(debit|dr)\b/.test(h) ? i : -1).filter(i => i >= 0), crs = H.map((h, i) => /\b(credit|cr)\b/.test(h) ? i : -1).filter(i => i >= 0);
-  let curCr = -1, cmpCr = -1;
-  if (drs.length && crs.length) {
-    const prior = i => /prior|previous|last|comparative|py\b|prev/.test(H[i]);
-    const dC = drs.filter(i => !prior(i)), cC = crs.filter(i => !prior(i)), dP = drs.filter(prior), cP = crs.filter(prior);
-    if (dC.length && cC.length) { cur = dC[0]; curCr = cC[0]; }
-    else { cur = drs[0]; curCr = crs[0]; }
-    if (dP.length && cP.length) { cmp = dP[0]; cmpCr = cP[0]; }
-    else if (drs.length > 1 && crs.length > 1) { cmp = drs[1]; cmpCr = crs[1]; }
-    else if ([cur, curCr].includes(cmp)) cmp = -1;
-    if (name === cur || name === curCr) name = header.findIndex((_, i) => ![code, cur, curCr, cmp, cmpCr, bud, opn].includes(i));
-  }
-  return { code, name, cur, cmp, bud, opn, curCr, cmpCr };
+function buildAccounts(rows,cols){return tbScan(rows,cols,S.flip).out}
+function tbPreview(){
+ if(!grid)return;
+ delete $("btn-usecols").dataset.replace;
+ const c=tbSelected(),r=tbScan(grid.body,c,$("s-flip").checked,grid.start);
+ $("btn-usecols").disabled=!!r.errors.length;
+ $("col-status").textContent=r.errors.join(" ")||"Check the selected columns and signs before importing.";
+ const table=rows=>'<table>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</table>';
+ const map=isSample?{}:savedMap();
+ const cat=a=>map[acctKey(a)]||guessCat(a.code,a.name,a.cur);
+ const plus=r.out.filter(a=>cat(a)==="rev").reduce((s,a)=>s+a.cur,0)>0&&r.out.filter(a=>PL_COST_CATS.includes(cat(a))).reduce((s,a)=>s+a.cur,0)<0;
+ if(plus)r.warnings.unshift("Revenue and expenses have reversed signs. ACIVAZ will reverse the signs on import.");
+ $("tb-check").innerHTML='<p><strong>'+r.out.length+' accounts</strong> · '+r.skipped.length+' total rows excluded</p>'+table([["Period","Debit","Credit","Difference"],...r.totals.map(t=>[t.label,fullAmt(t.dr),fullAmt(t.cr),Math.abs(t.dr-t.cr)<.005?"0":fullAmt(t.dr-t.cr)])])+'<p>'+esc(r.warnings.slice(0,4).join(" "))+'</p>'+(r.skipped.length?'<details><summary>Excluded totals</summary>'+esc(r.skipped.join(" · "))+'</details>':'')+'<details><summary>Review accounts and suggested classifications</summary>'+table([["Code","Account","Signed closing","Classification"],...r.out.map(a=>[a.code,a.name,fullAmt(plus?-a.cur:a.cur),catLabel(cat(a))||"Review"])])+'</details>';
 }
-function openColumnPicker(rows) {
-  delete $("btn-usecols").dataset.replace;
-  const hi = headerIndex(rows);
-  const header = rows[hi].map((h, i) => String(h).trim() || "Column " + (i + 1));
-  const body = rows.slice(hi + 1);
-  grid = { header, body };
-  const g = guessCols(header, body);
-  const opts = (sel, none) => (none ? `<option value="-1">None</option>` : "") + header.map((h, i) => `<option value="${i}" ${i === sel ? "selected" : ""}>${esc(h)}</option>`).join("");
-  $("col-code").innerHTML = opts(g.code, true);
-  $("col-name").innerHTML = opts(g.name, false);
-  $("col-cur").innerHTML = opts(g.cur, false);
-  $("col-cmp").innerHTML = opts(g.cmp, true);
-  $("col-cur-cr").innerHTML = opts(g.curCr, true);
-  $("col-cmp-cr").innerHTML = opts(g.cmpCr, true);
-  $("col-bud").innerHTML = opts(g.bud, true);
-  $("col-opn").innerHTML = opts(g.opn, true);
-  const prev = [header, ...body.slice(0, 5)];
-  $("preview").innerHTML = "<table>" + prev.map(r => "<tr>" + header.map((_, i) => `<td>${esc(r[i] ?? "")}</td>`).join("") + "</tr>").join("") + "</table>";
-  $("col-status").textContent = `${body.length} rows found. Check the guesses, then continue.`;
-  $("colpick").hidden = false;
-  $("colpick").scrollIntoView({ block: "nearest" });
+function tbPick(){
+ const rows=grid.raw,hi=+$("tb-head").value;
+ Object.assign(grid,tbHeader(rows,hi));
+ const {header,body}=grid,g=guessCols(header,body,$("tb-layout").value);
+ for(const [k,id] of Object.entries(tbFields)){
+  const el=$("col-"+id);
+  el.innerHTML='<option value="-1">'+(["name","cur"].includes(k)?"Choose column":"None")+'</option>'+header.map((h,i)=>'<option value="'+i+'">'+esc(h)+'</option>').join("");
+  el.value=String(g[k]);
+ }
+ $("preview").innerHTML="<table>"+[header,...body.slice(0,5)].map(r=>"<tr>"+header.map((_,i)=>"<td>"+esc(r[i]??"")+"</td>").join("")+"</tr>").join("")+"</table>";
+ tbPreview();
 }
-function buildAccounts(rows, cols) {
-  const out = [], sign = S.flip ? -1 : 1;
-  const get = (r, i) => i >= 0 ? toNum(r[i]) : null;
-  for (const r of rows) {
-    const name = String(r[cols.name] ?? "").trim();
-    const code = cols.code >= 0 ? String(r[cols.code] ?? "").trim() : "";
-    if (!name && !code) continue;
-    if (/^(grand\s+)?total/i.test(name) || /^total/i.test(code)) continue;
-    const net = (d, c) => { const dv = get(r, d), cv = get(r, c); return dv === null && cv === null ? null : Math.abs(dv || 0) - Math.abs(cv || 0); };
-    const cur = (cols.curCr ?? -1) >= 0 ? net(cols.cur, cols.curCr) : get(r, cols.cur), cmp = (cols.cmpCr ?? -1) >= 0 ? net(cols.cmp, cols.cmpCr) : get(r, cols.cmp), bud = get(r, cols.bud), opn = get(r, cols.opn ?? -1);
-    if (cur === null && cmp === null && bud === null && opn === null) continue;
-    out.push({ code, name: name || code, cur: (cur ?? 0) * sign, cmp: cmp === null ? null : cmp * sign, bud: bud === null ? null : bud * sign, opn: opn === null ? null : opn * sign, cat: "", src: "auto" });
-  }
-  return out;
+function openColumnPicker(rows){
+ grid={raw:rows};$("tb-source").value="auto";$("tb-layout").value="auto";
+ $("tb-head").innerHTML=rows.slice(0,100).map((r,i)=>'<option value="'+i+'">'+esc((i+1)+" · "+r.filter(x=>String(x??"").trim()).join(" / ").slice(0,90))+'</option>').join("");
+ $("tb-head").value=String(headerIndex(rows));tbPick();
+ $("colpick").hidden=false;$("colpick").scrollIntoView({block:"nearest"});
 }
+$("tb-head").onchange=$("tb-layout").onchange=tbPick;
+for(const id of Object.values(tbFields))$("col-"+id).onchange=tbPreview;
+
+
+$("tb-source").onchange=()=>{const k=$("tb-source").value;$("tb-layout").value=k==="tally"?"signed":["qb","sage"].includes(k)?"split":"auto";tbPick()};
 /* Revenue should be a credit (negative) and costs debits (positive). If both are the other way round, the file has credits as positive. */
 const PL_COST_CATS = ["cos", "staff", "selling", "admin", "dep", "fin"];
 function signsReversed(col = "cur") {
@@ -6032,7 +6114,7 @@ async function saveFile(filename, data) {
 
 /* ---------- Loading user data ---------- */
 async function readFile(file) { const ticket=++inputTicket;
-  tbWorkbook=null; $("tb-sheet-box").hidden=true;
+  tbWorkbook=null; $("tb-sheet-box").hidden=true; grid=null;$("colpick").hidden=true;
   const nm = file.name.toLowerCase();
   try {
     if (/\.(xlsx|xls)$/.test(nm)) {
@@ -6040,7 +6122,7 @@ async function readFile(file) { const ticket=++inputTicket;
       const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); if(ticket!==inputTicket)return;
       tbWorkbook=wb; $("tb-sheet-box").hidden=wb.SheetNames.length<2;
       $("tb-sheet").innerHTML=wb.SheetNames.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join("");
-      tbSheet();
+      const ti=wb.SheetNames.findIndex(n=>/trial balance|balance generale|^tb$/.test(tbNorm(n)));$("tb-sheet").value=String(Math.max(0,ti));tbSheet();
     } else {
       const rows = parseCSV(await file.text()); if(ticket!==inputTicket)return;
       if (!rows.length) { toast("That file has no rows."); return; }
@@ -6052,9 +6134,8 @@ function useColumns() {
   if(reportLocked())return toast("Create a new period or unlock this report in Review.");
   if(S.statement || S.standalone) return toast("Create a new reporting period for a trial balance.");
   if (!grid) return;
-  const v = id => parseInt($(id).value, 10);
-  const cols = { code: v("col-code"), name: v("col-name"), cur: v("col-cur"), cmp: v("col-cmp"), bud: v("col-bud"), opn: v("col-opn"), curCr: v("col-cur-cr"), cmpCr: v("col-cmp-cr") };
-  if (cols.cur < 0 || cols.name < 0) { $("col-status").textContent = "Choose the account name and this period's balance."; return; }
+  const cols=tbSelected(),check=tbScan(grid.body,cols,$("s-flip").checked,grid.start);
+  if(check.errors.length){$("col-status").textContent=check.errors.join(" ");return;}
   if(!isSample && A.length && !$("btn-usecols").dataset.replace){$("btn-usecols").dataset.replace="1";$("col-status").textContent="This replaces the current figures. Existing adjustments and forecast assumptions will be retained. Check the period and click again to continue.";return;} delete $("btn-usecols").dataset.replace;
   if(isSample){
     const name=$("s-company").value.trim();
@@ -6064,19 +6145,19 @@ function useColumns() {
   const original=S;
   if(isSample)S=blankSettings($("s-company").value.trim());
   readSettingsForm();
-  if(isSample)S.flip=$("s-flip").checked;const accts = buildAccounts(grid.body, cols);
+  S.flip=cols.curCr<0&&$("s-flip").checked;const accts=check.out;
   if (!accts.length) { S=original; $("col-status").textContent = "No account rows with numbers were found in those columns."; return; }
   const hdr = i => i >= 0 ? String(grid.header[i]).trim() : "";
   const real = i => i >= 0 && hdr(i) && !/^column \d+$/i.test(hdr(i));
 
-  const drcr = i => /\b(debit|credit|dr|cr)\b/i.test(hdr(i));
-  if (real(cols.cur) && !drcr(cols.cur)) S.cur = hdr(cols.cur);
-  if (real(cols.cmp) && !drcr(cols.cmp)) S.cmp = hdr(cols.cmp);
-  if (real(cols.bud)) S.bud = hdr(cols.bud);
-  if (real(cols.opn)) S.opn = hdr(cols.opn);
+  for(const k of ["cur","cmp","bud","opn"]){
+    const i=cols[k];if(!real(i))continue;
+    const label=hdr(i).replace(/\b(debit|credit|débit|crédit|dr|cr)\b/gi,"").trim();
+    if(label&&(tbYear(label)||!/^(balance|closing balance|solde final|actual|current|amount|closing|solde)$/i.test(label)))S[k]=label;
+  }
   const wasSample = isSample;
   if(!curPeriod()&&WS.clients.some(c=>sameName(c.name,S.company)))return toast("Open or restore the existing company before importing.");
-  if(wasSample){const py=pyRead();if(pyCompute(py).eqMismatch){S=original;return toast("Reconcile prior equity first.");}if(pyHas(py,PY_PL)||pyHas(py,PY_BS))S.py=py;S.flip=$("s-flip").checked;changeScope();}
+  if(wasSample){const py=pyRead();if(pyCompute(py).eqMismatch){S=original;return toast("Reconcile prior equity first.");}if(pyHas(py,PY_PL)||pyHas(py,PY_BS))S.py=py;changeScope();}
   ensureWorkingPeriod(S.company, $("s-period").value.trim() || S.cur);
   if (wasSample && $("s-period").value.trim()) curPeriod().label = $("s-period").value.trim();
   A = accts; isSample = false; compareTo = "cmp";
@@ -9784,7 +9865,7 @@ $("btn-mr-xlsx").onclick = () => exportXLSX("mgmt");
 $("btn-fs-pdf").onclick = () => exportPDF("fs");
 $("btn-fs-xlsx").onclick = () => exportXLSX("fs");
 $("btn-template").onclick = () => saveFile("trial-balance-template.csv",
-  "Account code,Account name,This period YTD,Comparative YTD,Budget YTD,Opening balances\n4000,Sales,-500000000,-420000000,-520000000,\n5000,Purchases,320000000,270000000,330000000,\n1300,Cash at bank,25000000,31000000,,28000000\n");
+  "Account code,Account name,This period YTD,Comparative YTD,Budget YTD,Opening balances\n1100,Cash at bank,9000000,7000000,10000000,7000000\n3100,Share capital,-5000000,-5000000,-5000000,-5000000\n3300,Retained earnings,-2000000,0,-2000000,-2000000\n4100,Sales,-8000000,-6000000,-9000000,0\n5100,Cost of sales,6000000,4000000,6000000,0\n");
 $("btn-sample").onclick = () => { openSample("pack"); toast("Example data opened. Your clients are unchanged."); };
 $("btn-paste").onclick = () => { inputTicket++;
   const t = $("paste").value;
@@ -9821,7 +9902,7 @@ $("py-clear").onclick = () => { if(isSample){renderPY();return;}
   S.py = null; persist(); renderPY(); renderPack();
   $("py-status").textContent = "Last year's figures cleared.";
 };
-$("s-flip").addEventListener("change", () => { if(isSample)return;
+$("s-flip").addEventListener("change", () => { if(grid){tbPreview();return;} if(isSample)return;
   const want = $("s-flip").checked; S.flip = !want; flipAllSigns();
   autoMap(true); persist(); renderMapping(); renderPack();
   toast("Signs flipped on all balances.");
