@@ -1226,6 +1226,13 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <div class="field"><label for="col-opn-cr">Opening credit (optional)</label><select id="col-opn-cr"></select></div>
             </div>
             <div class="preview" id="preview"></div>
+<div id="sage-box" hidden>
+<strong>Sage 200 Evolution layout detected</strong>
+<p class="help">Check the suggested account types, including accumulated profit and tax balances. Saved mappings take priority. Some Sage descriptions may be shortened.</p>
+<label for="sage-files">Compare Sage statements (optional)</label>
+<input id="sage-files" type="file" accept=".xls,.xlsx" multiple>
+<p class="help">Select the income statement and financial position exports together. Differences show the trial balance minus the statement. Checks use unadjusted figures and do not change your accounts.</p>
+<div id="sage-results" class="preview" aria-live="polite"></div></div>
 <div id="tb-check" class="table-box" aria-live="polite"></div>
             <div class="actions" style="margin-top:12px">
               <button class="btn primary" type="button" id="btn-usecols">Use these columns</button>
@@ -2496,7 +2503,7 @@ function parseCSV(text) {
   return rows.filter(r => r.some(c => String(c).trim() !== ""));
 }
 const tbNorm=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-const tbDr=h=>/\b(debit|debiteur|dr)\b/.test(h),tbCr=h=>/\b(credit|crediteur|cr)\b/.test(h);
+const tbDr=h=>/\b(debits?|debiteur|dr)\b/.test(h),tbCr=h=>/\b(credits?|crediteur|cr)\b/.test(h);
 const tbYear=h=>+(tbNorm(h).match(/(?:^|[^0-9])((?:19|20)\d{2})(?!\d)/)?.[1]||0);
 const tbOpen=/\b(opening|b f|brought|start of|beginning|ouverture|initial|a nouveau)\b/;
 const tbClose=/\b(closing|ending|final|cloture|fin de periode|solde fin)\b/;
@@ -2505,7 +2512,7 @@ const tbPrior=/\b(prior|previous|last|comparative|py|prev|precedent|anterieur|n 
 const tbBudget=/\b(budget|plan|target|forecast|prevision)\b/;
 const tbName=/\b(name|description|particulars|account|accounts|ledger|intitule|libelle|compte|designation|nom)\b/;
 const tbCode=/\b(code|account no|a c no|acc no|account number|ledger id|ref|numero|n compte|no compte|num compte|compte general)\b|^(no|number|n)$/;
-const tbValue=/\b(actual|current|balance|solde|closing|this|amount|debit|credit|dr|cr|debit eur|debiteur|crediteur|ytd|cy|montant|ouverture|cloture|opening|comparative|budget|mouvements|movements)\b/;
+const tbValue=/\b(actual|current|balance|solde|closing|this|amount|debits?|credits?|dr|cr|debit eur|debiteur|crediteur|ytd|cy|montant|ouverture|cloture|opening|comparative|budget|mouvements|movements)\b/;
 function headerIndex(rows){
  let best=-1,index=0;
  rows.slice(0,50).forEach((r,i)=>{
@@ -2558,7 +2565,73 @@ function guessCols(header,body,mode="auto"){
 }
 const tbFields={code:"code",name:"name",cur:"cur",curCr:"cur-cr",cmp:"cmp",cmpCr:"cmp-cr",opn:"opn",opnCr:"opn-cr",bud:"bud",budCr:"bud-cr"};
 function tbSelected(){return Object.fromEntries(Object.entries(tbFields).map(([k,id])=>[k,parseInt($("col-"+id).value,10)>=0?Number($("col-"+id).value):-1]))}
+function sageAccount(a,type){
+ const m=a.name.match(/^(\d[\w.\/>-]*)\s*(?:\((.*))?$/);
+ if(m&&!a.code){a.code=m[1];a.name=(m[2]||"").replace(/\)$/,"").trim()||type||a.code}
+ const n=tbNorm(a.name),t=tbNorm(type);
+ a.sageType=type;
+ const types=new Map(Object.entries({
+  revenue:"rev","cost of sales":"cos","administration expense":"admin","other expense":"admin","finance cost":"fin","tax expense":"tax","share capital":"shareCap","retained earnings":"retained","property plant and equipment":"nca","trade receivables":"rec",inventories:"inv","cash and cash equivalents":"cash","trade payables":"pay","other current liability":"ocl","other current liabilities":"ocl","other current assets":"oca","other income":"oi"
+ }));
+ a.sageCat=types.get(t)||"";
+ if(n==="net profit accumulated")a.sageCat="retained";
+ if(a.sageCat==="admin"&&/\b(salaries|wages|nssf employer|payroll)\b/.test(n))a.sageCat="staff";
+ if(a.sageCat==="ocl"&&/\b(vat on purchases|input vat|qit|tax prepaid)\b/.test(n)&&(a.cur||a.cmp)>0)a.sageCat="oca";
+}
+function sageInfo(rows,i){
+ const h=rows[i].map(tbNorm),type=h.indexOf("account type"),account=h.indexOf("account");
+ if(type<0||account<0||!h.some(tbDr)||!h.some(tbCr)||!(h.some(x=>tbPrior.test(x))||rows.some(r=>r.some(v=>/sage 200 evolution/i.test(v)))))return null;
+ return {type,account,...sageMeta(rows)};
+}
+function sageMeta(rows){
+ const r=rows.slice(0,12),i=r.findIndex(row=>row.some(x=>/^for\s*:/i.test(String(x).trim())));
+ const d=String(r[i]?.find(x=>/^for\s*:/i.test(String(x).trim()))||"").trim().split(/\bto\s*:/i).pop().replace(/^for\s*:/i,"").trim();
+ return {date:tbNorm(d),company:tbNorm(r[i-1]?.find(x=>String(x).trim()))};
+}
+function sageMetrics(out,cat,k){
+ const sum=(...cats)=>out.reduce((s,a)=>s+(cats.includes(cat(a))?a[k]||0:0),0);
+ return { "total revenue":-sum("rev"),"total cost of sales":sum("cos"),"gross profit":-sum("rev","cos"),
+ "profit before tax":-sum("rev","cos","staff","admin","selling","dep","oi","fin"),
+ "total assets":sum("nca","inv","rec","oca","cash"),"total current assets":sum("inv","rec","oca","cash"),
+ "total current liabilities":-sum("pay","ocl"),"total equity":-sum("premium","reval","dividends","shareCap","otherRes","retained","eq","rev","cos","staff","admin","selling","dep","oi","fin","tax")};
+}
+function sageCompare(rows,info,out,cat,prior){
+ const meta=sageMeta(rows);
+ if(!meta.company||!meta.date||meta.company!==info.company||info.date!==meta.date)return [["Check company and period before comparing this statement."]];
+ const header=rows.find(r=>r.some(v=>tbNorm(v)==="actual"));
+ if(!header)return [["No Actual column found. Choose a Sage financial statement."]];
+ const result=[];
+ for(const [k,label,pattern] of [["cur","Current",/^actual$/],["cmp","Prior",/^p y actual$|^py actual$/]]){
+  if(k==="cmp"&&!prior)continue;
+  const i=header.findIndex(v=>pattern.test(tbNorm(v)));
+  if(i<0){result.push([label+" column missing"]);continue}
+  const values=sageMetrics(out,cat,k);
+  for(const r of rows){
+   const title=String(r.find(v=>String(v).trim())||""),key=tbNorm(title);
+   if(!Object.hasOwn(values,key))continue;
+   const x=toNum(r[i]),v=values[key],fmt=z=>z.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+   result.push([label,title,fmt(v),x===null?"Missing":fmt(x),x===null?"Review":Math.abs(v-x)<.005?"Match":"Review "+fmt(v-x)]);
+  }
+ }
+ return result.length?result:[["No comparable Sage totals found."]];
+}
+$("sage-files").onchange=async e=>{
+ const g=grid,files=Array.from(e.target.files),batch=[];
+ if(!g?.sage)return;
+ g.statements=batch;g.loading=true;tbPreview();
+ for(const f of files){
+  try{
+   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+   for(const n of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""}).filter(r=>r.some(x=>String(x).trim()));
+    batch.push({name:f.name+" / "+n,rows});
+   }
+  }catch{batch.push({name:f.name,rows:[]})}
+ }
+ if(grid===g&&g.statements===batch){g.loading=false;tbPreview()}
+};
 function tbScan(rows,c,flip=false,start=1){
+ const sage=grid?.body===rows&&grid.sage?.account===c.name?grid.sage:null;
  const out=[],errors=[],warnings=[],seen=new Set(),skipped=[];
  const err=t=>{if(errors.length<5)errors.push(t)};
  const selected=Object.values(c).filter(i=>i>=0);
@@ -2568,7 +2641,8 @@ function tbScan(rows,c,flip=false,start=1){
  if(errors.length)return {out,errors,warnings,skipped,totals:[]};
  for(const [j,r] of rows.entries()){
   const name=String(r[c.name]??"").trim(),code=c.code>=0?String(r[c.code]??"").trim():"",n=tbNorm(name),line=start+j;
-  if((!code||/^(sub ?total|total|grand total)$/.test(tbNorm(code)))&&(/^(grand total|total general|sous total|sub total|subtotal|totaux|total)( |$)/.test(n)||/ (total|subtotal)$/.test(n)||/^(total|grand total)$/.test(tbNorm(code)))){skipped.push(name||code);continue}
+  if((!code||/^(sub ?total|total|grand total)$/.test(tbNorm(code)))&&(/^(grand total|total general|sous total|sub total|subtotal|totaux|totals?)( |$)/.test(n)||/ (total|subtotal)$/.test(n)||/^(total|grand total)$/.test(tbNorm(code)))){skipped.push(name||code);continue}
+  if(sage&&/^sage 200 evolution( |$)/.test(n))continue;
   if(tbName.test(n)&&tbValue.test(tbNorm(r[c.cur]))&&toNum(r[c.cur])===null)continue;
   const read=i=>{
    if(!(i>=0))return null;
@@ -2587,8 +2661,9 @@ function tbScan(rows,c,flip=false,start=1){
   }
   if(!active)continue;
   if(!name&&!code){if(a.cur||a.cmp||a.bud||a.opn)err("Row "+line+" has amounts without an account.");continue}
-  if(code&&seen.has(code))warnings.push("Repeated account code "+code+". Check for branches or duplicate lines.");
-  if(code)seen.add(code);
+  if(sage)sageAccount(a,String(r[sage.type]??"").trim());
+  if(a.code&&seen.has(a.code))warnings.push("Repeated account code "+a.code+". Check for branches or duplicate lines.");
+  if(a.code)seen.add(a.code);
   out.push(a);
  }
  if(!out.length)err("No account balances found. Check the header and columns.");
@@ -2612,14 +2687,26 @@ function tbPreview(){
  $("col-status").textContent=r.errors.join(" ")||"Check the selected columns and signs before importing.";
  const table=rows=>'<table>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</table>';
  const map=isSample?{}:savedMap();
- const cat=a=>map[acctKey(a)]||guessCat(a.code,a.name,a.cur);
+ const cat=a=>map[acctKey(a)]||a.sageCat||guessCat(a.code,a.name,a.cur);
  const plus=r.out.filter(a=>cat(a)==="rev").reduce((s,a)=>s+a.cur,0)>0&&r.out.filter(a=>PL_COST_CATS.includes(cat(a))).reduce((s,a)=>s+a.cur,0)<0;
  if(plus)r.warnings.unshift("Revenue and expenses have reversed signs. ACIVAZ will reverse the signs on import.");
- $("tb-check").innerHTML='<p><strong>'+r.out.length+' accounts</strong> · '+r.skipped.length+' total rows excluded</p>'+table([["Period","Debit","Credit","Difference"],...r.totals.map(t=>[t.label,fullAmt(t.dr),fullAmt(t.cr),Math.abs(t.dr-t.cr)<.005?"0":fullAmt(t.dr-t.cr)])])+'<p>'+esc(r.warnings.slice(0,4).join(" "))+'</p>'+(r.skipped.length?'<details><summary>Excluded totals</summary>'+esc(r.skipped.join(" · "))+'</details>':'')+'<details><summary>Review accounts and suggested classifications</summary>'+table([["Code","Account","Signed closing","Classification"],...r.out.map(a=>[a.code,a.name,fullAmt(plus?-a.cur:a.cur),catLabel(cat(a))||"Review"])])+'</details>';
+ const sg=grid.sage&&grid.sage.account===c.name;
+ $("sage-box").hidden=!sg;
+ if(sg){
+  $("btn-usecols").disabled=!!grid.loading||!!r.errors.length;
+  const result=[];let flags=0;
+  for(const file of grid.statements||[]){
+   const comparison=sageCompare(file.rows,grid.sage,r.out,cat,c.cmp>=0);
+   flags+=comparison.filter(row=>row[4]!=="Match").length;
+   result.push("<strong>"+esc(file.name)+"</strong>"+table([["Period","Metric","Trial balance","Statement","Difference"],...comparison]));
+  }
+  $("sage-results").innerHTML=grid.loading?"Reading statements…":(flags?"<p><strong>Review "+flags+" statement check(s) before importing.</strong></p>":"")+result.join("");
+ }
+ $("tb-check").innerHTML='<p><strong>'+r.out.length+' accounts</strong> · '+r.skipped.length+' total rows excluded</p>'+table([["Period","Debit","Credit","Difference"],...r.totals.map(t=>[t.label,fullAmt(t.dr),fullAmt(t.cr),Math.abs(t.dr-t.cr)<.005?"0":fullAmt(t.dr-t.cr)])])+'<p>'+esc(r.warnings.slice(0,4).join(" "))+'</p>'+(r.skipped.length?'<details><summary>Excluded totals</summary>'+esc(r.skipped.join(" · "))+'</details>':'')+'<details><summary>Review accounts and suggested classifications</summary>'+table([["Code","Account",...(sg?["Sage type"]:[]),"Signed closing","Classification"],...r.out.map(a=>[a.code,a.name,...(sg?[a.sageType]:[]),fullAmt(plus?-a.cur:a.cur),catLabel(cat(a))||"Review"])])+'</details>';
 }
 function tbPick(){
  const rows=grid.raw,hi=+$("tb-head").value;
- Object.assign(grid,tbHeader(rows,hi));
+ Object.assign(grid,tbHeader(rows,hi));grid.sage=sageInfo(rows,hi);
  const {header,body}=grid,g=guessCols(header,body,$("tb-layout").value);
  for(const [k,id] of Object.entries(tbFields)){
   const el=$("col-"+id);
@@ -2630,7 +2717,7 @@ function tbPick(){
  tbPreview();
 }
 function openColumnPicker(rows){
- grid={raw:rows};$("tb-source").value="auto";$("tb-layout").value="auto";
+ grid={raw:rows};$("sage-files").value="";$("tb-source").value="auto";$("tb-layout").value="auto";
  $("tb-head").innerHTML=rows.slice(0,100).map((r,i)=>'<option value="'+i+'">'+esc((i+1)+" · "+r.filter(x=>String(x??"").trim()).join(" / ").slice(0,90))+'</option>').join("");
  $("tb-head").value=String(headerIndex(rows));tbPick();
  $("colpick").hidden=false;$("colpick").scrollIntoView({block:"nearest"});
@@ -2678,7 +2765,7 @@ function autoMap(keepEdits) {
     if (a.src === "statement" || a.src === "books" || (keepEdits && (a.src === "edited" || a.adjNew))) continue;
     const s = saved[acctKey(a)];
     if (s && CATS.some(c => c.k === s)) { a.cat=s;classifyOld(a); a.src = "saved"; }
-    else if (!a.adjNew) { a.cat = guessCat(a.code, a.name, a.cur); a.src = "auto"; }
+    else if (!a.adjNew) { a.cat = a.sageCat || guessCat(a.code, a.name, a.cur); a.src = "auto"; }
   }
 }
 function saveMapping() {
@@ -6152,8 +6239,12 @@ function useColumns() {
 
   for(const k of ["cur","cmp","bud","opn"]){
     const i=cols[k];if(!real(i))continue;
-    const label=hdr(i).replace(/\b(debit|credit|débit|crédit|dr|cr)\b/gi,"").trim();
-    if(label&&(tbYear(label)||!/^(balance|closing balance|solde final|actual|current|amount|closing|solde)$/i.test(label)))S[k]=label;
+    const label=hdr(i).replace(/\b(debits?|credits?|débits?|crédits?|dr|cr)\b/gi,"").trim();
+    if(label&&!/^p ?y$/i.test(label)&&(tbYear(label)||!/^(balance|closing balance|solde final|actual|current|amount|closing|solde)$/i.test(label)))S[k]=label;
+  }
+  if(grid.sage&&cols.name===grid.sage.account&&cols.curCr>=0){
+    const d=grid.sage.date.match(/^([a-z]+) ((?:19|20)\d{2})$/);
+    if(d){S.cur=d[1][0].toUpperCase()+d[1].slice(1)+" "+d[2];if(cols.cmp>=0&&tbPrior.test(tbNorm(hdr(cols.cmp))))S.cmp=S.cur.replace(d[2],String(+d[2]-1))}
   }
   const wasSample = isSample;
   if(!curPeriod()&&WS.clients.some(c=>sameName(c.name,S.company)))return toast("Open or restore the existing company before importing.");
