@@ -1,7 +1,7 @@
 // Acivaz offline cache. Bump VERSION when you publish changes.
-const VERSION = "acivaz-v49";
+const VERSION = "acivaz-v50";
 const SHELL = [
-  "./", "index.html", "fr-ui.js?v=1", "manifest.webmanifest",
+  "./", "index.html", "fr-ui.js?v=2", "manifest.webmanifest",
   "icon-mark-192.png", "icon-mark-512.png", "icon-mark-maskable-512.png", "apple-touch-icon-mark.png", "favicon-mark-32.png", "favicon-mark.svg",
   "vendor/cpexcel.js", "vendor/xlsx.bundle.js", "vendor/jspdf.umd.min.js", "vendor/pdf-lib.min.js", "vendor/pptxgen.bundle.js",
   "fonts/fonts.css",
@@ -10,7 +10,7 @@ const SHELL = [
   "fonts/ibm-plex-mono-latin-400-normal.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2"
 ];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(u => ["index.html","fr-ui.js?v=1"].includes(u) ? c.add(new Request(u,{cache:"reload"})) : c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(u => ["index.html","fr-ui.js?v=2"].includes(u) ? c.add(new Request(u,{cache:"reload"})) : c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => /^acivaz-v\d+$/.test(k) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
