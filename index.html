@@ -10317,6 +10317,11 @@ function fiscalAction(b,a,act){
 const FR=window.acvFR?.labels?window.acvFR:null;
 const frenchLabels=Object.freeze({
  ...FR?.labels,
+ "Prepared and approved by":"Préparation et approbation",
+ "Printed with signature lines at the end of this report's PDF, and on the cover sheet of the Excel workbook":"Les signatures figurent à la fin du PDF et sur la page de garde du classeur Excel.",
+ "For example: Accountant":"Exemple : comptable",
+ "For example: Managing Director":"Exemple : direction générale",
+ "Per 100":"Pour 100",
  "Use interface language": "Suivre l’interface",
  "Language for reports": "Langue des rapports",
  "Home": "Accueil",
@@ -10626,6 +10631,9 @@ let frEngine=null,frBusy=false,frEpoch=0,frObserver,frTimer,frPass=0;
 const frOriginal=new WeakMap(),frAttrs=new WeakMap();
 const reportLang=()=>((isSample?exampleLang:curClient()?.briefLang)||interfaceLang);
 function frFixed(t){
+ if(frTerms.has(t.toLowerCase()))return frTerms.get(t.toLowerCase());
+ if(FR&&t.startsWith("Line by line against "))return "Comparaison par rubrique avec "+FR.dates(t.slice(21));
+ if(FR&&t.startsWith("Costs before tax took "))return FR.dates(t.replace("Costs before tax took ","Les charges avant impôt représentent ").replace(" of every 100 of revenue"," pour 100 de chiffre d’affaires").replace(", against ",", contre ").replace(" in "," en ").replace("Solid bars are ","Barres pleines : ").replace(", faint bars ",", barres claires : ").replace("A red change means the line took a bigger share of revenue","Le rouge indique une hausse de la part du poste dans le chiffre d’affaires"));
  const phrase=FR?.dynamic(t);if(phrase)return phrase;
  const k=t.toLowerCase();
  const numbered=t.match(/^(\d+\. )(.+)$/);
