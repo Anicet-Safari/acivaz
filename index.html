@@ -2093,7 +2093,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
  <button class="btn primary" id="v-apply">Restore as a copy</button>
  </section>
 </dialog>
-<script src="fr-ui.js?v=1"></script>
+<script src="fr-ui.js?v=2"></script>
 <script>
 (() => {
 "use strict";
@@ -3743,7 +3743,7 @@ function renderKPIs(cur, base, cmp, cf) {
 
 /* ---------- Rendering: charts ---------- */
 function splitLabel(s, max = 11) {
-  const words = String(s).split(" ");
+  const words = (interfaceLang==="fr"&&FR?(FR.graph?.[s]||FR.dates(s)):String(s)).split(" ");
   let l1 = "", l2 = "";
   for (const w of words) { if (!l2 && (l1 + " " + w).trim().length <= max) l1 = (l1 + " " + w).trim(); else l2 = (l2 + " " + w).trim(); }
   if (l2.length > max + 2) l2 = l2.slice(0, max + 1) + "…";
@@ -4193,7 +4193,7 @@ function renderGlance(cur, cmp, bud, cf) {
   $("gl-msg").textContent = g.msg;
   $("gl-watch").innerHTML = g.watch.length ? g.watch.map(w => `<li class="${w.st}"><span class="chip ${w.st === "bad" ? "bad" : "warn"}">${w.st === "bad" ? "Act" : "Watch"}</span>${esc(w.t)}</li>`).join("") : `<li><span class="chip good">Healthy</span>No ratio is outside its guide this period.</li>`;
   const stored = store.get(nextKey());
-  if (document.activeElement !== $("gl-next")) $("gl-next").value = typeof stored === "string" ? stored : g.steps.map(x => "• " + x).join("\n");
+  if (document.activeElement !== $("gl-next")) $("gl-next").value = typeof stored === "string" ? stored : g.steps.map(x => "• " + (interfaceLang==="fr"?frFixed(x)||x:x)).join("\n");
   $("gl-bullets").innerHTML = bulletsSVG(g.bullets, "Key results against target");
   $("gl-sub").textContent = bud ? `${S.cur} against budget${cmp ? " and " + S.cmp : ""}` : cmp ? `${S.cur} against ${S.cmp}` : S.cur;
 }
@@ -4238,7 +4238,11 @@ function readLogo(file) {
 const logoFit = (b, mw, mh) => { const k = Math.min(mw / b.w, mh / b.h); return { w: b.w * k, h: b.h * k }; };
 const commKey=()=>curPeriod()?"acv:comm:p:"+curPeriod().id:"acv:training:v2:comm:"+demoDate;
 const commStored = () => store.get(commKey()) ?? (curPeriod() && curPeriod().migrated ? store.get("mpb:comm:" + (S.company || "").toLowerCase() + "|" + (S.cur || "")) : null);
-function basicDraft() {
+function reportComment(){
+ const v=$("commentary").value;
+ return !commStored()&&v===basicDraft()?basicDraft(reportLang()):v;
+}
+function basicDraft(lang=interfaceLang) {
   const { cur, cmp, bud, cf } = snapshot();
   const chg = (a, b) => b ? ((a - b) / Math.abs(b) * 100) : null;
   const L = ["Performance"];
@@ -4268,6 +4272,7 @@ function basicDraft() {
   if (idd !== null) w += `, and inventory covered ${Math.round(idd)} days of cost of sales.`;
   L.push(w, "", "Points for attention");
   const flags = RATIOS.map(d => ({ d, v: ratioVal(d, cur) })).filter(x => x.v !== null && ratioStatus(x.d, x.v) !== "good");
+  if(lang==="fr"&&FR?.draft)return FR.draft({cur,cmp,bud,cf,S,money,pct,dd,idd,flags:flags.map(f=>frFixed(f.d.l+" is "+ratioFmt(f.d,f.v)+"; guide: "+f.d.bench.toLowerCase()+"."))});
   if (flags.length) for (const f of flags) L.push(`- ${f.d.l} is ${ratioFmt(f.d, f.v)}, outside the guide of ${f.d.bench.toLowerCase()}. [Action to agree.]`);
   else L.push("- All ratios are within their guide ranges.");
   if (Math.abs(cur.tb) >= 1) L.push(`- The trial balance does not balance (difference ${S.currency} ${Math.round(Math.abs(cur.tb)).toLocaleString("en-US")}). Figures are provisional.`);
@@ -5612,8 +5617,8 @@ async function exportPDF(only,langJob=null) { const loc=langJob||outputFrench();
   }
   // Commentary
   heading("Commentary");
-  const heads = new Set(["performance", "margins and costs", "cash and working capital", "points for attention"]);
-  for (const raw of $("commentary").value.split("\n")) {
+  const heads = new Set(["performance", "margins and costs", "cash and working capital", "points for attention","marges et coûts","trésorerie et besoin en fonds de roulement","points de vigilance"]);
+  for (const raw of reportComment().split("\n")) {
     const line = plain(raw.replace(/^#+\s*/, "").replace(/\*\*/g, "").trimEnd());
     if (!line.trim()) { y += 2; continue; }
     if (heads.has(line.trim().toLowerCase())) { ensure(9); y += 1; font("bold", 10); doc.text(line.trim(), M, y); y += 5; continue; }
@@ -6083,8 +6088,8 @@ async function exportXLSX(only) { const exportScope=scopeVersion;
       rows.push([], xr("note", ["Costs are shown as negative amounts. A positive variance or change is favourable."]));
       X.sheet(rows, "Results", [34, 15, 15, 14, 11, 15, 14, 11], { desc: "Profit or loss against budget and last year" });
     }
-    const heads = new Set(["performance", "margins and costs", "cash and working capital", "points for attention"]);
-    X.sheet($("commentary").value.split("\n").map(l => { const t = l.replace(/^#+\s*/, "").replace(/\*\*/g, ""); return heads.has(t.trim().toLowerCase()) ? xr("sec", [t.trim()]) : xr("text", [t]); }), "Commentary", [110], { noHead: true, unit: "", desc: "Commentary for owners and the board" });
+    const heads = new Set(["performance", "margins and costs", "cash and working capital", "points for attention","marges et coûts","trésorerie et besoin en fonds de roulement","points de vigilance"]);
+    X.sheet(reportComment().split("\n").map(l => { const t = l.replace(/^#+\s*/, "").replace(/\*\*/g, ""); return heads.has(t.trim().toLowerCase()) ? xr("sec", [t.trim()]) : xr("text", [t]); }), "Commentary", [110], { noHead: true, unit: "", desc: "Commentary for owners and the board" });
     X.sheet([["Ratio", S.cur, S.cmp || "Comparative", "Guide", "Status"]].concat(RATIOS.map(d => { const v = ratioVal(d, cur), st = ratioStatus(d, v); return [d.l, ratioFmt(d, v), cmp ? ratioFmt(d, ratioVal(d, cmp)) : "", d.bench, st ? STATUS_TEXT[st] : "n/a"]; })), "Ratios", [32, 14, 14, 24, 10], { unit: "", desc: "Ten ratios with Healthy, Watch or Act flags" });
     { const { rows, totC, totP } = costLines(cur, cmp), f = v => v === null || !isFinite(v) ? "" : Math.round(v * 1000) / 10, chg = (a, c) => a === null || c === null ? "" : Math.round((a - c) * 1000) / 10;
       X.sheet([["Cost line", "Pack line", S.cur].concat(cmp ? [S.cmp, "Change (points)"] : [])].concat(rows.map(r => [r.l, r.cat ? catLabel(r.cat) : "Several", f(r.c)].concat(cmp ? [f(r.p), chg(r.c, r.p)] : [])), [xr("total", ["All cost lines before tax", "", f(totC)].concat(cmp ? [f(totP), chg(totC, totP)] : []))]), "Cost lines", [36, 26, 14, 14, 16], { unit: "Per 100 of revenue", desc: "Each cost line per 100 of revenue" }); }
@@ -10702,7 +10707,8 @@ function frWalk(){
   }
   if(!fr){if(last)apply(t);return}
   if(last?.to===v)return;
-  if(!key&&FR&&n.parentElement?.closest("#pt-period,#pt-company,#space-context,#period-tab,#pack-sub,#fs-subt,#hub-recent,#results-h,#is-sub,#bs-sub,#results-legend,th.n")){
+  if(!key&&FR&&(t===S.cur||t===S.cmp)&&n.parentElement?.closest("#view-pack,#view-fs,#view-present")){apply(FR.dates(t));return}
+  if(!key&&FR&&n.parentElement?.closest("#pt-period,#pt-company,#space-context,#period-tab,#pack-sub,#fs-subt,#hub-recent,#results-h,#is-sub,#bs-sub,#results-legend,#cmp-cmp,#chart-results,#bridge,#gl-bullets,#view-pack th,#view-pack .sub,th.n")){
    const dated=FR.dates(frFixed(t)||t);if(dated!==t){apply(dated);return}
   }
   if(t.length<2||protect.has(t)||!/[a-z]/i.test(t))return;
@@ -10839,12 +10845,14 @@ function applyLanguage(){
  $("lang-beta").hidden=interfaceLang!=="fr";
 }
 $("ui-language").onchange=e=>{
+ const autoComment=A.length&&!commStored()&&$("commentary").value===basicDraft();
  interfaceLang=e.target.value==="fr"?"fr":"en";
  try{localStorage.setItem("acv:language",JSON.stringify(interfaceLang))}catch{toast("Language preference not saved.")}
  frEpoch++;if(frObserver&&interfaceLang==="en")frWalk();applyLanguage();frSync();if(interfaceLang==="fr"&&frObserver){frWatch();frRefresh();frEnable(false)}
  if(show.cur==="guide")spaceMenu("guide");if(show.cur==="map")renderMapping();if(show.cur==="data"&&grid)tbPreview();
+ if(autoComment)$("commentary").value=basicDraft();
  if(show.cur==="present")ptUpdate();
- if(show.cur==="pack"&&A.length){const x=snapshot();renderResults(x.cur,compareTo==="bud"?x.bud:x.cmp,compareTo==="bud"?(S.bud||"Budget"):S.cmp)}
+ if(show.cur==="pack"&&A.length){const x=snapshot();renderGlance(x.cur,x.cmp,x.bud,x.cf);renderBridge(x.cur,compareTo==="bud"?x.bud:x.cmp);renderCashChart(x.cf);renderResults(x.cur,compareTo==="bud"?x.bud:x.cmp,compareTo==="bud"?(S.bud||"Budget"):S.cmp)}
  if(show.cur==="home")renderHome();
  if(show.cur==="data"||show.cur==="map")renderImportHead();
  if(show.cur==="fs"&&A.length){const x=snapshot();renderIS(x.cur,x.cmp,x.bud,x.built.noteOf);renderBS(x.cur,x.cmp,x.open,x.built.noteOf)}
