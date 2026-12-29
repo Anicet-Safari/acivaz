@@ -765,6 +765,25 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #view-quick input,#view-quick select{width:100%;min-width:0}
 @media(max-width:800px){.hub-grid{grid-template-columns:1fr;gap:12px}.hub-card{gap:7px}.hub-card svg{width:30px;margin:0}.hub-head{margin:14px 0}.hub-card span{margin:0}.band-nav .tabs{align-items:center}#space-nav{flex-wrap:nowrap;overflow:auto}#space-nav .tab{flex-shrink:0}}
 @media(max-width:480px){#view-quick .fgrid{grid-template-columns:1fr}.band-nav .tab{font-size:13px;padding:8px 6px}}
+#v-dialog{box-sizing:border-box;width:min(650px,96vw);max-height:90dvh;overflow:auto;color:var(--ink);background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);box-shadow:0 22px 90px #10202d38;margin:auto;font:inherit}
+#v-dialog::backdrop{background:#12233370}
+.v-head,.v-tabs,.v-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v-head small{letter-spacing:1.6px;font-size:10px;font-weight:700;color:var(--muted)}
+#v-dialog h2{font:600 27px Georgia,serif;margin:6px 0}
+#v-state,#v-result:not(:empty){background:#edf4f0;padding:12px 14px;border-radius:6px;line-height:1.5;margin:14px 0;font-size:14px;overflow-wrap:anywhere}
+#v-result[data-error="yes"]{background:#fff0ea;color:#912d11}
+.v-tabs{justify-content:flex-start;border-bottom:1px solid var(--line);margin-bottom:16px}
+.v-tabs button{background:white;border:none;font:inherit;cursor:pointer;padding:9px 5px;color:var(--muted);border-bottom:2px solid transparent}
+.v-tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);font-weight:700}
+#v-dialog label{display:block;margin:12px 0;font-size:13px;font-weight:600}
+#v-dialog input,#v-dialog select{background:white;color:var(--ink);font:inherit;display:block;font-weight:400;box-sizing:border-box;width:100%;border:1px solid #bdc6cb;border-radius:5px;padding:10px;margin-top:6px}
+#v-dialog .help{line-height:1.5;margin:10px 0 15px;font-size:13px}
+.v-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 16px}
+.v-item{border-bottom:1px solid var(--line);padding:10px 0;font-size:13px;overflow-wrap:anywhere}
+#v-dialog [hidden]{display:none!important}
+#v-items{max-height:165px;overflow:auto}
+#v-top{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -794,6 +813,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <select id="hub-switch" aria-label="Switch workspace"><option value="" disabled>Choose workspace</option><option value="accounting">Accounting</option><option value="business">Business</option><option value="appraisal">Appraisal</option></select>
       <button class="tab" id="tab-clients" data-view="clients">Companies &amp; projects</button>
       <button class="tab" id="tab-quick" data-view="quick">Quick tools</button>
+      <button type="button" class="tab" id="v-top" aria-label="Backup &amp; recovery" aria-haspopup="dialog">Backup &amp; recovery</button>
       <button class="tab" id="tab-manual" data-view="manual">Help</button>
     </nav>
     <nav id="space-nav" aria-label="Workspace tasks" hidden>
@@ -822,7 +842,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <main class="gutter">
   <div class="wrap">
 
-    <div class="notice bad" id="save-warn" role="alert" hidden><span><strong>Your latest changes are not saved.</strong> <span data-save-msg></span> They may be lost when this page closes. Download a full backup now, then free some space or leave private browsing.</span><button class="btn small primary" type="button" data-ws="backup">Back up everything now</button></div>
+    <div class="notice bad" id="save-warn" role="alert" hidden><span><strong>Your latest changes are not saved.</strong> <span data-save-msg></span> They may be lost when this page closes. Download a backup and check its contents. Unsaved changes may be missing.</span><button class="btn small primary" type="button" data-ws="backup">Open Backup & recovery</button></div>
 
     <div class="notice warn" role="status" id="st-alert" hidden></div>
     <!-- WELCOME -->
@@ -1247,9 +1267,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <button class="btn small" type="button" data-act="new-company">New company</button>
           </div>
           <div class="actions">
-            <button class="btn small" type="button" data-act="backup">Back up all books</button>
-            <label class="btn small" for="bk-restore-file">Restore all books</label>
-            <input type="file" id="bk-restore-file" accept=".json,application/json" hidden>
+            <button class="btn small" type="button" data-act="backup">Backup &amp; recovery</button>
+
+
             <button class="btn small" type="button" data-act="xlsx">Excel</button>
             <button class="btn small primary" type="button" data-act="to-pack">Generate financial reports</button>
           </div>
@@ -1519,7 +1539,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3 id="m-wf-export">Export and versions</h3>
             <p><strong>Export</strong> downloads the financial statements, the management report, or the full pack, as PDF or Excel. Each download is recorded as a numbered version with the period's status at the time and who downloaded it. Once a period is finalised, the PDF cover and the Excel cover sheet say so, with the date and the reviewer's name.</p>
             <h3 id="m-wf-backup">Full backup and restore</h3>
-            <p>Everything is kept in this browser on this device. <strong>Back up everything</strong> in Companies &amp; projects downloads one file with every client, period, mapping, adjustment, disclosure, the books and attached auditor's reports. <strong>Restore a backup</strong> replaces the data in this browser with the file. The top bar shows <strong>Saved</strong> with the time after each change. If the browser refuses to save (storage full, or a private window), a red warning appears: back up straight away.</p>
+            <p>Saved on this device means your current browser holds a copy. Use <strong>Backup &amp; recovery</strong> to download an encrypted file and keep the password separately. Choose a single company or all companies. Example data, device-wide tools and local snapshots are excluded. Verify the file after saving it.</p>
           </section>
 
           <section id="m-books">
@@ -1627,9 +1647,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3 id="m-books-backup">Backup and restore</h3>
             <div class="m-tip m-warn"><strong>Back up after every session.</strong> Books are stored in this browser only. Clearing browser data, a new computer or a different browser starts empty.</div>
             <ol>
-              <li>Choose <strong>Back up all books</strong> and confirm. This backup includes every ledger on this device, including archived companies and example entries. Use Excel for a single company report.</li>
+              <li>Select <strong>Backup &amp; recovery</strong>. Check the selected company or choose all companies, which includes archived records and unlinked ledgers.</li>
               <li>Keep the backup in private storage. Share individual reports with the intended recipient only.</li>
-              <li>To restore, press <strong>Restore all books</strong>, choose the file, and confirm <strong>Replace with backup</strong>. This replaces all the books in that browser with the ones in the file.</li>
+              <li>Select <strong>Verify or restore</strong>, choose the saved file and enter the password. Review the companies, reporting periods and entries. Choose a separate copy or explicitly replace one matching company. Use only files from a trusted source.</li>
             </ol>
             <p>Backups are free. Use the same steps to move your books to another computer.</p>
 
@@ -1756,7 +1776,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <section id="m-downloads">
             <h2>Downloads and backups</h2>
             <p>All downloads are free. Choose Export in your workspace for reports and presentations, or use the PDF and Excel buttons in the financial tools.</p>
-            <p>To move your data, choose <strong>Companies &amp; projects → Back up everything</strong>. Save a copy of the destination workspace before restoring a backup there, because restoring replaces existing records.</p>
+            <p>Use Backup &amp; recovery to transfer company records. Manual and daily snapshots remain on this device. A verified file matches the records checked at that time. After further edits, create and verify a new backup. Legacy files support copy recovery only.</p>
           </section>
 
           <section id="m-install">
@@ -1768,7 +1788,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h2>Privacy and your data</h2>
             <p>Acivaz is built so that your figures and your clients' figures stay with you.</p>
             <ul>
-              <li><strong>Browser storage.</strong> Reports, attachments and books are stored in this browser profile. People who can access the same profile may see them. Use separate browser profiles on shared devices. Use Back up everything in Companies &amp; projects for a full backup.</li>
+              <li><strong>Browser storage.</strong> Reports, attachments and books are stored in this browser profile. People who can access the same profile may see them. Use separate browser profiles on shared devices. Use Backup &amp; recovery for a full backup.</li>
               <li><strong>Served from one place:</strong> the app, its fonts and its PDF and Excel tools all come from the Acivaz website itself, hosted on GitHub Pages, so no font service or library server learns that you opened it.</li>
               <li><strong>Visit counts, only if you allow them:</strong> with your permission, Acivaz counts visits and a few actions (a trial balance loaded or a report downloaded) using GoatCounter. GoatCounter sets no cookies and does not store IP addresses; its servers are in Finland and Germany. No figures, names, company details or files are ever sent. Browsers set to Do Not Track are never counted.</li>
               <li><strong>WhatsApp support</strong> opens a message for you to review and send yourself.</li>
@@ -1791,7 +1811,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3>There is no cash flow statement</h3>
             <p>It needs an opening balance sheet. In Data, add an opening balances column. In Books, start the books at the beginning of the financial year and enter opening balances.</p>
             <h3>My books have disappeared</h3>
-            <p>Books live in the browser where you entered them. Check you're using the same browser and computer. If browser data was cleared, press <strong>Restore</strong> and choose your latest backup.</p>
+            <p>Check your browser and device. Use Backup &amp; recovery to inspect local history or reopen a downloaded file. Passwords cannot be reset.</p>
             <h3>Can I change an entry after saving it?</h3>
             <p>Yes. Press <strong>Edit</strong> next to it in Sales, Purchases, Bank or All entries. The statements and reports update straight away.</p>
           </section>
@@ -1831,14 +1851,14 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
           <div class="actions">
-            <button class="btn small primary" type="button" data-ws="backup">Back up everything</button>
-            <label class="btn small" for="ws-restore-file">Restore a backup</label>
-            <input type="file" id="ws-restore-file" accept=".json,application/json" hidden>
+            <button class="btn small primary" type="button" data-ws="backup">Backup &amp; recovery</button>
+
+
           </div>
           <span class="help" id="ws-backup-note"></span>
         </div>
       </div>
-      <div id="ws-restore"></div>
+
       <div class="panel">
         <div class="panel-head"><h3>Add a client</h3><span class="sub">A client is one company. Its first reporting period is created with it.</span></div>
         <div class="ws-new">
@@ -1947,6 +1967,39 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 </div>
 <div class="toast" id="toast" hidden></div>
 
+<dialog id="v-dialog" aria-labelledby="v-title">
+ <div class="v-head"><div><small>ACIVAZ · THIS DEVICE</small><h2 id="v-title">Backup &amp; recovery</h2></div><button class="btn small" id="v-close" type="button">Close</button></div>
+ <p id="v-state"></p>
+ <div class="v-tabs"><button data-v="save">Back up</button><button data-v="open">Verify or restore</button><button data-v="history">Local history</button></div>
+ <section id="v-save">
+ <label>Records to protect<select id="v-which"></select></label>
+ <p id="v-count" class="help"></p>
+ <div class="v-two"><label>New password<input type="password" id="v-pass" autocomplete="new-password"></label><label>Confirm password<input type="password" id="v-repeat" autocomplete="new-password"></label></div>
+ <p class="help">Use at least 12 characters. Keep the password separately. ACIVAZ cannot recover a forgotten password.</p>
+ <button class="btn primary" id="v-download">Download encrypted backup</button>
+ <p class="help">Keep a copy off this device. Reopen the downloaded file under Verify or restore to confirm that it matches your records.</p>
+ </section>
+ <section id="v-open" hidden>
+ <label>ACIVAZ backup file<input type="file" accept=".json,.acv" id="v-file"></label>
+ <label>Backup password<input type="password" id="v-unlock" autocomplete="off"></label>
+ <p class="help">Leave blank for older JSON backups. Only open files you trust. Verification does not change company records.</p>
+ <button class="btn primary" id="v-read">Verify file</button>
+ </section>
+ <section id="v-history" hidden>
+ <p class="help">Snapshots are local, unencrypted and shared by this browser profile. Clearing site data removes them. ACIVAZ keeps the latest 7 days with activity, 10 manual snapshots and 3 pre-restore versions. Older versions can contain deleted records.</p>
+ <button class="btn" id="v-now">Take snapshot</button><div id="v-list"></div>
+ </section>
+ <div id="v-result" role="status" aria-live="polite"></div>
+ <section id="v-preview" hidden>
+ <h3>Recovery preview</h3>
+ <label>Restore from this backup<select id="v-pick"></select></label>
+ <div id="v-items"></div>
+ <label>Restore method<select id="v-mode"><option value="copy">Add separately · keep current records</option><option id="v-replace" value="replace">Replace matching company</option></select></label>
+ <p id="v-impact" class="help"></p>
+ <label id="v-ack" hidden>Type the current company name to replace it<input id="v-confirm" autocomplete="off"></label>
+ <button class="btn primary" id="v-apply">Restore as a copy</button>
+ </section>
+</dialog>
 <script>
 (() => {
 "use strict";
@@ -1960,7 +2013,7 @@ function changeScope(){
  clearTimeout(fsT);clearTimeout(modelT);clearTimeout(renderGantt.t);
  calcKey="";legacyQuick=false;for(const key of Object.keys(quickDrafts))delete quickDrafts[key];
  adjF=adjEdit=audPrev=dtRefs=null;bpUndo={};modelScen="base";renderBplan.key=null;
- grid=tbWorkbook=null;bkRestore=wsRestoreJ=null;bkF=null;$("bk-modal").hidden=true;
+ grid=tbWorkbook=null;bkF=null;$("bk-modal").hidden=true;
  $("solo-box").hidden=true;$("colpick").hidden=true;$("tb-sheet-box").hidden=true;
  for(const id of ["solo-name","solo-project","commentary","deck-for","paste","brand-foot","gl-next","hello-co","hello-name","calc-name","ws-new-name","ws-new-period"])$(id).value="";
  for(const id of ["py-status","comm-status","col-status","st-msg","st-result"])$(id).textContent="";
@@ -2275,15 +2328,16 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   /* Every write reports whether it stuck. A failed write (storage full, private window, blocked) raises a warning that stays until a later write succeeds. */
-  set(k, v) {
+  set(k, v) { if(vaultStale)return false;
     try { localStorage.setItem(k, JSON.stringify(v)); saveState(true, null, k); return true; }
     catch (e) { saveState(false, e, k); return false; }
   },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  del(k) { if(vaultStale)return; try { localStorage.removeItem(k); } catch (e) {} }
 };
 let saveFailed = false, savedAt = null;
 const failedKeys = new Set();
 function saveState(ok, err, k) {
+  if(k===WS_KEY||k===BK_KEY||/^acv:(pd|fs|brand|client|map|comm|next):/.test(k||""))vSchedule();
   if (ok) {
     if (!/^acv:(dev|trial|dl|hello|count|seen|user|ws-ui)$/.test(k || "")) savedAt = new Date();
     failedKeys.delete(k);
@@ -2295,16 +2349,17 @@ function saveState(ok, err, k) {
     const m = w.querySelector("[data-save-msg]");
     if (m && !ok) m.textContent = err && /quota/i.test(String(err.name || err.message)) ? "This browser's storage is full." : "This browser blocked saving (a private window, or storage switched off).";
   }
-  if (saveFailed && !was && typeof toast === "function") setTimeout(() => toast("Not saved on this device. Back up everything now."), 0);
+  if (saveFailed && !was && typeof toast === "function") setTimeout(() => toast("Not saved on this device. Open Backup & recovery."), 0);
   clearTimeout(saveState.t); saveState.t = setTimeout(renderSaveChip, 60);
+  if(saveFailed&&vaultReady)vStatus();
 }
 function renderSaveChip() {
   const el = document.getElementById("save-chip"); if (!el) return;
-  if (saveFailed) { el.className = "save-chip bad"; el.textContent = "Not saved"; el.title = "Your last change could not be saved on this device. Back up everything now."; return; }
+  if (saveFailed) { el.className = "save-chip bad"; el.textContent = "Not saved"; el.title = "Your last change could not be saved on this device. Open Backup & recovery."; return; }
   if (!savedAt) { el.className = "save-chip"; el.textContent = ""; return; }
   el.className = "save-chip ok";
   el.textContent = "Saved " + savedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  el.title = "Saved on this device at " + savedAt.toLocaleString("en-GB") + ". Back up everything to keep a copy elsewhere.";
+  el.title = "Saved on this device at " + savedAt.toLocaleString("en-GB") + ". Use Backup & recovery to keep a copy elsewhere.";
 }
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.hidden = false;
@@ -6149,7 +6204,7 @@ function addSectorAccounts(b, k) {
   b.accounts.sort((x, y) => x.code.localeCompare(y.code, undefined, { numeric: true }));
   return n;
 }
-let BK = null, bkView = "overview", bkF = null, bkAsAt = null, bkBank = null, bkVat = null, bkLedger = null, bkRestore = null, bkReconDate = null, bkReconBal = "", bkJFilter = "", bkJAll = false;
+let BK = null, bkView = "overview", bkF = null, bkAsAt = null, bkBank = null, bkVat = null, bkLedger = null, bkReconDate = null, bkReconBal = "", bkJFilter = "", bkJAll = false;
 const pad2 = n => String(n).padStart(2, "0"), pad4 = n => String(n).padStart(4, "0");
 const isoOf = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 const todayISO = () => isoOf(new Date());
@@ -6167,7 +6222,7 @@ function newBook(name, o = {}) {
   if (o.sector && o.sector !== "general") addSectorAccounts(nb, o.sector);
   return nb;
 }
-function bkWrite() {
+function bkWrite() { if(vaultStale)return false;
   try { localStorage.setItem(BK_KEY, JSON.stringify(BK)); saveState(true, null, BK_KEY); return true; }
   catch (e) { saveState(false, e, BK_KEY); toast("Couldn't save: this browser's storage is full or blocked. Back up your books now."); return false; }
 }
@@ -6470,9 +6525,6 @@ function renderBooks() {
   if(b.needsSetup)chips.push('<button class="btn small" data-act="bk-tab" data-bk="setup">Confirm start date, currency and tax settings</button>');
   if (Math.abs(obe) >= 1) chips.push(`<span class="chip warn">Opening balances: ${rwf(Math.abs(obe))} still to explain <button class="linkish" type="button" data-act="bk-tab" data-bk="setup">Check</button></span>`);
   if (b.example) chips.push(`<span class="chip plain">Example data · changes stay in the example</span>`);
-  else if (!b.lastBackup) chips.push(b.txns.length ? `<span class="chip warn">Not backed up yet <button class="linkish" type="button" data-act="backup">Back up all books</button></span>` : `<span class="chip plain">No entries yet</span>`);
-  else if (b.changedAt && b.changedAt > b.lastBackup) chips.push(`<span class="chip warn">Changes since your backup on ${niceISO(b.lastBackup.slice(0, 10))} <button class="linkish" type="button" data-act="backup">Back up all books</button></span>`);
-  else chips.push(`<span class="chip good">Backed up ${niceISO(b.lastBackup.slice(0, 10))}</span>`);
   $("bk-checks").innerHTML = chips.join("");
   const views = { tax:taxDashboard,payroll:payrollView,history:auditView,overview: bkOverview, dashboard: bkDashboard, sales: x => bkDocs(x, "invoice"), purchases: x => bkDocs(x, "bill"), bank: bkBankView, journal: bkJournal, vat: bkVatView, reports: bkReports, setup: bkSetup };
   $("bk-body").innerHTML = '<div id="correction"></div>'+(views[bkView] || bkOverview)(b);
@@ -6859,10 +6911,6 @@ function bkReports(b) {
 }
 function bkSetup(b) {
   let h = "";
-  if (bkRestore) {
-    const n = bkRestore.store.books;
-    h += `<div class="panel" style="border-top:3px solid var(--warn)"><h3>Restore from backup</h3><p style="margin:8px 0">The backup from ${esc(new Date(bkRestore.exported).toLocaleString("en-GB"))} has ${n.length} compan${n.length === 1 ? "y" : "ies"}: ${n.map(x => esc(x.name)).join(", ")}. Restoring replaces all the books in this browser.</p><div class="actions"><button class="btn primary" type="button" data-act="restore-yes">Replace with backup</button><button class="btn" type="button" data-act="restore-no">Cancel</button></div></div>`;
-  }
   const obe = tbAt(b, "9999-12-31")[roleCode(b, "obe")] || 0;
   h += `<div class="grid-2"><div class="panel"><div class="panel-head"><h3>Company</h3></div><div class="fgrid">
    <div style="grid-column:1/-1"><label for="bk-s-name">Company name</label><input id="bk-s-name" ${b.example?"readonly":""} type="text" value="${esc(b.name)}"></div>
@@ -6892,7 +6940,7 @@ function bkSetup(b) {
    <div class="fgrid" style="margin-top:18px;max-width:640px"><div style="grid-column:1/-1"><label for="bk-sector">Add the accounts for a sector</label><select id="bk-sector">${SECTORS.filter(x => x.a.length).map(x => `<option value="${x.k}" ${b.sector === x.k ? "selected" : ""}>${esc(x.l)} (${x.a.length} accounts)</option>`).join("")}</select></div></div>
    <div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="add-sector">Add sector accounts</button></div>
    <p class="help" style="margin-top:6px">Accounts the company already has, by name, are skipped. If a code is taken by a different account, the new one gets the next free code. Nothing is overwritten.</p></div>`;
-  h += `<div class="grid-2"><div class="panel"><div class="panel-head"><h3>Backup</h3></div><p class="help">Your books are kept in this browser only. Clearing browser data erases them. Back up after each session and keep the file somewhere safe, such as Google Drive or your email. A backup includes every company.</p><div class="actions" style="margin-top:10px"><button class="btn small primary" type="button" data-act="backup">Back up now</button><label class="btn small" for="bk-restore-file">Restore from a backup</label></div><p class="help" style="margin-top:8px">${b.lastBackup ? "Last backed up " + esc(new Date(b.lastBackup).toLocaleString("en-GB")) : "Not backed up yet."}</p></div>
+  h += `<div class="grid-2"><div class="panel"><h3>Backup &amp; recovery</h3><p class="help">Download one company or the full portfolio. Verify your saved file before relying on it.</p><button class="btn" data-act="backup">Backup &amp; recovery</button></div>
    <div class="panel"><button class="btn" data-goto="clients">Manage or archive company</button></div></div>`;
   return h;
 }
@@ -7092,12 +7140,6 @@ function bkAddAccount() {
   b.accounts.sort((x, y) => x.code.localeCompare(y.code, undefined, { numeric: true }));
   bkSave(); renderBooks(); toast(`Account ${code} ${name} added.`);
 }
-async function bkBackup() {
-  const now = new Date().toISOString(), snap = JSON.parse(JSON.stringify(BK));
-  snap.books.forEach(x => { x.lastBackup = now; });
-  const ok = await saveFile(`Acivaz all companies books backup ${todayISO()}.json`, JSON.stringify({ app: "Acivaz", kind: "books-backup", v: 1, exported: now, store: snap }));
-  if (ok) { BK.books.forEach(x => { x.lastBackup = now; }); bkWrite(); if(show.cur==="books")renderBooks(); }
-}
 async function bkExportXLSX() {
   if (!window.XLSX) { toast("The Excel tool didn't load. Check your connection and reload."); return; }
   const b = book(), d = bkAsAt || todayISO(), bal = tbAt(b, d);
@@ -7197,7 +7239,7 @@ $("view-books").addEventListener("click", e => {
   }
   else if (act === "to-pack") sendBooksToPack();
   else if (act === "xlsx") bkExportXLSX();
-  else if (act === "backup") {if(armed(a,"Confirm backup of all companies"))bkBackup();}
+  else if(act==="backup")vOpen();
   else if (act === "save-settings") bkSaveSettings();
   else if (act === "add-acct") bkAddAccount();
   else if (act === "add-sector") {
@@ -7207,8 +7249,6 @@ $("view-books").addEventListener("click", e => {
     toast(n ? `${n} account${n === 1 ? "" : "s"} for ${sx.l.toLowerCase()} added.` : `${b.name} already has every account for ${sx.l.toLowerCase()}.`);
   }
   else if (act === "del-acct") { b.accounts = b.accounts.filter(x => x.code !== a.dataset.code); bkSave(); renderBooks(); toast("Account deleted."); }
-  else if (act === "restore-yes") { BK = bkRestore.store; bkRestore = null; if (!BK.books.some(x => x.id === BK.cur)) BK.cur = BK.books[0].id; bkWrite();sampleStamp="";demoDate="";bkAsAt=null; bkView = "overview"; bkBank = null; bkLedger = null; show("clients"); toast("Books restored from the backup."); }
-  else if (act === "restore-no") { bkRestore = null; renderBooks(); }
 });
 $("view-books").addEventListener("change", e => {
   const el = e.target, b = book();
@@ -7222,17 +7262,6 @@ $("view-books").addEventListener("change", e => {
   else if (el.id === "bk-jfilter") { bkJFilter = el.value; bkJAll = false; renderBooks(); }
   else if (el.dataset.acctName !== undefined) { const ac = acctOf(b, el.dataset.acctName); if (ac && el.value.trim()) { ac.name = el.value.trim(); bkSave(); toast("Account renamed."); } }
   else if (el.dataset.acctCat !== undefined) { const ac = acctOf(b, el.dataset.acctCat); if (ac) { ac.cat = el.value; bkSave(); toast("Pack line changed."); } }
-});
-$("bk-restore-file").addEventListener("change", async e => {
-  const f = e.target.files && e.target.files[0]; const session=scopeVersion;
-  e.target.value = "";
-  if (!f) return;
-  try {
-    const text = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsText(f); }); if(session!==scopeVersion)return; if(show.cur!=="books")return;
-    const j = JSON.parse(text);
-    if (!j || j.kind !== "books-backup" || !j.store || !Array.isArray(j.store.books) || !j.store.books.length || !j.store.books.every(x => Array.isArray(x.accounts) && Array.isArray(x.txns))) throw new Error("not a backup");
-    bkRestore = j; bkView = "setup"; renderBooks(); window.scrollTo({ top: 0 });
-  } catch (err) { toast("That file isn't an Acivaz books backup."); }
 });
 function bkFormInput(e) {
   if (!bkF) return;
@@ -8469,8 +8498,6 @@ function renderCFW(cur, open) {
 
 /* ---------- Clients dashboard ---------- */
 function renderClients() {
-  const last = store.get("acv:lastFull");
-  $("ws-backup-note").innerHTML = last ? `Last full backup ${esc(niceStamp(last))}` : WS.clients.length ? `<span class="chip warn">Not backed up yet</span>` : "";
   const cp = curPeriod();
   registerBooks();const cards = WS.clients.filter(c=>!c.archived).sort((a, b) => a.name.localeCompare(b.name)).map(c => {
     const ps = periodsOf(c.id), latest = ps[0];
@@ -8482,7 +8509,7 @@ function renderClients() {
   $("ws-list").innerHTML = (cards.length ? cards.join("") : `<div class="panel"><p class="help" style="margin:0">No active companies. Add a company, link existing books or restore an archived company.</p></div>`) +
     `<div class="panel"><div class="panel-head"><h3>Example: ${esc(SAMPLE_SETTINGS.company)}</h3><span class="sub">One fictional bakery across Books, tax, reporting and forecasts</span></div><div class="actions"><button class="btn small" type="button" data-ws="sample">${isSample ? "Continue with the example" : "Open the example"}</button></div></div>`;
   $("ws-list").innerHTML+=registerPanel();
-  renderRestorePanel();
+  vStatus();
 }
 function deletePeriodData(id) {
   for (const k of [pdKey(id), fsKeyFor(id), "acv:comm:p:"+id,"acv:next:p:"+id]) store.del(k);
@@ -8500,7 +8527,7 @@ document.addEventListener("click", async e => {
   if (per) { closeMenus(); if (!curPeriod() || per.dataset.period !== curPeriod().id) openPeriod(per.dataset.period); return; }
   const b = e.target.closest("[data-ws]"); if (!b) return;
   const act = b.dataset.ws;
-  if (act === "backup") fullBackup();
+  if(act==="backup")vOpen(true);
   else if (act === "sample") { closeMenus(); openSample("pack"); toast("Example data opened. Your clients are unchanged."); }
   else if (act === "create-client") {
     const n = $("ws-new-name").value.trim(), l = $("ws-new-period").value.trim();
@@ -8528,8 +8555,6 @@ document.addEventListener("click", async e => {
     renderClients(); renderNav(); toast(`${p ? p.label : "Period"} deleted.`);
   }
   else if(["del-client","open-ledger","restore-client","rename-company","purge-client","link-ledger","adopt-ledger"].includes(act))registerAction(b,act);
-  else if (act === "restore-yes") wsRestoreApply();
-  else if (act === "restore-no") { wsRestoreJ = null; renderRestorePanel(); }
 });
 
 /* ---------- Navigation: Clients → Period → Import → Map → Adjust → Review → Export ---------- */
@@ -8574,55 +8599,434 @@ function binDec(v) {
   if (v && typeof v === "object") { if (typeof v.__bin === "string" && Object.keys(v).length === 1) return b64dec(v.__bin).buffer; const o = {}; for (const k of Object.keys(v)) o[k] = binDec(v[k]); return o; }
   return v;
 }
-const DEVICE_KEYS = /^acv:(dev|codes|code|trial|dl|hello|count|seen|recovery)$/;
-async function fullBackup() {
-  if (curPeriod()) persist();
-  try {
-    const ls = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(acv|mpb):/.test(k) && !DEVICE_KEYS.test(k)) ls[k] = localStorage.getItem(k); }
-    let idb = {}; try { idb = binEnc(await IDB.all()); } catch (err) {}
-    const now = nowISO();
-    const ok = await saveFile(`Acivaz full backup ${todayISO()}.json`, JSON.stringify({ app: "Acivaz", kind: "workspace-backup", v: 2, exported: now, clients: WS.clients.length, periods: WS.periods.length, ls, idb }));
-    if (ok) {
-      store.set("acv:lastFull", now);
-      try { if (BK && BK.books) { BK.books.forEach(x => { x.lastBackup = now; }); bkWrite(); } } catch (err) {}
-      toast("Full backup downloaded: every client, period, book and attached file. Keep it somewhere safe, such as Google Drive or your email.");
-      if (show.cur === "clients") renderClients();
-    }
-  } catch (err) { toast("The backup couldn't be made. Try again."); }
+// Backup & recovery. A company package owns only its registered keys and attachments.
+let vaultPreview=null, vaultBusy=false, vaultTick=0, vaultTimer, vaultReady=false, vaultError="", vaultStale=false;
+const vMeta="acv:recovery",vPending="acv:restore-pending";
+const vCheck=(test,msg="Invalid or incomplete backup. No records were changed.")=>{if(!test)throw Error(msg)};
+const vClone=x=>JSON.parse(JSON.stringify(x));
+const vRead=(text)=>JSON.parse(text,(k,v)=>{vCheck(!["__proto__","constructor","prototype"].includes(k));return v;});
+const vCompanyKeys=id=>["acv:brand:"+id,"acv:map:"+id,...["bp","sg","legal","quick"].map(k=>clientStoreKey(k,{id}))];
+const vPeriodKeys=id=>[pdKey(id),fsKeyFor(id),"acv:comm:p:"+id,"acv:next:p:"+id];
+const vDate=()=>new Date().toISOString(),vBytes=t=>new TextEncoder().encode(t);
+const vId=s=>typeof s==="string"&&/^[a-zA-Z0-9_-]{1,128}$/.test(s);
+const vObject=x=>x&&typeof x==="object"&&!Array.isArray(x);
+const vUnique=rows=>rows.every(x=>vId(x.id))&&new Set(rows.map(x=>x.id)).size===rows.length;
+const vSize=u=>u.periods.length+" periods · "+(u.book?.txns.length||0)+" entries · "+u.periods.filter(p=>p.file).length+" attachments";
+function vValidate(rows){
+ vCheck(Array.isArray(rows)&&rows.length&&rows.every(u=>vObject(u)&&vObject(u.company)&&Array.isArray(u.periods)&&Array.isArray(u.extras)&&u.extras.length===6));
+ vCheck(vUnique(rows.map(u=>u.company))&&vUnique(rows.flatMap(u=>u.periods.map(p=>p.meta)))&&vUnique(rows.filter(u=>u.book).map(u=>u.book)));
+ for(const u of rows){
+  const {company:c,book:b}=u;
+  vCheck(typeof c.name==="string"&&c.name.trim()&&!c.demoLedger&&(!c.bookId||b?.id===c.bookId));
+  if(b){
+   vCheck(!b.example&&b.id===c.bookId&&Array.isArray(b.txns)&&Array.isArray(b.accounts)&&b.accounts.length&&vUnique(b.txns)&&isISO(b.start));
+   const codes=new Set(b.accounts.map(a=>String(a.code)));
+   vCheck(codes.size===b.accounts.length&&b.accounts.every(a=>a.code&&typeof a.name==="string"));
+   const ids=new Set(b.txns.map(t=>t.id));
+   for(const t of b.txns){
+    vCheck(Object.hasOwn(KIND_LABEL,t.kind)&&isISO(t.date)&&(!t.inv||ids.has(t.inv)));
+    if(t.lines)vCheck(Array.isArray(t.lines)&&t.lines.every(l=>codes.has(String(l.acct))&&[l.amt,l.dr,l.cr].every(n=>n==null||Number.isFinite(+n))));
+   }
+  }
+  for(const p of u.periods){
+   vCheck(p.meta.client===c.id&&Array.isArray(p.values)&&p.values.length===4);
+   const [data,fs]=p.values;
+   vCheck(vObject(data)&&vObject(data.S)&&Array.isArray(data.A)&&(!data.adj||Array.isArray(data.adj)), "Missing reporting data for "+c.name+". Check your saved periods.");
+   vCheck(!fs?.auditFile||p.file,"Missing auditor attachment for "+c.name+" · "+p.meta.label+". Reattach it before continuing.");
+   if(p.file)vCheck(Array.isArray(p.file.files)&&p.file.files.length&&p.file.files.every(f=>f.data?.__bin&&b64dec(f.data.__bin).length>0),"Unreadable attachment for "+c.name);
+  }
+ }
+ return rows;
 }
-let wsRestoreJ = null;
-const jparse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
-$("ws-restore-file").addEventListener("change", async e => {
-  const f = e.target.files && e.target.files[0]; e.target.value = "";
-  if (!f) return;
-  try {
-    const j = JSON.parse(await f.text());
-    if (j && j.kind === "books-backup" && j.store && Array.isArray(j.store.books)) { bkView="setup";show("books");if(show.cur!=="books")return;bkRestore=j;renderBooks(); toast("That is a books-only backup. Check it below, then restore the books."); return; }
-    if (!j || j.kind !== "workspace-backup" || !j.ls || typeof j.ls !== "object") throw new Error("not a backup");
-    wsRestoreJ = j; renderRestorePanel(); $("ws-restore").scrollIntoView({ block: "center" });
-  } catch (err) { toast("That file isn't an Acivaz backup."); }
+function vCollect(ws,books,get,files,only=""){
+ const rows=[];
+ if(!only)vCheck(ws.periods.every(p=>ws.clients.some(c=>c.id===p.client)),"A period has no matching company. Check the company register.");
+ for(const c of ws.clients){
+  if(c.demoLedger||only&&only!==c.id)continue;
+  const book=c.bookId?books.find(b=>b.id===c.bookId&&!b.example):null;
+  vCheck(!c.bookId||book&&ws.clients.filter(x=>x.bookId===c.bookId).length===1,"Resolve the ledger link for "+c.name+" before backing up.");
+  const periods=ws.periods.filter(p=>p.client===c.id).map(meta=>{
+   const values=vPeriodKeys(meta.id).map(get);
+   let file=files["audit:p:"+meta.id]||null;
+   if(meta.migrated){
+    const old=c.name.trim().toLowerCase();
+    values[1]??=get("acv:fs:"+old);
+    values[2]??=get("mpb:comm:"+old+"|"+(values[0]?.S?.cur||""));
+    if(values[1]?.auditFile&&!file)file=files["audit:"+old]||null;
+   }
+   return {meta,values,file};
+  });
+  rows.push({company:c,book:book||null,extras:vCompanyKeys(c.id).map(get),periods});
+ }
+ if(!only)for(const b of books){
+  if(b.example||ws.clients.some(c=>c.bookId===b.id))continue;
+  rows.push({company:{id:"ledger_"+b.id,name:b.name,bookId:b.id},extras:Array(6).fill(null),periods:[],book:b,unlinked:true});
+ }
+ return rows;
+}
+function vCaptureSource(only){
+ const ws=vClone(WS),books=vClone(BK?.books||store.get(BK_KEY)?.books||[]);
+ const get=k=>{const s=localStorage.getItem(k);return s==null?null:vRead(s);};
+ const rows=vCollect(ws,books,get,{},only);
+ const cur=curPeriod();
+ for(const u of rows)for(const p of u.periods)if(cur&&p.meta.id===cur.id)p.values[0]=vClone({S,A,adj:ADJ,rv:RV});
+ return rows;
+}
+async function vCapture(only=""){
+ vCheck(!vaultStale,"Another tab changed this workspace. Reload before continuing.");
+ const rows=vCaptureSource(only);
+ if(!rows.length)return rows;
+ const version=vaultTick;
+ let files;
+ try{files=await IDB.all();}catch{throw Error("Cannot read attachments. No complete backup can be confirmed. Check browser storage and retry.");}
+ vCheck(version===vaultTick&&!vaultStale,"Records changed during backup. Please retry.");
+ for(const u of rows)for(const p of u.periods){
+  const key="audit:p:"+p.meta.id;
+  const rec=AUD_MEM[key]||files[key]||(p.meta.migrated&&p.values[1]?.auditFile&&files["audit:"+u.company.name.trim().toLowerCase()]);
+  if(rec)p.file=binEnc(rec);
+ }
+ return vValidate(rows);
+}
+async function vHash(u){
+ const copy=vClone(u);
+ for(const p of copy.periods)delete p.meta.updated;
+ if(copy.book)delete copy.book.lastBackup;
+ return b64enc(new Uint8Array(await crypto.subtle.digest("SHA-256",vBytes(JSON.stringify(copy)))));
+}
+async function vKey(pass,salt){
+ vCheck(globalThis.crypto?.subtle,"Open ACIVAZ over HTTPS to back up securely.");
+ const raw=await crypto.subtle.importKey("raw",vBytes(pass),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",iterations:600000,salt},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function vEncode(rows,pass){
+ vCheck(pass.trim().length>=12,"Use a passphrase of at least 12 characters.");
+ vValidate(rows);
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const key=await vKey(pass,salt);
+ const data=JSON.stringify({created:vDate(),rows});
+ const bytes=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,vBytes(data));
+ return JSON.stringify({app:"Acivaz",kind:"protected-backup",v:3,salt:b64enc(salt),iv:b64enc(iv),data:b64enc(new Uint8Array(bytes))});
+}
+async function vDecode(text,pass){
+ const j=vRead(text);vCheck(j?.app==="Acivaz");
+ if(j.kind==="protected-backup"){
+  vCheck(j.v===3&&pass,"Choose a supported backup and enter its password.");
+  let result;
+  try{
+   const salt=b64dec(j.salt),iv=b64dec(j.iv);
+   vCheck(salt.length===16&&iv.length===12);
+   const key=await vKey(pass,salt);
+   const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,b64dec(j.data));
+   result=vRead(new TextDecoder().decode(clear));
+  }catch{throw Error("Wrong password or damaged backup. Nothing was restored.");}
+  vCheck(Number.isFinite(Date.parse(result.created)));
+  return {...result,rows:vValidate(result.rows),protected:true};
+ }
+ const booksOnly=j.kind==="books-backup"&&j.v===1;
+ vCheck(booksOnly||j.kind==="workspace-backup"&&j.v===2&&vObject(j.ls));
+ const get=k=>Object.hasOwn(j.ls||{},k)?vRead(j.ls[k]):null;
+ const ws=get(WS_KEY)||{clients:[],periods:[]},books=(booksOnly?j.store:get(BK_KEY))?.books||[];
+ const rows=vCollect(ws,books,get,j.idb||{});
+ for(const u of rows)if(!u.unlinked&&ws.clients.filter(c=>sameName(c.name,u.company.name)).length===1){
+  for(const [i,key] of [[2,"bp"],[3,"sg"],[4,"legal"]]){
+   const legacy=get("acv:"+key+":"+u.company.name.trim().toLowerCase());
+   if(legacy&&!legacy.example&&!sameName(u.company.name,"Acivaz Ltd")&&!get("acv:company-keys-v2"))u.extras[i]??=legacy;
+  }
+ }
+ vCheck(rows.length,"No real company data found. Example records are excluded.");
+ return {created:j.exported,rows:vValidate(rows),legacy:true};
+}
+
+// Local history is separate from the live file store and is never exported recursively.
+let vDB;
+async function vHistory(fn,mode="readonly"){
+ if(!vDB)vDB=await new Promise((resolve,reject)=>{
+  const rq=indexedDB.open("acivaz-snapshots",1);
+  rq.onupgradeneeded=()=>rq.result.createObjectStore("versions");
+  rq.onsuccess=()=>resolve(rq.result);rq.onerror=()=>reject(rq.error);
+ });
+ return new Promise((resolve,reject)=>{
+  const tx=vDB.transaction("versions",mode),st=tx.objectStore("versions");
+  const r=fn(st);tx.oncomplete=()=>resolve(r?.result);
+  tx.onerror=tx.onabort=()=>reject(tx.error||Error("Snapshot storage unavailable."));
+ });
+}
+const vKeys=async()=> (await vHistory(s=>s.getAllKeys())).filter(k=>k!=="journal").sort().reverse();
+async function vSnapshot(rows,reason){
+ if(!rows.length)return;
+ const key=(reason==="Daily"?todayISO():vDate())+" · "+reason;
+ const keys=await vKeys();
+ const cap=reason==="Daily"?7:reason==="Before restore"?3:10;
+ const old=keys.filter(k=>k.endsWith(" · "+reason)&&k!==key).slice(cap-1);
+ await vHistory(s=>{for(const k of old)s.delete(k);return s.put({created:vDate(),rows},key);},"readwrite");
+ vaultError="";
+}
+async function vAutomatic(){
+ if(!vaultReady||vaultBusy||vaultStale||saveFailed)return;
+ const tick=vaultTick;
+ try{
+  const rows=await vCapture();
+  if(tick!==vaultTick||vaultBusy)return;
+  if(rows.length)await vSnapshot(rows,"Daily");
+  await vRefresh(rows);
+ }catch(e){vaultError="Local snapshot failed. "+e.message;vStatus();}
+}
+function vSchedule(){
+ if(!vaultReady)return;
+ vaultTick++;clearTimeout(vaultTimer);
+ vDirty=true;vStatus();
+ vaultTimer=setTimeout(vAutomatic,2200);
+}
+let vDirty=true,vReport="No verified backup",vCurrent="";
+function vStatus(){
+ if(!vaultReady)return;
+ const btn=$("v-top");const warn=vaultStale?"Reload required":saveFailed?"Unsaved changes":vaultError?"Snapshot issue":vDirty?"Checking changes":vReport;
+ btn.textContent=warn==="Recovery"?"Backup & recovery":warn==="Up to date"?"Backup ✓":"Backup · "+warn;
+ btn.title=vaultError||vCurrent||"Backup & recovery";
+ $("ws-backup-note").textContent=vaultError||vCurrent||warn;
+ if($("v-dialog").open)$("v-state").textContent=vaultError||vCurrent||warn;
+}
+async function vRefresh(rows){
+ const tick=vaultTick;
+ const meta=store.get(vMeta)||{};
+ const focus=rows.some(u=>u.company.id===curClient()?.id)?curClient().id:null;
+ const subset=focus?rows.filter(u=>u.company.id===focus):rows;
+ const states=await Promise.all(subset.map(async u=>{
+  const rec=meta[u.company.id];return {rec,current:rec&&rec.hash===await vHash(u)};
+ }));
+ if(tick!==vaultTick)return;
+ const missing=states.filter(x=>!x.rec).length,changed=states.filter(x=>x.rec&&!x.current).length;
+ const last=states.map(x=>x.rec?.at).filter(Boolean).sort()[0];
+ const stale=last&&Date.now()-Date.parse(last)>7*864e5;
+ vReport=!states.length?"Recovery":missing?"Not verified":changed?"Changes pending":stale?"Due":"Up to date";
+ vCurrent=!states.length?"No real companies in this workspace. You can still open a backup.":(focus?curClient().name:"Portfolio")+" · "+vReport+(last?" · Last matching file checked "+niceStamp(last):"")+(missing?" · "+missing+" without verification":"")+(changed?" · "+changed+" changed":"")+(stale?" · Weekly backup due":"");
+ vDirty=false;vStatus();
+}
+async function vVerify(v){
+ if(!v.protected)return "";
+ const local=await vCapture(),meta=store.get(vMeta)||{};
+ let count=0;
+ for(const u of v.rows){
+  const match=local.find(x=>x.company.id===u.company.id);
+  if(!match)continue;
+  const hash=await vHash(u);
+  if(hash!==await vHash(match))continue;
+  meta[u.company.id]={hash,at:vDate(),created:v.created};count++;
+ }
+ if(count)localStorage.setItem(vMeta,JSON.stringify(meta));
+ await vRefresh(local);
+ return count+" of "+v.rows.length+" match current records.";
+}
+function vPlan(units,replace){
+ const ws=vClone(WS),bk=vClone(BK||store.get(BK_KEY)||{books:[],v:1}),after=new Map(),files={},obsolete=[];
+ const set=(k,v)=>after.set(k,v==null?null:JSON.stringify(v));
+ const meta=store.get(vMeta)||{};
+ let first=null;
+ for(const u of units){
+  const orig=ws.clients.find(c=>c.id===u.company.id&&!c.demoLedger);
+  const replacing=replace&&orig;
+  vCheck(!replace||replacing,"Replace requires the same company ID. Restore as a copy instead.");
+  const c=vClone(u.company);
+  if(replacing){
+   ws.clients=ws.clients.filter(x=>x!==orig);
+   if(orig.bookId)bk.books=bk.books.filter(x=>x.id!==orig.bookId);
+   for(const p of ws.periods.filter(x=>x.client===orig.id)){
+    vPeriodKeys(p.id).forEach(k=>set(k,null));obsolete.push("audit:p:"+p.id);
+   }
+   ws.periods=ws.periods.filter(x=>x.client!==orig.id);
+   delete meta[c.id];
+  }else{
+   if(orig||u.unlinked)c.id=wsId("c");
+   const base=c.name;let i=1;
+   while(ws.clients.some(x=>sameName(x.name,c.name))||bk.books.some(b=>sameName(b.name,c.name))||sameName(c.name,DEMO_NAME))c.name=base+" (copy "+i+++")";
+  }
+  vCheck(!ws.clients.some(x=>sameName(x.name,c.name))&&!sameName(c.name,DEMO_NAME),"A different company already uses this name. Restore as a copy.");
+  if(u.book){
+   const b=vClone(u.book);b.id=uid();b.name=c.name;b.example=false;b.lastBackup=null;c.bookId=b.id;
+   bk.books.push(b);
+  }else delete c.bookId;
+  ws.clients.push(c);
+  vCompanyKeys(c.id).forEach((k,i)=>set(k,u.extras[i]));
+  for(const p of u.periods){
+   const id=wsId("p"),m={...p.meta,id,client:c.id,migrated:false};
+   ws.periods.push(m);
+   const values=vClone(p.values);
+   values[0].S.company=c.name;
+   if(c.name!==u.company.name&&values[0].rv?.status==="final"){values[0].rv.status="draft";values[0].rv.finalFp=null;values[0].rv.ticks={};m.status="draft";}
+   vPeriodKeys(id).forEach((k,i)=>set(k,values[i]));
+   if(p.file)files["audit:p:"+id]=binDec(p.file);
+   if(!c.archived&&!first)first=id;
+  }
+ }
+ if(first)ws.cur=first;else if(!ws.periods.some(p=>p.id===ws.cur))ws.cur=null;
+ if(!bk.books.some(b=>b.id===bk.cur))bk.cur=bk.books[0]?.id||null;
+ set(BK_KEY,bk);set(WS_KEY,ws);set(vMeta,meta);
+ const before=Array.from(after.keys(),k=>[k,localStorage.getItem(k)]);
+ return {before,after,files,obsolete};
+}
+function vWrite(entries){
+ for(const [k,v] of entries)if(v==null)localStorage.removeItem(k);
+ for(const [k,v] of entries)if(v!=null)localStorage.setItem(k,v);
+ for(const [k,v] of entries)vCheck(localStorage.getItem(k)===v,"Storage verification failed.");
+}
+async function vRollback(){
+ const data=await vHistory(s=>s.get("journal"));
+ vCheck(data&&Array.isArray(data.before),"Recovery data unavailable. Keep this browser open.");
+ for(const [k,value] of data.before)if((localStorage.getItem(k)?.length||0)>(value?.length||0))localStorage.removeItem(k);
+ vWrite(data.before);
+ await IDB.run("readwrite",s=>{for(const k of data.added)s.delete(k);});
+ localStorage.removeItem(vPending);
+ await vHistory(s=>s.delete("journal"),"readwrite").catch(()=>{});
+}
+async function vApply(units,replace){
+ vValidate(units);
+ vCheck(!saveFailed&&!vaultStale&&!localStorage.getItem(vPending),"Resolve storage warnings or reload before restoring.");
+ const tick=vaultTick;
+ const current=await vCapture();
+ await vSnapshot(current,"Before restore");
+ const plan=vPlan(units,replace);
+ const added=Object.keys(plan.files);
+ if(added.length){const known=await IDB.run("readonly",s=>s.getAllKeys());vCheck(added.every(k=>!known.includes(k)),"Attachment ID conflict. Retry the restore.");}
+ await vHistory(s=>s.put({before:plan.before,added},"journal"),"readwrite");
+ vCheck(tick===vaultTick&&!vaultStale,"Workspace changed. Reload and retry.");
+ localStorage.setItem(vPending,"1");
+ try{
+  if(added.length)await IDB.run("readwrite",s=>{for(const k of added)s.add(plan.files[k],k);});
+  vCheck(tick===vaultTick&&!vaultStale,"Workspace changed. Reload and retry.");
+  vWrite(plan.after);
+  localStorage.removeItem(vPending);
+ }catch(e){
+  try{await vRollback();}catch{throw Error("Recovery interrupted. Free space without clearing site data, then reload.");}
+  throw Error("Restore cancelled. Previous records were kept. "+e.message);
+ }
+ await vHistory(s=>s.delete("journal"),"readwrite").catch(()=>{});
+ if(plan.obsolete.length)await IDB.run("readwrite",s=>{for(const k of plan.obsolete)s.delete(k);}).catch(()=>{});
+}
+
+function vMessage(msg,error=false){
+ $("v-result").textContent=msg;$("v-result").dataset.error=error?"yes":"no";
+}
+function vClear(){
+ vaultPreview=null;$("v-preview").hidden=true;
+ for(const k of ["pass","repeat","unlock","confirm","file"])$("v-"+k).value="";
+ $("v-items").innerHTML="";$("v-pick").innerHTML="";vMessage("");
+}
+async function vTask(label,fn){
+ if(vaultBusy)return;
+ vaultBusy=true;vMessage(label);
+ const fields=Array.from($("v-dialog").querySelectorAll("input,button,select"));
+ fields.forEach(el=>el.disabled=true);
+ try{await fn();}catch(e){vMessage(e.message||"Could not complete this operation.",true);}
+ finally{vaultBusy=false;fields.forEach(el=>el.disabled=false);if(vDirty&&!vaultStale){clearTimeout(vaultTimer);vaultTimer=setTimeout(vAutomatic,1500);}}
+}
+function vTab(section){
+ vClear();
+ for(const id of ["save","open","history"])$("v-"+id).hidden=id!==section;
+ document.querySelectorAll("[data-v]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v===section)));
+ if(section==="history")vTask("Reading local history…",vList);
+}
+function vCounts(){
+ const id=$("v-which").value;
+ const companies=WS.clients.filter(c=>!c.demoLedger&&(!id||c.id===id));
+ const unlinked=(BK?.books||[]).filter(b=>!b.example&&!ownerOf(b));
+ $("v-count").textContent=companies.length+(companies.length===1?" registered company":" registered companies")+(id?"":" including archived records, plus "+unlinked.length+" unlinked ledgers")+". Includes periods, books, tax, plans and attached reports. Excludes examples, local history and device-wide calculations.";
+}
+function vOpen(all=false){
+ if(vaultBusy)return;
+ const companies=WS.clients.filter(c=>!c.demoLedger);
+ $("v-which").innerHTML='<option value="">All companies including archived</option>'+companies.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+(c.archived?" (archived)":"")+'</option>').join("");
+ $("v-which").value=all?"":curClient()?.id||"";vCounts();vTab("save");
+ $("v-dialog").showModal();vStatus();
+}
+async function vList(){
+ const keys=await vKeys();
+ $("v-list").innerHTML=keys.map(k=>'<div class="v-item"><span>'+esc(k.replace(/T(\d\d:\d\d):\d\d\.\d\d\dZ/," $1 UTC"))+'</span><button class="btn small" data-history="'+esc(k)+'">Preview</button></div>').join("");
+ vMessage(keys.length?"Select a snapshot to inspect its contents.":"No local snapshots available.");
+}
+function vSelected(){
+ const idx=$("v-pick").value;
+ return idx==="all"?vaultPreview.rows:[vaultPreview.rows[+idx]];
+}
+function vImpact(){
+ const units=vSelected(),match=units.length===1&&WS.clients.find(c=>!c.demoLedger&&c.id===units[0].company.id);
+ const allowed=!!match&&!vaultPreview.legacy;
+ $("v-replace").disabled=!allowed;
+ if(!allowed)$("v-mode").value="copy";
+ const replace=$("v-mode").value==="replace";
+ $("v-ack").hidden=!replace;$("v-confirm").value="";
+ $("v-impact").textContent=replace?"Replace all periods, books and files for "+match.name+". Newer changes for this company will be replaced. A recovery snapshot will be saved first.":"Existing companies stay unchanged. Matching names receive a copy number. Archived companies stay archived. A snapshot is taken first if records exist.";
+ $("v-apply").textContent=replace?"Confirm replacement":"Restore as a copy";
+ $("v-items").innerHTML=units.map(u=>'<div class="v-item"><b>'+esc(u.company.name)+(u.company.archived?" · Archived":"")+'</b><span>'+esc(vSize(u))+'</span></div>').join("");
+}
+function vPreview(v,msg){
+ vaultPreview=v;
+ $("v-pick").innerHTML=(v.rows.length>1?'<option value="all">All companies</option>':'')+v.rows.map((u,i)=>'<option value="'+i+'">'+esc(u.company.name)+'</option>').join("");
+ $("v-mode").value="copy";$("v-preview").hidden=false;vImpact();
+ vMessage(msg+" · "+niceStamp(v.created)+" · "+v.rows.length+(v.rows.length===1?" company":" companies")+". No records restored.");
+ $("v-result").scrollIntoView({block:"nearest"});
+}
+$("v-top").onclick=()=>vOpen();
+$("v-close").onclick=()=>$("v-dialog").close();
+$("v-dialog").addEventListener("cancel",e=>{if(vaultBusy)e.preventDefault();});
+$("v-dialog").addEventListener("close",vClear);
+$("v-dialog").addEventListener("click",e=>{
+ const el=e.target.closest("button");if(!el||vaultBusy)return;
+ if(el.dataset.v)vTab(el.dataset.v);
+ if(el.dataset.history)vTask("Checking snapshot…",async()=>{
+  vaultPreview=null;$("v-preview").hidden=true;
+  const v=await vHistory(s=>s.get(el.dataset.history));vValidate(v.rows);vPreview(v,"Local snapshot checked");
+ });
 });
-function renderRestorePanel() {
-  const box = $("ws-restore"); if (!box) return;
-  const j = wsRestoreJ; if (!j) { box.innerHTML = ""; return; }
-  const w = jparse(j.ls["acv:ws"]) || {}, bk = jparse(j.ls["acv:books"]) || {};
-  const nC = (w.clients || []).length, nP = (w.periods || []).length, nB = (bk.books || []).filter(b => !/\(example\)/i.test(b.name || "")).length;
-  box.innerHTML = `<div class="notice warn"><span><strong>Restore this backup?</strong> Made ${esc(niceStamp(j.exported))}: ${nC} client${nC === 1 ? "" : "s"}, ${nP} period${nP === 1 ? "" : "s"}${nB ? `, books for ${nB} compan${nB === 1 ? "y" : "ies"}` : ""}. It replaces the clients, periods, books and files in this browser.</span><button class="btn small primary" type="button" data-ws="restore-yes">Replace with the backup</button><button class="btn small" type="button" data-ws="restore-no">Cancel</button></div>`;
+$("v-which").onchange=vCounts;
+$("v-file").onchange=()=>{vaultPreview=null;$("v-preview").hidden=true;vMessage("");};
+$("v-download").onclick=()=>vTask("Collecting records and encrypting…",async()=>{
+ const pass=$("v-pass").value;vCheck(pass.trim().length>=12,"Use at least 12 characters.");vCheck(pass===$("v-repeat").value,"Passwords do not match.");
+ const rows=await vCapture($("v-which").value);
+ vCheck(rows.length,"No real company selected. Example data is excluded.");
+ const data=await vEncode(rows,pass);
+ const link=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+ link.href=url;link.download="ACIVAZ-"+(rows.length===1?"company":"portfolio")+"-"+vDate().slice(0,19).replace(/:/g,"-")+".acv";
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ vTab("open");vMessage("Download requested. Check that the file was saved, then select it here to verify it."+(saveFailed?" Some changes did not save on this device. Check all records.":""));
+});
+$("v-read").onclick=()=>vTask("Checking file and attachments…",async()=>{
+ vaultPreview=null;$("v-preview").hidden=true;
+ const f=$("v-file").files[0];vCheck(f,"Choose an ACIVAZ file first.");
+ const v=await vDecode(await f.text(),$("v-unlock").value);
+ $("v-unlock").value="";
+ let msg="Legacy file · structure checked only. Restore as a copy.";
+ if(v.protected&&saveFailed)msg="File readable. Unsaved changes prevent verification.";
+ else if(v.protected){msg="Encrypted file verified. ";try{msg+=await vVerify(v);}catch{msg+="Local comparison unavailable.";}}
+ vPreview(v,msg);
+});
+$("v-now").onclick=()=>vTask("Saving snapshot…",async()=>{
+ const rows=await vCapture();vCheck(rows.length,"No real companies to save.");await vSnapshot(rows,"Manual");vTab("history");await vList();vMessage("Snapshot saved in this browser.");
+});
+$("v-pick").onchange=()=>{$("v-mode").value="copy";vImpact();};
+$("v-mode").onchange=vImpact;
+$("v-apply").onclick=()=>vTask("Preparing recovery copy…",async()=>{
+ const units=vSelected(),replace=$("v-mode").value==="replace";
+ if(replace){
+  const c=WS.clients.find(c=>c.id===units[0].company.id);
+  vCheck(!vaultPreview.legacy&&units.length===1&&c&&$("v-confirm").value===c.name,"Type the exact current company name.");
+ }
+ const work=()=>vApply(units,replace);
+ if(navigator.locks)await navigator.locks.request("acivaz-restore",work);else await work();
+ vMessage("Restored successfully. Reloading…");location.reload();
+});
+window.addEventListener("storage",e=>{
+ if(vaultStale)return;
+ if(e.key===vPending||e.key===BK_KEY||e.key===WS_KEY||e.key===null||/^acv:(pd|fs|client|brand|map|comm|next):/.test(e.key||"")){
+  vaultStale=true;vStatus();document.body.inert=true;
+  const warning=document.createElement("dialog");warning.innerHTML='<h2>Workspace changed in another tab</h2><p>Reload to use the latest records before editing.</p><button class="btn primary">Reload</button>';document.body.appendChild(warning);warning.querySelector("button").onclick=()=>location.reload();warning.oncancel=ev=>ev.preventDefault();warning.showModal();
+ }
+});
+function vBegin(){
+ vaultReady=true;vSchedule();
+ setInterval(()=>{if(!document.hidden&&!vaultBusy&&!vaultStale)vAutomatic();},3600000);
 }
-async function wsRestoreApply() {
-  const j = wsRestoreJ; if (!j) return;
-  try {
-    const drop = [];
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(acv|mpb):/.test(k) && !DEVICE_KEYS.test(k)) drop.push(k); }
-    drop.forEach(k => localStorage.removeItem(k));
-    for (const [k, v] of Object.entries(j.ls)) if (/^(acv|mpb):/.test(k) && !DEVICE_KEYS.test(k) && typeof v === "string") localStorage.setItem(k, v);
-    try { await IDB.clear(); for (const [k, v] of Object.entries(j.idb || {})) await IDB.set(k, binDec(v)); } catch (err) {}
-    if (!localStorage.getItem("acv:ws-migrated")) localStorage.setItem("acv:ws-migrated", JSON.stringify(todayISO()));
-    toast("Backup restored. Reloading…");
-    setTimeout(() => location.reload(), 700);
-  } catch (err) { toast("The backup couldn't be restored: this browser's storage may be full. Free some space and try again."); }
-}
+
+
 
 /* ---------- Views and events ---------- */
 // Statement import keeps reviewed lines separate from the general ledger.
@@ -9175,7 +9579,7 @@ function registerBooks(){
  if(!BK)bkLoad();
 }
 function pickBooks(id){
- if(BK.cur!==id){bkAsAt=null;bkBank=null;bkLedger=null;bkVat=null;bkReconDate=null;bkReconBal="";bkRestore=null;bkJFilter="";bkJAll=false;bkF=null;$("bk-modal").hidden=true;}
+ if(BK.cur!==id){bkAsAt=null;bkBank=null;bkLedger=null;bkVat=null;bkReconDate=null;bkReconBal="";bkJFilter="";bkJAll=false;bkF=null;$("bk-modal").hidden=true;}
  BK.cur=id;
 }
 function prepareLedger(){
@@ -9231,7 +9635,7 @@ function archiveClient(c,archive){
 function registerPanel(){
  const archived=WS.clients.filter(c=>c.archived),free=BK.books.filter(x=>!x.example&&!ownerOf(x));
  return (free.length?'<div class="panel"><h3>Unlinked books</h3><p class="help">Choose and confirm the company for each ledger. Matching names alone do not link records.</p>'+free.map((b,i)=>'<div class="actions"><b>'+esc(b.name)+'</b> · '+b.txns.length+' entries · '+esc(b.start)+'<select aria-label="Link ledger '+(i+1)+'" id="link-'+i+'"><option value="">Choose company</option>'+WS.clients.filter(c=>!c.archived&&!c.demoLedger&&!linkedBook(c)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("")+'</select><button class="btn small" data-ws="link-ledger" data-pos="'+i+'" data-ledger="'+esc(b.id)+'">Link books</button><button class="btn small" data-ws="adopt-ledger" data-ledger="'+esc(b.id)+'">Register separately</button></div>').join("")+'</div>':"")+
- (archived.length?'<div class="panel"><h3>Archived companies</h3>'+archived.map(c=>'<div class="actions" style="margin:12px 0"><strong>'+esc(c.name)+'</strong> · '+periodsOf(c.id).length+' periods · '+(linkedBook(c)?.txns.length||0)+' entries <button class="btn" data-ws="restore-client" data-c="'+esc(c.id)+'">Restore company</button><details><summary>Permanent removal</summary><p>Removes this company, all reporting periods, attachments, linked books, tax records and history from this device. Keep a full backup first. Type the company name to continue.</p><input aria-label="Company name for removal" id="purge-'+esc(c.id)+'"><button class="btn danger" data-ws="purge-client" data-c="'+esc(c.id)+'">Permanently delete</button></details></div>').join("")+'</div>':"");
+ (archived.length?'<div class="panel"><h3>Archived companies</h3>'+archived.map(c=>'<div class="actions" style="margin:12px 0"><strong>'+esc(c.name)+'</strong> · '+periodsOf(c.id).length+' periods · '+(linkedBook(c)?.txns.length||0)+' entries <button class="btn" data-ws="restore-client" data-c="'+esc(c.id)+'">Restore company</button><details><summary>Permanent removal</summary><p>Removes this company, all reporting periods, attachments, linked books, tax records and history from this device. Local snapshots and external backups may still contain these records. Type the company name to continue.</p><input aria-label="Company name for removal" id="purge-'+esc(c.id)+'"><button class="btn danger" data-ws="purge-client" data-c="'+esc(c.id)+'">Permanently delete</button></details></div>').join("")+'</div>':"");
 }
 function registerAction(btn,action){
  const c=WS.clients.find(x=>x.id===btn.dataset.c);
@@ -9251,7 +9655,7 @@ function registerAction(btn,action){
   if(c.bookId&&!linkedBook(c))return toast("Resolve the missing or duplicate ledger link before removing this company.");if(c.bookId)BK.books=old.filter(x=>x.id!==c.bookId);
   if(!bkWrite()){BK.books=old;return;}
   for(const p of periodsOf(c.id))deletePeriodData(p.id);
-  for(const kind of ["bp","sg","legal","quick"])store.del(clientStoreKey(kind,c));  store.del("acv:map:"+c.id);store.del(brandKey(c.id));WS.clients=WS.clients.filter(x=>x!==c);wsSave();show("clients");return;
+    for(const kind of ["bp","sg","legal","quick"])store.del(clientStoreKey(kind,c));  store.del("acv:map:"+c.id);store.del(brandKey(c.id));WS.clients=WS.clients.filter(x=>x!==c);wsSave();show("clients");return;
  }
  const ledger=BK.books.find(x=>x.id===btn.dataset.ledger);
  if(!ledger||ledger.example||ownerOf(ledger)||BK.books.filter(x=>x.id===ledger.id).length!==1)return;
@@ -9397,11 +9801,21 @@ function fiscalAction(b,a,act){
 }
 
 /* ---------- Start ---------- */
+function vStart(){
 wsInit(); migrateCompanyStorage();
 if (!(WS.cur && loadPeriodData(WS.cur))) { WS.cur = null; loadSample(); }
 else if (ADJ.length) applyAdjustments();
 renderAll();
 show("home");
+ vBegin();
+}
+let interrupted=false;
+try{interrupted=!!localStorage.getItem(vPending);}catch{}
+if(interrupted){
+ document.body.inert=true;
+ const recover=async()=>{if(localStorage.getItem(vPending))await vRollback();};
+ (navigator.locks?navigator.locks.request("acivaz-restore",recover):recover()).then(()=>location.reload()).catch(()=>{document.body.textContent="Recovery paused. Keep your site data, free storage and reload. Do not clear this browser profile.";});
+}else vStart();
 
 var installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("btn-install").hidden = false; $("hm-install").hidden = false; });
