@@ -853,12 +853,12 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       </div>
     </section>
     <section class="view" id="view-quick" hidden>
-      <div class="hub-head"><div class="eyebrow">Quick tools</div><h1>Run a calculation</h1><p class="sub">Use one currency throughout. Replace the example values. Changes stay separate from company records.</p></div>
+      <div class="hub-head"><div class="eyebrow">Quick tools</div><h1>Run a calculation</h1><p class="sub">Use one currency throughout. Replace the example values. Saved calculations follow the selected company and do not post to Books.</p></div>
       <div class="grid-2"><div class="panel"><label>Calculator<select id="calc-type"></select></label><div id="calc-fields" class="fgrid" style="margin-top:16px"></div><p class="help" id="calc-note"></p></div>
       <div class="panel"><h2>Results</h2><div id="calc-results" aria-live="polite"></div>
       <div class="actions" style="margin:16px 0"><button class="btn" id="calc-reset">Reset example</button><button class="btn primary" id="calc-keep">Save calculation</button></div>
       <div id="calc-naming" hidden><label>Calculation name<input id="calc-name" maxlength="80"></label><button class="btn" id="calc-store">Save on this device</button></div>
-      <p class="help">Saved calculations include inputs and results. Open one to try another scenario.</p><div class="actions" id="calc-saved"></div></div></div>
+      <p class="help" id="calc-scope"></p><button class="linkish" id="calc-legacy" hidden></button><div class="actions" id="calc-saved"></div></div></div>
     </section>
     <!-- LEGAL -->
     <section class="view" id="view-legal" hidden>
@@ -892,7 +892,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <!-- PACK -->
     <section class="view" id="view-pack">
       <div class="notice" id="sample-note" hidden>
-        <span><strong>Example data.</strong> Acivaz Ltd is shown with illustrative figures for a maize and feed processor, loaded so you can see the pack. They are not the company's real accounts. Files you load are read on this device and never uploaded.</span>
+        <span><strong>Example data.</strong> This report uses the fictional Inzozi Bakery Ltd ledger. Open Companies &amp; projects to work with your own figures.</span>
         <button class="linkish" type="button" data-goto="data">Load your own trial balance</button>
         <button class="linkish" type="button" data-goto="books">or keep the books here</button>
       </div>
@@ -1012,7 +1012,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <!-- FINANCIAL STATEMENTS -->
     <section class="view" id="view-fs" hidden>
       <div class="notice" id="fs-sample" hidden>
-        <span><strong>Example data.</strong> Acivaz Ltd is shown with illustrative figures for a maize and feed processor, loaded so you can see the statements. They are not the company's real accounts.</span>
+        <span><strong>Example data.</strong> These statements use the fictional Inzozi Bakery Ltd ledger.</span>
         <button class="linkish" type="button" data-goto="data">Load your own trial balance</button>
       </div>
       <div class="pack-title">
@@ -1232,7 +1232,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <!-- BOOKS -->
     <section class="view" id="view-books" hidden>
       <div class="notice" id="bk-example-note" hidden>
-        <span><strong>Example books.</strong> Inzozi Bakery Ltd is a fictional bakery with January to October 2026 entered, so you can see how the bookkeeping works.</span>
+        <span><strong>Inzozi Bakery Ltd · Example.</strong> Edits here affect the example reports. Create a company to enter your own records.</span>
         <button class="linkish" type="button" data-act="new-company">Start books for your own company</button>
       </div>
       <div class="pack-title">
@@ -1247,8 +1247,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <button class="btn small" type="button" data-act="new-company">New company</button>
           </div>
           <div class="actions">
-            <button class="btn small" type="button" data-act="backup">Back up</button>
-            <label class="btn small" for="bk-restore-file">Restore</label>
+            <button class="btn small" type="button" data-act="backup">Back up all books</button>
+            <label class="btn small" for="bk-restore-file">Restore all books</label>
             <input type="file" id="bk-restore-file" accept=".json,application/json" hidden>
             <button class="btn small" type="button" data-act="xlsx">Excel</button>
             <button class="btn small primary" type="button" data-act="to-pack">Generate financial reports</button>
@@ -1429,7 +1429,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       </div>
 
       <div id="mv-bplan" class="mv" hidden>
-        <div class="notice" id="bp-example" hidden><span><strong>Example plan.</strong> The text uses Acivaz Ltd with illustrative facts and figures so you can see a finished plan. Replace it with your own; the figures always come from your accounts and forecast.</span></div>
+        <div class="notice" id="bp-example" hidden><span><strong>Example plan.</strong> Inzozi Bakery Ltd is fictional. The plan uses the example ledger and forecast.</span></div>
         <div class="bp-wrap">
           <nav class="bp-toc" id="bp-toc" aria-label="Plan sections"></nav>
           <div class="bp-doc" id="bp-doc"></div>
@@ -1500,7 +1500,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <figure class="m-fig"><div class="fig-box"><svg viewBox="0 0 960 450" role="img" aria-label="Figures flow from Books or an uploaded trial balance, through mapping, into the pack; the forecast starts from the pack and feeds the budget and valuation; all downloads are free" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="12"><defs><marker id="mfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect x="20" y="30" width="160" height="100" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="56" font-weight="700" font-size="13" fill="var(--ink)">1 Books</text><text x="34" y="78" fill="var(--ink)">Invoices and bills</text><text x="34" y="97" fill="var(--ink)">Bank, MoMo, journals</text><text x="34" y="116" fill="var(--ink)">VAT and 28% tax</text><rect x="20" y="170" width="160" height="80" rx="4" fill="var(--seg1)" fill-opacity=".13" stroke="var(--seg1)" stroke-width="1.5"/><text x="34" y="196" font-weight="700" font-size="13" fill="var(--ink)">2 Data</text><text x="34" y="218" fill="var(--ink)">Trial balance file</text><text x="34" y="237" fill="var(--ink)">Excel or CSV</text><rect x="260" y="90" width="140" height="100" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="274" y="116" font-weight="700" font-size="13" fill="var(--ink)">Trial balance</text><text x="274" y="138" fill="var(--ink)">This period</text><text x="274" y="157" fill="var(--ink)">Comparative</text><text x="274" y="176" fill="var(--ink)">Opening</text><rect x="440" y="105" width="120" height="70" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="454" y="131" font-weight="700" font-size="13" fill="var(--ink)">3 Mapping</text><text x="454" y="153" fill="var(--ink)">Account to line</text><rect x="600" y="30" width="170" height="190" rx="4" fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" stroke-width="1.5"/><text x="614" y="56" font-weight="700" font-size="13" fill="var(--ink)">4–5 Reports</text><text x="614" y="78" fill="var(--ink)">Profit or loss</text><text x="614" y="97" fill="var(--ink)">Financial position</text><text x="614" y="116" fill="var(--ink)">Cash flows</text><text x="614" y="135" fill="var(--ink)">Notes</text><text x="614" y="154" fill="var(--ink)">Ratios</text><text x="614" y="173" fill="var(--ink)">Charts</text><text x="614" y="192" fill="var(--ink)">Commentary</text><rect x="420" y="270" width="170" height="70" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="434" y="296" font-weight="700" font-size="13" fill="var(--ink)">6 Forecast</text><text x="434" y="318" fill="var(--ink)">3 years, 3 scenarios</text><rect x="630" y="270" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="296" font-weight="700" font-size="13" fill="var(--ink)">7 Budget</text><text x="644" y="318" fill="var(--ink)">Year 1 by month</text><rect x="630" y="342" width="150" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5"/><text x="644" y="368" font-weight="700" font-size="13" fill="var(--ink)">8 Valuation</text><text x="644" y="390" fill="var(--ink)">DCF, sensitivity</text><rect x="420" y="370" width="170" height="56" rx="4" fill="var(--seg3)" fill-opacity=".13" stroke="var(--seg3)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="434" y="396" font-weight="700" font-size="13" fill="var(--ink)">9 Loans and projects</text><text x="434" y="418" fill="var(--ink)">Own inputs</text><rect x="820" y="30" width="120" height="400" rx="4" fill="var(--seg2)" fill-opacity=".13" stroke="var(--seg2)" stroke-width="1.5"/><text x="834" y="56" font-weight="700" font-size="13" fill="var(--ink)">Downloads</text><text x="834" y="78" fill="var(--ink)">PDF and Excel</text><text x="834" y="97" fill="var(--ink)"></text><text x="834" y="116" fill="var(--ink)">PowerPoint</text><text x="834" y="135" fill="var(--ink)">Free downloads</text><text x="834" y="154" fill="var(--ink)"></text><text x="834" y="173" fill="var(--ink)"></text><text x="834" y="192" fill="var(--ink)">Backups are</text><text x="834" y="211" fill="var(--ink)">always free</text><path d="M180 80 H220 V120 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="72" text-anchor="start" font-size="11" fill="var(--muted)">Build pack</text><path d="M180 210 H220 V155 H259" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="184" y="226" text-anchor="start" font-size="11" fill="var(--muted)">Upload</text><path d="M400 140 H439" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M560 140 H599" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M770 90 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M685 220 V245 H505 V269" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><text x="595" y="239" text-anchor="middle" font-size="11" fill="var(--muted)">Actuals, annualised</text><path d="M590 298 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 322 H610 V370 H629" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 298 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M780 370 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/><path d="M590 412 H819" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#mfa)"/></svg></div>
               <figcaption>Figures come from statements, books or an uploaded trial balance. Mapping places each account on a line of the pack. The forecast starts from the pack's actuals, scaled to a full year, and feeds the budget and valuation. Loans and projects use their own inputs. PDF, Excel and PowerPoint downloads are free.</figcaption></figure>
             <p>Choose <strong>Add financial data</strong> to import a trial balance or statements. In Accounting, choose <strong>Books</strong> to keep transaction records. Check the company selected in Books before generating financial reports.</p>
-            <p>Both ways open on example data, a fictional bakery and Acivaz Ltd with illustrative figures, so you can see every screen working before you enter your own figures.</p>
+            <p>All workspaces use the same fictional business, Inzozi Bakery Ltd. Changes to its example books are reflected in the example reports.</p>
             <div class="m-tip"><strong>Your data stays on your device.</strong> Files you load and books you keep are processed in your browser and never uploaded. The flip side is that clearing your browser data erases them, so back up your books regularly (see <button class="linkish" type="button" data-jump="m-books-backup">Backup and restore</button>).</div>
           </section>
 
@@ -1508,8 +1508,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h2>The reporting workflow</h2>
             <h3 id="m-wf-clients">Clients and periods</h3>
             <p>A <strong>client</strong> is one company. Each client has <strong>reporting periods</strong>, such as <em>Year ended 31 December 2026</em> or <em>September 2026 YTD</em>. A period keeps its own trial balance, settings, adjustments, disclosures, commentary, auditor's report, review status and report versions. Account mappings are kept for the client, so the next period maps itself.</p>
-            <p>Add a client in <strong>Clients</strong>; its first period is created with it. Add another period from the client's <strong>New period</strong> button or from the Period menu. <strong>Roll forward</strong> copies the settings and the year-end disclosures as a starting point and clears the approval date, the audit report and dividends, which belong to the old period. Switch periods from the Period menu at any time; your work is saved as you go.</p>
-            <p>The example company is kept apart from your clients. Loading a trial balance while the example is open starts a new client.</p>
+            <p>Add a client in <strong>Companies &amp; projects</strong>; its first period is created with it. Add another period from the client's <strong>New period</strong> button or from the Period menu. <strong>Roll forward</strong> copies the settings and the year-end disclosures as a starting point and clears the approval date, the audit report and dividends, which belong to the old period. Switch periods from the Period menu at any time; your work is saved as you go.</p>
+            <p>Example reports use the fictional bakery ledger. To import a real trial balance while viewing the example, enter your company name under Pack settings. Open an existing company first to use one of its periods. Link older unassigned books only after checking the company and transaction count.</p>
             <h3 id="m-wf-adjust">Adjustments</h3>
             <p><strong>Adjust</strong> posts journal entries on top of the imported trial balance: depreciation, accruals, prepayments, provisions, income tax and reclassifications. Each entry needs a description and must balance. Amounts are in full currency units. An entry can use an account that is not in the trial balance; choose <strong>New account</strong> and give it a line in the reports. The import itself is never changed, so you can load a corrected trial balance and the adjustments are applied again. The adjusted trial balance shows imported, adjustment and adjusted amounts for every account, and the Excel downloads include both.</p>
             <h3 id="m-wf-review">Review and status</h3>
@@ -1546,7 +1546,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
               <li>Enter the company name, the month its financial year starts, and the date the books start. Starting on the first day of a financial year, such as 1 January, lets the pack include a cash flow statement.</li>
               <li>Tick <strong>Registered for VAT</strong> if the company is VAT registered, and press <strong>Save</strong>.</li>
             </ol>
-            <p>In <strong>Setup</strong>, also check three tax settings. <strong>Income tax regime</strong>: tax on profit, or the small business flat rate for turnover up to RWF 20 million. <strong>Tax rate on profit</strong>: 28% unless the company qualifies for a reduced rate. <strong>VAT and PAYE returns</strong>: quarterly for turnover up to RWF 200 million and monthly above it; Acivaz picks this from turnover unless you choose.</p>
+            <p>Check VAT registration, return frequency, income tax regime and rate in <strong>Setup</strong>. Under <strong>Tax &amp; Compliance</strong>, save the company tax profile to enable payroll and withholding tools. Review estimates and calendar dates before filing.</p>
             <p>You can keep books for as many companies as you like. Switch between them with the company list at the top right. Under <strong>Setup</strong> you can later change the name, financial year, start date, invoice numbering and currency.</p>
             <p>Every company starts with a chart of accounts built for Rwandan businesses, including bank, MoMo and petty cash, VAT payable to RRA, PAYE and RSSB, and income tax payable. When you create a company, choose its sector to add the accounts that kind of business needs: trading, manufacturing, agro-processing, crop farming, livestock, services, construction, hotels and restaurants, transport, or schools. An existing company can add a sector's accounts later. In <strong>Setup → Chart of accounts</strong> you can rename accounts, add your own, and choose which line of the management pack each one feeds. Accounts Acivaz relies on, such as Trade receivables and VAT payable, can be renamed but not deleted.</p>
 
@@ -1581,7 +1581,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
               <li><strong>Money out</strong>: rent, salaries, utilities, loan repayments, VAT or PAYE paid to RRA, and anything else paid without a bill. One payment can be split over several lines, for example a loan repayment split between the loan and the interest.</li>
               <li><strong>Transfer</strong>: moving money between your own accounts, such as from MoMo to the bank.</li>
             </ul>
-            <p>All three are in <strong>Bank</strong> and on the Overview. To change an entry, press <strong>Edit</strong>. To remove it, press <strong>Delete</strong> and then <strong>Confirm</strong>. An invoice or bill with payments against it can only be deleted after its payments.</p>
+            <p>Use <strong>Edit</strong> to correct an unlocked transaction. For a mistaken receipt or supplier payment, choose <strong>Undo payment</strong> on the document. Undo linked payments before voiding the invoice or bill. Enter a reason, confirm and check <strong>History</strong>. Use <strong>Reverse</strong> for a correcting journal. Reconciled entries and confirmed VAT transactions are protected.</p>
 
             <h3 id="m-books-journal">Journal entries</h3>
             <p>Use a journal for entries no other form covers: depreciation, accruals, prepayments, reclassifications and corrections. Press <strong>Journal entry</strong>, then enter each account with an amount in either Debit or Credit. Debits must equal credits before it saves.</p>
@@ -1627,9 +1627,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3 id="m-books-backup">Backup and restore</h3>
             <div class="m-tip m-warn"><strong>Back up after every session.</strong> Books are stored in this browser only. Clearing browser data, a new computer or a different browser starts empty.</div>
             <ol>
-              <li>Press <strong>Back up</strong> at the top of Books. A file named like <strong>Acivaz books backup 2026-10-26.json</strong> is saved, containing every company.</li>
-              <li>Keep it somewhere safe, such as Google Drive or your email.</li>
-              <li>To restore, press <strong>Restore</strong>, choose the file, and confirm <strong>Replace with backup</strong>. This replaces all the books in that browser with the ones in the file.</li>
+              <li>Choose <strong>Back up all books</strong> and confirm. This backup includes every ledger on this device, including archived companies and example entries. Use Excel for a single company report.</li>
+              <li>Keep the backup in private storage. Share individual reports with the intended recipient only.</li>
+              <li>To restore, press <strong>Restore all books</strong>, choose the file, and confirm <strong>Replace with backup</strong>. This replaces all the books in that browser with the ones in the file.</li>
             </ol>
             <p>Backups are free. Use the same steps to move your books to another computer.</p>
 
@@ -1768,13 +1768,13 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h2>Privacy and your data</h2>
             <p>Acivaz is built so that your figures and your clients' figures stay with you.</p>
             <ul>
-              <li><strong>On your device only:</strong> trial balances, books, mappings, notes, plans, the auditor's report you attach are kept in this browser's own storage. Nothing you enter is sent to a server. Back up from Books, because clearing the browser's data erases them.</li>
+              <li><strong>Browser storage.</strong> Reports, attachments and books are stored in this browser profile. People who can access the same profile may see them. Use separate browser profiles on shared devices. Use Back up everything in Companies &amp; projects for a full backup.</li>
               <li><strong>Served from one place:</strong> the app, its fonts and its PDF and Excel tools all come from the Acivaz website itself, hosted on GitHub Pages, so no font service or library server learns that you opened it.</li>
               <li><strong>Visit counts, only if you allow them:</strong> with your permission, Acivaz counts visits and a few actions (a trial balance loaded or a report downloaded) using GoatCounter. GoatCounter sets no cookies and does not store IP addresses; its servers are in Finland and Germany. No figures, names, company details or files are ever sent. Browsers set to Do Not Track are never counted.</li>
               <li><strong>WhatsApp support</strong> opens a message for you to review and send yourself.</li>
             </ul>
             <p>Visit counts are <span id="priv-state">off</span> on this device. <button class="btn small" type="button" id="priv-toggle">Allow counts</button></p>
-            <p>To remove everything Acivaz keeps on this device, delete each company in Books, or clear this site's data in the browser's settings. Questions about your data: WhatsApp <strong>0784 551 341</strong>.</p>
+            <p>Archive or restore an individual business in <strong>Companies &amp; projects</strong>. Permanent removal requires its exact name and confirmation. Clearing site data removes local records across companies. Back up first.</p>
           </section>
 
           <section id="m-built">
@@ -1842,7 +1842,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div class="panel">
         <div class="panel-head"><h3>Add a client</h3><span class="sub">A client is one company. Its first reporting period is created with it.</span></div>
         <div class="ws-new">
-          <label>Client or company name<input type="text" id="ws-new-name" placeholder="For example: Acivaz Ltd" autocomplete="organization"></label>
+          <label>Client or company name<input type="text" id="ws-new-name" placeholder="Enter the registered name" autocomplete="organization"></label>
           <label>First reporting period<input type="text" id="ws-new-period" placeholder="For example: Year ended 31 December 2026"></label>
           <button class="btn primary" type="button" data-ws="create-client">Add client</button>
         </div>
@@ -1951,47 +1951,76 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 (() => {
 "use strict";
 
-/* ---------- Example data (Acivaz Ltd, illustrative figures) ---------- */
-const SAMPLE_CSV = `Account code,Account name,Sep 2026 YTD,Sep 2025 YTD,Budget Sep 2026 YTD,Opening 1 Jan 2026
-4000,Sales - maize flour,-612400000,-498300000,-640000000,
-4010,Sales - animal feed,-238900000,-201600000,-230000000,
-4100,Sales returns and discounts,9800000,6100000,8000000,
-5000,Raw maize purchases,431200000,338700000,440000000,
-5010,Packaging materials,41300000,33900000,40000000,
-5020,Factory labour,52600000,47800000,54000000,
-5030,Factory electricity and fuel,38900000,29400000,33000000,
-5090,Change in inventory,-6200000,4300000,0,
-6000,Salaries - administration,64800000,58200000,66000000,
-6010,RSSB pension and medical contributions,7100000,6300000,7300000,
-6100,Transport and distribution,46500000,35200000,42000000,
-6110,Marketing and promotion,12400000,9800000,15000000,
-6200,Rent and utilities - office,14400000,13500000,14400000,
-6210,Professional fees,8700000,7900000,9000000,
-6220,Repairs and maintenance,11300000,6800000,9000000,
-6290,Other administrative expenses,9600000,8900000,10000000,
-6300,Depreciation,27000000,24300000,27000000,
-7000,Other income - sale of bran,-5400000,-4100000,-5000000,
-7100,Interest on bank loan,21600000,18900000,21000000,
-7110,Bank charges,2300000,2000000,2200000,
-8000,Income tax expense,18700000,16900000,21000000,
-1000,Plant and machinery - cost,412000000,365000000,,380000000
-1010,Buildings - cost,280000000,280000000,,280000000
-1050,Accumulated depreciation,-186000000,-150000000,,-159000000
-1100,Inventory - raw maize,58400000,41200000,,52100000
-1110,Inventory - finished goods,36900000,47300000,,44000000
-1200,Trade receivables,142600000,98400000,,112300000
-1210,Prepayments and deposits,9800000,8600000,,8900000
-1300,Cash at bank - BK,38700000,61300000,,57600000
-1310,Mobile money float,4200000,3100000,,3600000
-2000,Trade payables,-96300000,-89900000,,-93000000
-2010,VAT payable (RRA),-14600000,-11200000,,-12900000
-2020,PAYE and RSSB payable,-6100000,-5400000,,-5800000
-2030,Corporate income tax payable,-18700000,-16900000,,-22400000
-2040,Accrued expenses,-7900000,-6400000,,-7100000
-2100,Bank loan - long term,-240000000,-250000000,,-270000000
-3000,Share capital,-150000000,-150000000,,-150000000
-3100,Retained earnings brought forward,-218300000,-190000000,,-218300000`;
-const SAMPLE_SETTINGS = { company: "Acivaz Ltd", cur: "Sep 2026 YTD", cmp: "Sep 2025 YTD", bud: "Budget Sep 2026 YTD", opn: "Opening 1 Jan 2026", months: 9, unit: "m", currency: "RWF", flip: false, cmpOpen: false, policies: null };
+// The training company uses a single ledger. Rebuild the example in memory only.
+const DEMO_NAME="Inzozi Bakery Ltd (example)";
+let scopeVersion=0, demoDate="",sampleStamp="",inputTicket=0;
+function changeScope(){
+ scopeVersion++;inputTicket++;stTicket++;
+ if(ctl){ctl.abort();ctl=null;$("btn-claude").disabled=false;$("btn-stop").hidden=true;}
+ clearTimeout(fsT);clearTimeout(modelT);clearTimeout(renderGantt.t);
+ calcKey="";legacyQuick=false;for(const key of Object.keys(quickDrafts))delete quickDrafts[key];
+ adjF=adjEdit=audPrev=dtRefs=null;bpUndo={};modelScen="base";renderBplan.key=null;
+ grid=tbWorkbook=null;bkRestore=wsRestoreJ=null;bkF=null;$("bk-modal").hidden=true;
+ $("solo-box").hidden=true;$("colpick").hidden=true;$("tb-sheet-box").hidden=true;
+ for(const id of ["solo-name","solo-project","commentary","deck-for","paste","brand-foot","gl-next","hello-co","hello-name","calc-name","ws-new-name","ws-new-period"])$(id).value="";
+ for(const id of ["py-status","comm-status","col-status","st-msg","st-result"])$(id).textContent="";
+ for(const id of ["s-period","s-company"])$(id).removeAttribute("aria-invalid");
+ delete $("btn-usecols").dataset.replace;delete $("st-apply").dataset.arm;
+ $("hello").hidden=true;$("calc-naming").hidden=true;
+ $("only-unmapped").checked=false;
+ $("map").innerHTML="";$("bk-m-body").innerHTML="";$("bk-body").innerHTML="";
+ renderPack.lastKey=null;
+}
+const clientStoreKey=(kind,c=curClient())=>c?"acv:client:"+c.id+":"+kind:"acv:training:v2:"+kind;
+function migrateCompanyStorage(){
+ if(store.get("acv:company-keys-v2"))return;
+ let ok=true;
+ for(const c of WS.clients){
+  if(c.demoLedger||WS.clients.filter(x=>sameName(x.name,c.name)).length!==1||["acivaz ltd",DEMO_NAME.toLowerCase()].includes(c.name.trim().toLowerCase()))continue;
+  for(const kind of ["sg","bp","legal","map"]){
+   const old=(kind==="map"?"mpb:":"acv:")+kind+":"+c.name.trim().toLowerCase();
+   const target=kind==="map"?"acv:map:"+c.id:clientStoreKey(kind,c);
+   const v=store.get(old);
+   if(v==null||v.example||store.get(target)!=null)continue;
+   if(!store.set(target,v))ok=false;
+  }
+ }
+ if(ok)store.set("acv:company-keys-v2",true);
+}
+function demoBook(){
+ if(!BK)bkLoad();
+ let b=BK.books.find(x=>x.example===true&&!ownerOf(x));
+ if(!b){b=seedExample();BK.books.push(b);}
+ return ensureVatAccounts(b);
+}
+function exampleDate(b){
+ const end=b.txns.reduce((v,t)=>t.date>v?t.date:v,b.start);
+ return demoDate&&demoDate>=b.start?demoDate:end;
+}
+function exampleReport(b,d,reset){
+ const fs=fyStartFor(b,d),m=+d.slice(5,7),y=+d.slice(0,4);
+ const cur=tbAt(b,d),opn=tbAt(b,addDays(fs,-1),fs);
+ const old=reset?{}:S;
+ S={...blankSettings(DEMO_NAME),...old,company:DEMO_NAME,cur:niceISO(d)+" YTD",cmp:"Comparative",bud:"Budget",opn:"Opening "+niceISO(fs),months:monthsIn(fs,d),currency:b.currency,unit:"m",taxRate:bkCitPct(b),flip:false,cmpOpen:false,py:null,firstPeriod:false};
+ A=b.accounts.filter(a=>cur[a.code]||opn[a.code]).map(a=>({code:a.code,name:a.name,cat:a.cat,cur:cur[a.code]||0,opn:opn[a.code]||0,cmp:null,bud:null,src:"books"}));
+ demoDate=d;sampleStamp=JSON.stringify([b.id,b.changedAt,d,b.txns.length,b.fyStart,b.currency]);
+ isSample=true;compareTo="cmp";ADJ=[];RV=blankReview();
+ if(BP.key===clientStoreKey("bp",null)&&BP.data?.example){BP.data.text.summary="";BP.data.text.history="";}
+}
+function refreshExample(){
+ if(!isSample||!BK)return;
+ const b=demoBook(),d=BK.cur===b.id&&bkAsAt&&bkAsAt>=b.start?bkAsAt:exampleDate(b);
+ const stamp=JSON.stringify([b.id,b.changedAt,d,b.txns.length,b.fyStart,b.currency]);
+ if(sampleStamp===stamp)return;
+ exampleReport(b,d,false);$("commentary").value="";renderAll();
+}
+function scopedPack(){
+ if(isSample)return;
+ const c=curClient(),b=book();
+ return c&&!c.archived&&!c.demoLedger&&c.bookId===b.id&&!b.example;
+}
+
+const SAMPLE_SETTINGS={company:DEMO_NAME};
 
 /* ---------- Categories and mapping rules ---------- */
 // Closing components are distinct from trial balance categories. Prior data may only have a total.
@@ -2439,7 +2468,7 @@ let WS = { v: 1, clients: [], periods: [], cur: null }, ADJ = [], RV = null;
 const nowISO = () => new Date().toISOString();
 const wsId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const blankReview = () => ({ status: "draft", ticks: {}, history: [], versions: [] });
-const blankSettings = company => ({ ...SAMPLE_SETTINGS, company: company || "", cur: "This period", cmp: "Comparative", bud: "Budget", opn: "Opening balances", months: 12, unit: "m", currency: "RWF", flip: false, cmpOpen: false, firstPeriod: false, incDate: "", py: null, policies: null, model: null });
+const blankSettings = company => ({ company: company || "", cur: "This period", cmp: "Comparative", bud: "Budget", opn: "Opening balances", months: 12, unit: "m", currency: "RWF", flip: false, cmpOpen: false, firstPeriod: false, incDate: "", py: null, policies: null, model: null });
 function wsLoad() { const w = store.get(WS_KEY); WS = w && Array.isArray(w.clients) && Array.isArray(w.periods) ? w : { v: 1, clients: [], periods: [], cur: null }; }
 const wsSave = () => store.set(WS_KEY, WS);
 const pdKey = id => "acv:pd:" + id;
@@ -2449,8 +2478,8 @@ const clientOf = p => WS.clients.find(c => c.id === p.client) || null;
 const periodsOf = cid => WS.periods.filter(p => p.client === cid).sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
 const sameName = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 const legacyMapKey = () => "mpb:map:" + (S.company || "").trim().toLowerCase();
-const mapKey = () => curClient() ? "acv:map:" + curClient().id : legacyMapKey();
-const savedMap = () => store.get(mapKey()) || (curClient() ? store.get(legacyMapKey()) : null) || {};
+const mapKey=()=>curClient()?"acv:map:"+curClient().id:clientStoreKey("map");
+const savedMap = () => store.get(mapKey()) || {};
 const acctKey = a => (a.code || "") + "|" + String(a.name || "").toLowerCase();
 function autoMap(keepEdits) {
   const saved = savedMap();
@@ -2480,7 +2509,7 @@ function persist() {
 }
 function loadPeriodData(id) {
   const p = WS.periods.find(x => x.id === id); if (!p) return false;
-  const d = store.get(pdKey(id)) || {}, c = clientOf(p); if(c?.archived)return false;
+  const d = store.get(pdKey(id)) || {}, c = clientOf(p); if(!c||c.archived)return false; changeScope();
   S = { ...blankSettings(c ? c.name : ""), ...(d.S || {}) };
   if(c)S.company=c.name;
   A = Array.isArray(d.A) ? d.A.map(a => ({ opn: null, ...a })).map(a=>d.rv?.status==="final"?a:classifyOld(a)) : [];
@@ -2497,15 +2526,10 @@ function openPeriod(id, view) {
   show(view || (S.standalone ? "appraisal" : A.length ? (show.cur && !["home", "clients", "manual"].includes(show.cur) ? show.cur : "review") : "data"));
 }
 function loadSample() {
-  S = { ...SAMPLE_SETTINGS };
-  const rows = parseCSV(SAMPLE_CSV);
-  A = buildAccounts(rows.slice(1), { code: 0, name: 1, cur: 2, cmp: 3, bud: 4, opn: 5 });
-  autoMap(false);
-  isSample = true; compareTo = "cmp"; ADJ = []; RV = blankReview();
-  $("commentary").value = "";
+  changeScope();const b=demoBook();exampleReport(b,exampleDate(b),true);
 }
 function openSample(view) {
-  if (curPeriod()) persist();
+  if(curPeriod()&&!persist())return;
   loadSample(); WS.cur = null; wsSave(); renderAll();
   if (view) show(view); else renderNav();
 }
@@ -2514,7 +2538,7 @@ function newPeriodRec(cid, label, fromId) {
   const p = { id: wsId("p"), client: cid, label: String(label || "").trim() || "New period", created: nowISO(), updated: nowISO(), n: 0, nAdj: 0, status: "draft", nVer: 0 };
   let st = blankSettings(c.name);
   const from = fromId && store.get(pdKey(fromId));
-  if (from && from.S) {
+  if (from && from.S && WS.periods.some(p=>p.id===fromId&&p.client===cid)) {
     const f = from.S;
     st = { ...st, unit: f.unit, currency: f.currency, months: f.months, taxRate: f.taxRate, flip: f.flip, cmpOpen: f.cmpOpen, policies: f.policies ?? null };
     /* Disclosures roll forward as a starting point. Dates, approval, the audit report and dividends belong to the old period, so they are cleared. */
@@ -2546,11 +2570,11 @@ function ensureWorkingPeriod(name, label) {
 function periodForBooks(name, label, cid) {
   const c0 = curClient();
   if (c0 && (!cid||c0.id===cid) && sameName(c0.name, name) && sameName(curPeriod().label,label) && !S.statement && !S.standalone && !ADJ.length && RV.status==="draft" && !RV.versions?.length && (!A.length || A.every(a=>a.src==="books"))) return curPeriod();
-  if (curPeriod()) persist();
+  if(curPeriod()&&!persist())return null;
   let c=cid?WS.clients.find(x=>x.id===cid):WS.clients.find(x=>!x.archived&&sameName(x.name,name)),p;
   if (c) p = periodsOf(c.id).find(x => sameName(x.label,label) && !x.n && !x.nAdj && !x.nVer && !store.get(pdKey(x.id))?.S?.standalone) || newPeriodRec(c.id, label, (periodsOf(c.id)[0] || {}).id);
   else p = newClient(name, label);
-  wsSave(); loadPeriodData(p.id); wsSave();
+  if(!p||!wsSave()||!loadPeriodData(p.id)||!wsSave())return null;
   return p;
 }
 function wsInit() {
@@ -2753,7 +2777,7 @@ const FS_DISC = [
 /* Disclosures belong to a reporting period. A period moved from the older single-company layout reads the company's old disclosures until it saves its own. */
 const legacyFsKey = () => "acv:fs:" + String(S.company || "").trim().toLowerCase();
 const fsKeyFor = id => "acv:fs:p:" + id;
-const fsKey = () => curPeriod() ? fsKeyFor(curPeriod().id) : legacyFsKey();
+const fsKey=()=>curPeriod()?fsKeyFor(curPeriod().id):clientStoreKey("fs");
 function FSD() {
   const k = fsKey();
   if (FSD.key !== k || !FSD.data) { FSD.key = k; FSD.data = store.get(k) || (curPeriod() && curPeriod().migrated ? store.get(legacyFsKey()) : null) || { approvedOn: "", signers: "" }; }
@@ -2906,7 +2930,7 @@ const IDB = {
   clear() { return this.run("readwrite", st => st.clear()); }
 };
 const AUD_MEM = {};
-const audKey = () => curPeriod() ? "audit:p:" + curPeriod().id : "audit:" + String(S.company || "").trim().toLowerCase();
+const audKey=()=>curPeriod()?"audit:p:"+curPeriod().id:"audit:training:v2";
 const auditFileRec = async () => AUD_MEM[audKey()] || await IDB.get(audKey()) || (curPeriod() && curPeriod().migrated ? await IDB.get("audit:" + String(S.company || "").trim().toLowerCase()) : null);
 function loadScript(src) { return new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); }); }
 async function loadPdfLib() { if (!window.PDFLib) await loadScript("vendor/pdf-lib.min.js"); if (!window.PDFLib) throw new Error("pdf-lib did not load"); }
@@ -3006,7 +3030,7 @@ async function exportAuditDraft() {
 }
 document.addEventListener("change", async e => {
   if (e.target.id !== "fs-audit-upload") return;
-  const fl = [...e.target.files]; e.target.value = "";
+  const fl = [...e.target.files]; e.target.value = ""; const session=scopeVersion,target=audKey();
   if (!fl.length) return;
   const pdf = fl.find(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name)), imgs = fl.filter(f => /^image\/(png|jpeg)$/.test(f.type));
   const use = pdf ? [pdf] : imgs;
@@ -3019,9 +3043,10 @@ document.addEventListener("change", async e => {
     try { await loadPdfLib(); pages = (await PDFLib.PDFDocument.load(files[0].data, { ignoreEncryption: true })).getPageCount(); }
     catch (err) { toast("Acivaz couldn't read that PDF. Ask the auditor for a copy without a password, or attach photos of the pages."); return; }
   }
-  const rec = { files, pages, added: todayISO() };
-  try { await IDB.set(audKey(), rec); delete AUD_MEM[audKey()]; }
-  catch (err) { AUD_MEM[audKey()] = rec; toast("This browser can't keep the file after the page closes, so attach it again next time."); }
+  const rec = { files, pages, added: todayISO() }; if(session!==scopeVersion)return;
+  try { await IDB.set(target, rec); delete AUD_MEM[target]; }
+  catch (err) { AUD_MEM[target] = rec; toast("This browser can't keep the file after the page closes, so attach it again next time."); }
+  if(session!==scopeVersion)return;
   const d = FSD();
   d.auditFile = `${pdf ? pdf.name : files.length + " picture" + (files.length === 1 ? "" : "s")}, ${pages} page${pages === 1 ? "" : "s"}`;
   d.auditStatus = "audited"; store.set(FSD.key, FSD.data);
@@ -3032,7 +3057,7 @@ let audPrev = null;
 document.addEventListener("click", async e => {
   const t = e.target.closest("#btn-aud-remove,#btn-aud-draft,#btn-aud-undo,#btn-aud-pdf"); if (!t) return;
   const d = FSD(), ta = $("fs-d-auditDraft");
-  if (t.id === "btn-aud-remove") { await IDB.del(audKey()); delete AUD_MEM[audKey()]; d.auditFile = ""; store.set(FSD.key, FSD.data); renderPack(); toast("Auditor's report removed."); }
+  if (t.id === "btn-aud-remove") { const session=scopeVersion,target=audKey();await IDB.del(target);if(session!==scopeVersion)return; delete AUD_MEM[audKey()]; d.auditFile = ""; store.set(FSD.key, FSD.data); renderPack(); toast("Auditor's report removed."); }
   if (t.id === "btn-aud-draft") { audPrev = ta.value; ta.value = auditDraft(); d.auditDraft = ta.value; store.set(FSD.key, FSD.data); $("btn-aud-undo").hidden = !audPrev.trim(); toast("Draft written. Edit it here before you download it."); }
   if (t.id === "btn-aud-undo" && audPrev !== null) { ta.value = audPrev; d.auditDraft = audPrev; store.set(FSD.key, FSD.data); t.hidden = true; }
   if (t.id === "btn-aud-pdf") exportAuditDraft();
@@ -3270,7 +3295,7 @@ function renderResultsTable(cur, cmp, bud) {
   t.innerHTML = h + "</tbody>";
 }
 /* Report sign-off: who prepared and who approved, kept for each company on this device */
-const sgKey = () => "acv:sg:" + String(S.company || "").trim().toLowerCase();
+const sgKey=()=>clientStoreKey("sg");
 function SG() { const k = sgKey(); if (SG.key !== k || !SG.data) { SG.key = k; SG.data = store.get(k) || {}; } return SG.data; }
 const sgLine = (n, r) => [String(n || "").trim(), String(r || "").trim()].filter(Boolean).join(", ");
 function renderSignoff() {
@@ -3361,7 +3386,7 @@ function renderNotes(built, cmp) {
     h += `</div>`;
   }
   $("notes").innerHTML = h;
-  $("policies").addEventListener("input", e => { clearTimeout(polT); polT = setTimeout(() => { S.policies = e.target.value; persist(); }, 400); });
+  $("policies").addEventListener("input",e=>{S.policies=e.target.value;clearTimeout(polT);const session=scopeVersion;polT=setTimeout(()=>{if(session===scopeVersion)persist();},400);});
   $("btn-policies-reset").onclick = () => { S.policies = null; persist(); $("policies").value = defaultPolicies(); toast("Standard wording restored."); };
 }
 function renderChecks(cur, cf) {
@@ -3750,16 +3775,17 @@ function renderMapping() {
   A.forEach((a, i) => {
     if (only && a.cat) return;
     const src = !a.cat ? `<span class="chip bad">Needs a line</span>` : a.src === "books" ? `<span class="chip good">From your books</span>` : a.src === "edited" ? `<span class="chip plain">Your choice</span>` : a.src === "saved" ? `<span class="chip plain">Remembered</span>` : `<span class="chip good">Automatic</span>`;
-    h += `<tr class="${a.cat ? "" : "unmapped"}"><td class="code">${esc(a.code)}</td><td>${esc(a.name)}</td><td class="n">${amt(a.cur)}</td><td><select data-i="${i}" id="map-${i}" class="${a.cat ? "" : "unset"}" aria-label="Pack line for ${esc(a.name)}">${optHtml(a.cat)}</select></td><td>${src}</td></tr>`;
+    h += `<tr class="${a.cat ? "" : "unmapped"}"><td class="code">${esc(a.code)}</td><td>${esc(a.name)}</td><td class="n">${amt(a.cur)}</td><td><select ${isSample?"disabled":""} data-i="${i}" id="map-${i}" class="${a.cat ? "" : "unset"}" aria-label="Pack line for ${esc(a.name)}">${optHtml(a.cat)}</select></td><td>${src}</td></tr>`;
   });
   $("map").innerHTML = h + "</tbody>";
 }
 function renderSettings() {
+  const form=isSample?blankSettings(""):S;
   $("s-period").value = curPeriod() ? curPeriod().label : "";
-  $("s-company").value = S.company; $("s-cur").value = S.cur; $("s-cmp").value = S.cmp; $("s-bud").value = S.bud; $("s-opn").value = S.opn || "";
-  $("s-months").value = S.months; $("s-unit").value = S.unit; $("s-currency").value = S.currency; $("s-tax").value = S.taxRate ?? 28;
-  $("s-flip").checked = !!S.flip; $("s-cmpopen").checked = !!S.cmpOpen;
-  $("s-first").checked = !!S.firstPeriod; $("s-inc").value = S.incDate || ""; $("s-inc-wrap").hidden = !S.firstPeriod;
+  $("s-company").value = form.company; $("s-cur").value = form.cur; $("s-cmp").value = form.cmp; $("s-bud").value = form.bud; $("s-opn").value = form.opn || "";
+  $("s-months").value = form.months; $("s-unit").value = form.unit; $("s-currency").value = form.currency; $("s-tax").value = form.taxRate ?? 28;
+  $("s-flip").checked = !!form.flip; $("s-cmpopen").checked = !!form.cmpOpen;
+  $("s-first").checked = !!form.firstPeriod; $("s-inc").value = form.incDate || ""; $("s-inc-wrap").hidden = !form.firstPeriod;
   renderPY();
 }
 /* ---------- Last year's figures form ---------- */
@@ -3903,7 +3929,7 @@ function readLogo(file) {
 }
 /* Fit the logo inside a box, keeping its shape */
 const logoFit = (b, mw, mh) => { const k = Math.min(mw / b.w, mh / b.h); return { w: b.w * k, h: b.h * k }; };
-const commKey = () => curPeriod() ? "acv:comm:p:" + curPeriod().id : "mpb:comm:" + (S.company || "").toLowerCase() + "|" + (S.cur || "");
+const commKey=()=>curPeriod()?"acv:comm:p:"+curPeriod().id:"acv:training:v2:comm:"+demoDate;
 const commStored = () => store.get(commKey()) ?? (curPeriod() && curPeriod().migrated ? store.get("mpb:comm:" + (S.company || "").toLowerCase() + "|" + (S.cur || "")) : null);
 function basicDraft() {
   const { cur, cmp, bud, cf } = snapshot();
@@ -3980,15 +4006,15 @@ ${JSON.stringify(data, null, 1)}`;
 }
 async function draftWithClaude() {
   if (!sample) return;
-  ctl = new AbortController();
+  ctl = new AbortController(); const session=scopeVersion;
   const ta = $("commentary"), btn = $("btn-claude"), stop = $("btn-stop"), st = $("comm-status");
   const before = ta.value;
   btn.disabled = true; stop.hidden = false; st.textContent = "Claude is reading the figures…";
   try {
-    const { truncated } = await sample(claudePrompt(), { signal: ctl.signal, cache: false, onText: ({ text }) => { ta.value = text; st.textContent = "Writing…"; } });
-    store.set(commKey(), ta.value);
+    const { truncated } = await sample(claudePrompt(), { signal: ctl.signal, cache: false, onText: ({ text }) => { if(session!==scopeVersion)return;ta.value = text; st.textContent = "Writing…"; } });
+    if(session!==scopeVersion)return;    store.set(commKey(), ta.value);
     st.textContent = truncated ? "The draft was cut short. Edit it or try again." : "Draft ready. Check every figure and fill in the [reason to confirm] notes before sending.";
-  } catch (e) {
+  } catch (e) { if(session!==scopeVersion)return;
     const code = e && e.code;
     if (code === "cancelled") { if (!e.text) ta.value = before; st.textContent = "Stopped."; }
     else if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(code)) { ta.value = before; btn.hidden = true; st.textContent = "Claude drafting isn't available here. The basic draft still works."; }
@@ -3996,7 +4022,7 @@ async function draftWithClaude() {
     else if (code === "session_expired") { ta.value = before; st.textContent = "Please sign in to Claude again, then retry."; }
     else if (code === "refused") { ta.value = before; st.textContent = "Claude couldn't draft this. Use the basic draft instead."; }
     else { ta.value = (e && e.text) || before; st.textContent = "The draft was interrupted. Try again."; }
-  } finally { btn.disabled = false; stop.hidden = true; ctl = null; }
+  } finally { if(session!==scopeVersion)return; btn.disabled = false; stop.hidden = true; ctl = null; }
 }
 
 /* ---------- Financial model ---------- */
@@ -4053,7 +4079,7 @@ function modelDefaults() {
     scen: { down: { g: -10, gm: -2, dd: 15 }, up: { g: 5, gm: 1, dd: -5 } },
     val: { wacc: 18, tg: 5, mid: true, multLo: 4, multHi: 6 },
     fyStart: 1, season: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    loan: { amt: scale, rate: 16, months: 60, grace: 0, type: "annuity" },
+    loan: { amt: isSample?12e6:scale, rate: 16, months: 60, grace: 0, type: "annuity" },
     proj: { inv: scale, life: 7, cf1: A.length ? roundM(scale * 0.27) : 270000, growth: 5, salvage: A.length ? roundM(scale * 0.12) : 120000, rate: 18 }
   };
 }
@@ -4446,34 +4472,22 @@ const BP_SECS = BP_TEXT.map(x => ({ ...x, kind: "text" })).concat([
   { id: "milestones", t: "Milestones", kind: "milestones", hint: "What will happen, and when, if the plan is funded." }
 ]);
 BP_SECS.forEach((x, i) => { x.n = i + 1; const t = BP_TEXT.find(z => z.id === x.id); if (t) t.n = x.n; });
-const bpKey = () => "acv:bp:" + String(S.company || "").trim().toLowerCase();
+const bpKey=()=>clientStoreKey("bp");
 const bpBlank = () => ({ v: 1, text: Object.fromEntries(BP_TEXT.map(x => [x.id, ""]).concat([["history", ""]])), funding: { amount: 0, type: "loan", uses: [{ l: "", v: 0 }] }, risks: [], milestones: [] });
 function bpExample() {
   const b = bpBlank();
   Object.assign(b.text, {
-    business: "Acivaz Ltd is a private limited company that mills maize into flour and makes animal feed. It runs a mill in Bugesera District, Eastern Province. The company is owned by its two founders, with 60% and 40% of the shares. It now supplies more than 120 shops and two supermarket chains in Kigali and Bugesera, and its maize flour carries the Rwanda Standards Board S-mark.",
-    products: "We sell two product lines. Maize flour, in 1, 5, 10 and 25 kg bags, makes up about 72% of sales. Animal feed for poultry, pigs and dairy cattle, made partly from the bran left after milling, makes up the other 28%. Customers choose us for consistent quality, fortified flour and delivery within 48 hours. We plan to add a layers' mash for poultry farmers in 2027.",
-    market: "Our flour customers are shops, supermarkets, schools and hotels in Kigali and the Eastern Province. Our feed customers are small and medium livestock farmers. Demand for maize flour grows with the urban population and school feeding, and demand for feed grows as more farmers move to commercial poultry and dairy. No single customer takes more than 12% of sales.",
-    competition: "We compete with larger mills in Kigali, flour imported from Uganda and Tanzania, and small hammer mills selling unbranded flour. We do not try to be the cheapest. Our advantages are certified quality, a location close to the maize cooperatives of Bugesera, which keeps transport costs down, and the feed line, which turns milling by-products into a second source of profit.",
-    marketing: "We sell through four distributors in Kigali and our own sales team of three, who visit shops every week. Prices are set monthly from the maize price and sit about 3% above unbranded flour. To grow sales we will add two distributors in the Northern Province and run radio adverts in the feed season, at a cost of about RWF 18 million a year.",
-    operations: "We operate from a leased factory of 1,200 square metres in Bugesera. Our milling line can process 40 tonnes of maize a day, and we use about 65% of that on a single shift. We buy maize from six cooperatives under seasonal supply agreements and can store three months of stock. Every batch is tested for moisture and aflatoxin before milling.",
-    team: "The managing director has 15 years of experience in grain trading. The finance manager is a certified public accountant. The production manager trained in food technology and has run the mill since it opened. We employ 46 permanent staff and up to 20 casual workers at harvest. The board meets every quarter with an external adviser."
+    business:"Inzozi Bakery Ltd is a fictional bakery serving shops, hotels and schools in Kigali. The owners are considering a second oven to fill early morning orders.",
+    products:"We sell bread and pastries through a retail counter and wholesale deliveries. Orders from hotels and schools are invoiced separately.",
+    market:"The next delivery route will serve neighbourhood shops within a short drive of the bakery. We will test demand with advance orders before increasing production.",
+    competition:"Customers can buy from local bakeries and supermarkets. Our target is to deliver fresh bread before customers open for breakfast.",
+    marketing:"The sales team offers samples to shopkeepers, records advance orders and follows up on repeat purchases each week.",
+    operations:"We buy flour and packaging from local suppliers. A second oven would allow the team to bake wholesale orders while preparing pastries for the counter.",
+    team:"The production lead schedules shifts and checks quality. The manager approves purchases, reviews collections and reconciles sales to receipts."
   });
-  b.funding = { amount: 180e6, type: "loan", uses: [{ l: "A second milling line, installed", v: 120e6 }, { l: "Maize stock for the harvest season", v: 45e6 }, { l: "A delivery truck", v: 15e6 }] };
-  b.risks = [
-    { r: "Maize prices can rise sharply after a poor harvest.", m: "Buy under seasonal agreements with cooperatives and hold up to three months of stock." },
-    { r: "A new large mill could cut prices in Kigali.", m: "Compete on certified quality and delivery, and grow the feed line, where competition is weaker." },
-    { r: "Power cuts stop production.", m: "Run a standby generator and schedule milling at off-peak hours." },
-    { r: "Aflatoxin in maize would mean losing a batch and customers' trust.", m: "Test every batch before milling and reject maize above the limit." }
-  ];
-  b.milestones = [
-    { l: "Loan approved and second milling line ordered", s: "2027-01", e: "2027-03", o: "Managing Director" },
-    { l: "Second line installed and tested", s: "2027-03", e: "2027-06", o: "Production Manager" },
-    { l: "Second shift recruited and trained", s: "2027-05", e: "2027-07", o: "HR Officer" },
-    { l: "Layers' mash launched", s: "2027-07", e: "2027-09", o: "Sales Manager" },
-    { l: "Two Northern Province distributors signed", s: "2027-08", e: "2027-10", o: "Sales Manager" },
-    { l: "Sales above RWF 110 million a month", s: "2027-10", e: "2027-12", o: "Managing Director" }
-  ];
+  b.funding={amount:12e6,type:"loan",uses:[{l:"Oven and installation",v:8e6},{l:"Flour and packaging",v:3e6},{l:"Delivery equipment",v:1e6}]};
+  b.risks=[{r:"Flour prices may rise.",m:"Compare suppliers monthly and update wholesale quotes."},{r:"Unpaid invoices can delay purchases.",m:"Review overdue invoices weekly and agree customer credit limits."}];
+  b.milestones=[{l:"Obtain oven quotations",s:"2027-01",e:"2027-02",o:"Manager"},{l:"Install and test the oven",s:"2027-03",e:"2027-04",o:"Production lead"},{l:"Pilot the delivery route",s:"2027-04",e:"2027-06",o:"Sales lead"}];
   b.example = true;
   return b;
 }
@@ -4483,7 +4497,7 @@ function BP() {
   return BP.data;
 }
 let bpT = null, bpUndo = {};
-const bpSave = () => { clearTimeout(bpT); bpT = setTimeout(() => store.set(BP.key, BP.data), 400); };
+const bpSave=()=>store.set(BP.key,BP.data);
 const firstSentence = (t, min = 60) => { let out = ""; for (const x of String(t || "").trim().split(/(?<=[.!?])\s+/)) { if (/\[/.test(x)) break; out = (out ? out + " " : "") + x; if (out.length >= min) break; } return out; };
 const BP_TYPE = { loan: "a loan", equity: "an equity investment", grant: "a grant", mixed: "a mix of loan and equity" };
 function bpNums() {
@@ -4636,10 +4650,10 @@ function bpUsesHTML() {
 }
 function renderBplan(full) {
   const b = BP();
-  $("bp-example").hidden = !b.example;
+  $("bp-example").hidden = !isSample;
   if (b.example) {
     if (!b.text.summary) b.text.summary = bpDraftSummary();
-    if (!b.text.history) b.text.history = bpDraftHistory().replace(" [Add what drove these results.]", " Sales of both product lines grew, but maize and transport costs rose faster than selling prices, so the gross margin slipped slightly.");
+    if(!b.text.history)b.text.history=bpDraftHistory().replace(" [Add what drove these results.]"," Compare counter sales with invoiced orders and check outstanding collections.");
   }
   if (full || renderBplan.key !== BP.key) {
     renderBplan.key = BP.key;
@@ -4748,7 +4762,7 @@ $("view-model").addEventListener("click", e => {
   else if (act === "add-use") { b.funding.uses.push({ l: "", v: 0 }); $("bp-uses").innerHTML = bpUsesHTML(); }
   else if (act === "del-use") { b.funding.uses.splice(+a.dataset.i, 1); if (!b.funding.uses.length) b.funding.uses.push({ l: "", v: 0 }); $("bp-uses").innerHTML = bpUsesHTML(); }
   else return;
-  delete b.example; $("bp-example").hidden = true;
+  delete b.example; $("bp-example").hidden = !isSample;
   bpSave(); renderBplanToc(); renderBplanNumbers();
 });
 /* model inputs */
@@ -4957,12 +4971,12 @@ const gcConsent = () => store.get("acv:count");
 const gcQueue = [];
 let gcLoaded = false;
 function track(name) {
-  if (!GC_ELIGIBLE || gcConsent() === "no") return;
+  if (!GC_ELIGIBLE || gcConsent() !== "yes") return;
   const go = n => { try { window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} };
   if (gcConsent() === "yes" && window.goatcounter && window.goatcounter.count) go(name);
   else if (gcQueue.length < 50) gcQueue.push(name);
 }
-/* GoatCounter is loaded only after the user allows it; actions from this visit before that are sent then, never without permission */
+/* Only queue events observed after consent. */
 function gcLoad() {
   if (gcLoaded || !GC_ELIGIBLE || gcConsent() !== "yes") return;
   gcLoaded = true;
@@ -4994,10 +5008,10 @@ function maybeHello(reason) {
   if (typeof window.claude !== "undefined" || isSample || store.get("acv:hello")) return;
   if (!$("hello").hidden) return;
   if (!$("consent").hidden) $("consent").hidden = true; /* no choice saved, so it returns next visit */
-  setTimeout(() => { $("hello").hidden = false; track("hello-shown"); }, 1200);
+  const session=scopeVersion;setTimeout(() => {if(session!==scopeVersion)return; $("hello").hidden = false; track("hello-shown"); }, 1200);
 }
 function helloLink() {
-  const n = $("hello-name").value.trim(), c = $("hello-co").value.trim() || (isSample ? "" : S.company || "");
+  const n = $("hello-name").value.trim(), c = $("hello-co").value.trim();
   return `https://wa.me/250784551341?text=` + encodeURIComponent(`Hello, I'm trying Acivaz.${n ? "\nName: " + n : ""}${c ? "\nCompany or firm: " + c : ""}`);
 }
 const closeHello = v => { store.set("acv:hello", v); $("hello").hidden = true; };
@@ -5127,7 +5141,7 @@ function pdfGhost(doc, X, Y, Wd, Ht, title, cur, base, label) {
   doc.text(doc.splitTextToSize(plain(base ? `Blue: ${S.cur}. Dashed outline: ${label}. Green is better, red is worse.` : `${S.cur}.`), Wd), X, Y + Ht - 2.5);
   doc.setTextColor(0, 0, 0);
 }
-async function exportPDF(only) {
+async function exportPDF(only) { const exportScope=scopeVersion;
   syncReview();
   const draft = draftExport(only), rep = isRepExport(only);
   const want = k => !only || only === k;
@@ -5138,13 +5152,16 @@ async function exportPDF(only) {
   let aud = null, audImgs = [], audAt = 0;
   if ((!only || only === "fs") && FSD().auditStatus === "audited") {
     aud = await auditFileRec();
+  if(exportScope!==scopeVersion)return;
     if (aud && aud.files[0].type === "application/pdf") { try { await loadPdfLib(); } catch (err) { toast("The tool that adds the auditor's report didn't load. Check your connection and try again."); return; } }
     else if (aud) {
       const b64 = buf => { let t = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); };
       for (const f of aud.files) { try { const bm = await createImageBitmap(new Blob([f.data], { type: f.type })); audImgs.push({ url: `data:${f.type};base64,${b64(f.data)}`, fmt: f.type === "image/png" ? "PNG" : "JPEG", w: bm.width, h: bm.height }); } catch (err) {} }
     }
   }
+  if(exportScope!==scopeVersion)return;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
+  if(exportScope!==scopeVersion)return;
   const W = 210, M = 18, R = W - M;
   let y = 20;
   const plain = s => String(s ?? "").replace(/[−]/g, "-").replace(/[×]/g, "x").replace(/[…]/g, "...").replace(/[–—]/g, "-");
@@ -5650,7 +5667,9 @@ async function exportPDF(only) {
       blob = new Blob([await out.save()], { type: "application/pdf" });
     } catch (err) { toast("The auditor's report couldn't be added, so its pages are blank. Attach it again and retry."); }
   }
+  if(exportScope!==scopeVersion)return;
   if (!(await saveFile((only ? taskFileBase(only) : fileBase()) + (draft ? " - DRAFT" : "") + ".pdf", blob))) return;
+  if(exportScope!==scopeVersion)return;
   recordExport(only, "pdf");
   track(`download-pdf-${only || "pack"}`);
 }
@@ -5734,7 +5753,7 @@ function xlBook({ company, title, period, unit, fs = false, draft = false, statu
   }
   return { sheet, finish };
 }
-async function exportXLSX(only) {
+async function exportXLSX(only) { const exportScope=scopeVersion;
   syncReview();
   const draft = draftExport(only), rep = isRepExport(only);
   const want = k => !only || only === k || (only === "bplan" && k === "forecast");
@@ -5880,7 +5899,9 @@ async function exportXLSX(only) {
     if (want("appraisal")) X.sheet(pRows, "Project appraisal", [26, 16, 16, 16, 20], { desc: "Net present value, IRR and payback" });
   }
   const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
+  if(exportScope!==scopeVersion)return;
   if (!(await saveFile((only ? taskFileBase(only) : fileBase()) + (draft ? " - DRAFT" : "") + ".xlsx", new Blob([buf])))) return;
+  if(exportScope!==scopeVersion)return;
   recordExport(only, "xlsx");
   track(`download-xlsx-${only || "pack"}`);
 }
@@ -5899,18 +5920,18 @@ async function saveFile(filename, data) {
 }
 
 /* ---------- Loading user data ---------- */
-async function readFile(file) {
+async function readFile(file) { const ticket=++inputTicket;
   tbWorkbook=null; $("tb-sheet-box").hidden=true;
   const nm = file.name.toLowerCase();
   try {
     if (/\.(xlsx|xls)$/.test(nm)) {
       if (!window.XLSX) { toast("The Excel reader didn't load. Save the sheet as CSV and try again."); return; }
-      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); if(ticket!==inputTicket)return;
       tbWorkbook=wb; $("tb-sheet-box").hidden=wb.SheetNames.length<2;
       $("tb-sheet").innerHTML=wb.SheetNames.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join("");
       tbSheet();
     } else {
-      const rows = parseCSV(await file.text());
+      const rows = parseCSV(await file.text()); if(ticket!==inputTicket)return;
       if (!rows.length) { toast("That file has no rows."); return; }
       openColumnPicker(rows);
     }
@@ -5923,12 +5944,19 @@ function useColumns() {
   const cols = { code: v("col-code"), name: v("col-name"), cur: v("col-cur"), cmp: v("col-cmp"), bud: v("col-bud"), opn: v("col-opn"), curCr: v("col-cur-cr"), cmpCr: v("col-cmp-cr") };
   if (cols.cur < 0 || cols.name < 0) { $("col-status").textContent = "Choose the account name and this period's balance."; return; }
   if(!isSample && A.length && !$("btn-usecols").dataset.replace){$("btn-usecols").dataset.replace="1";$("col-status").textContent="This replaces the current figures. Existing adjustments and forecast assumptions will be retained. Check the period and click again to continue.";return;} delete $("btn-usecols").dataset.replace;
+  if(isSample){
+    const name=$("s-company").value.trim();
+    if(!name||sameName(name,DEMO_NAME)){$("s-company").focus();return toast("Enter your company name under Pack settings before importing.");}
+    if(WS.clients.some(c=>sameName(c.name,name)))return toast("Open or restore the existing company before importing.");
+  }
+  const original=S;
+  if(isSample)S=blankSettings($("s-company").value.trim());
   readSettingsForm();
-  const accts = buildAccounts(grid.body, cols);
-  if (!accts.length) { $("col-status").textContent = "No account rows with numbers were found in those columns."; return; }
+  if(isSample)S.flip=$("s-flip").checked;const accts = buildAccounts(grid.body, cols);
+  if (!accts.length) { S=original; $("col-status").textContent = "No account rows with numbers were found in those columns."; return; }
   const hdr = i => i >= 0 ? String(grid.header[i]).trim() : "";
   const real = i => i >= 0 && hdr(i) && !/^column \d+$/i.test(hdr(i));
-  if (isSample && S.company === SAMPLE_SETTINGS.company) S.company = "Your company";
+
   const drcr = i => /\b(debit|credit|dr|cr)\b/i.test(hdr(i));
   if (real(cols.cur) && !drcr(cols.cur)) S.cur = hdr(cols.cur);
   if (real(cols.cmp) && !drcr(cols.cmp)) S.cmp = hdr(cols.cmp);
@@ -5936,7 +5964,7 @@ function useColumns() {
   if (real(cols.opn)) S.opn = hdr(cols.opn);
   const wasSample = isSample;
   if(!curPeriod()&&WS.clients.some(c=>sameName(c.name,S.company)))return toast("Open or restore the existing company before importing.");
-  if (wasSample) { S.policies = null; S.model = null; }
+  if(wasSample){const py=pyRead();if(pyCompute(py).eqMismatch){S=original;return toast("Reconcile prior equity first.");}if(pyHas(py,PY_PL)||pyHas(py,PY_BS))S.py=py;S.flip=$("s-flip").checked;changeScope();}
   ensureWorkingPeriod(S.company, $("s-period").value.trim() || S.cur);
   if (wasSample && $("s-period").value.trim()) curPeriod().label = $("s-period").value.trim();
   A = accts; isSample = false; compareTo = "cmp";
@@ -6010,7 +6038,7 @@ function bkVatFreq(b) {
 const vatDue = to => isoOf(new Date(+to.slice(0, 4), +to.slice(5, 7), 15));
 const isSale = (b, t) => !t.opening && (t.kind === "invoice" || (t.kind === "moneyin" && (t.lines || []).some(l => { const a = acctOf(b, l.acct); return a && (a.cat === "rev" || a.cat === "oi"); })));
 function bkTaxChips(b) {
-  const out = [], d = todayISO(), fs = fyStartFor(b, d);
+  const out = [], d = b.example&&bkAsAt?bkAsAt:todayISO(), fs = fyStartFor(b, d);
   if (!b.vatReg) {
     const tm = bkTurnoverByMonth(b), from = addDays(d, -365).slice(0, 7), qs = {};
     let yr = 0;
@@ -6147,7 +6175,7 @@ function bkLoad() {
   let st = store.get(BK_KEY);
   if (!st || !Array.isArray(st.books) || !st.books.length) { const ex = seedExample(); st = { v: 1, cur: ex.id, books: [ex] }; }
   if (!st.books.some(b => b.id === st.cur)) st.cur = st.books[0].id;
-  BK = st; bkWrite();
+  BK=st;
 }
 const book = () => ensureVatAccounts(BK.books.find(b => b.id === BK.cur));
 function bkSave() { const b = book(); if (b) b.changedAt = new Date().toISOString(); bkWrite(); }
@@ -6337,7 +6365,7 @@ function vatSummary(b, from, to) {
 
 /* Example company: a fictional bakery, January to October 2026 */
 function seedExample() {
-  const b = newBook("Inzozi Bakery Ltd (example)", { start: "2026-01-01", fyStart: 1 });
+  const b=newBook(DEMO_NAME,{start:"2026-01-01",fyStart:1});
   b.example = true;
   let sd = 20261026;
   const rnd = () => { sd = (sd * 1664525 + 1013904223) % 4294967296; return sd / 4294967296; };
@@ -6426,12 +6454,12 @@ const asAtField = (label) => `<div class="fgrid" style="max-width:240px"><div><l
 function renderBooks() {
   if (!BK) bkLoad();
   const b = book();
-  if (!bkAsAt) bkAsAt = todayISO();
+  if(!bkAsAt)bkAsAt=b.example?exampleDate(b):todayISO();
   $("bk-example-note").hidden = !b.example;
   $("bk-title").textContent = b.name;
   $("brand-co").textContent = b.name;
   $("bk-sub").textContent = `Financial year starts ${MONTHS[b.fyStart - 1]} · books from ${niceISO(b.start)} · ${b.vatReg ? "VAT registered" : "Not registered for VAT"} · amounts in ${b.currency}`;
-  $("bk-company").innerHTML = '<option value="" '+(b.example?"selected":"")+'>Example books</option>'+WS.clients.filter(x=>!x.archived).map(x => `<option value="${esc(x.id)}" ${x.bookId===b.id?"selected":""}>${esc(x.name)}</option>`).join("");
+  $("bk-company").innerHTML = '<option value="" '+(b.example?"selected":"")+'>' +esc(DEMO_NAME) +'</option>'+WS.clients.filter(x=>!x.archived&&!x.demoLedger).map(x => `<option value="${esc(x.id)}" ${!b.example&&x===curClient()?"selected":""}>${esc(x.name)}</option>`).join("");
   const taxMode=["tax","vat","payroll"].includes(bkView);
   $("tab-"+(taxMode?"tax":"books")).setAttribute("aria-current","page");$("tab-"+(taxMode?"books":"tax")).removeAttribute("aria-current");
   document.querySelectorAll("#bk-nav [data-bk]").forEach(x=>{x.hidden=taxMode?!["tax","vat","payroll","history","setup","overview"].includes(x.dataset.bk):["vat","payroll"].includes(x.dataset.bk);if(x.dataset.bk==="overview")x.textContent=taxMode?"Back to Books":"Overview";});
@@ -6441,9 +6469,9 @@ function renderBooks() {
   chips.push(...bkTaxChips(b));
   if(b.needsSetup)chips.push('<button class="btn small" data-act="bk-tab" data-bk="setup">Confirm start date, currency and tax settings</button>');
   if (Math.abs(obe) >= 1) chips.push(`<span class="chip warn">Opening balances: ${rwf(Math.abs(obe))} still to explain <button class="linkish" type="button" data-act="bk-tab" data-bk="setup">Check</button></span>`);
-  if (b.example) chips.push(`<span class="chip plain">Example data</span>`);
-  else if (!b.lastBackup) chips.push(b.txns.length ? `<span class="chip warn">Not backed up yet <button class="linkish" type="button" data-act="backup">Back up now</button></span>` : `<span class="chip plain">No entries yet</span>`);
-  else if (b.changedAt && b.changedAt > b.lastBackup) chips.push(`<span class="chip warn">Changes since your backup on ${niceISO(b.lastBackup.slice(0, 10))} <button class="linkish" type="button" data-act="backup">Back up now</button></span>`);
+  if (b.example) chips.push(`<span class="chip plain">Example data · changes stay in the example</span>`);
+  else if (!b.lastBackup) chips.push(b.txns.length ? `<span class="chip warn">Not backed up yet <button class="linkish" type="button" data-act="backup">Back up all books</button></span>` : `<span class="chip plain">No entries yet</span>`);
+  else if (b.changedAt && b.changedAt > b.lastBackup) chips.push(`<span class="chip warn">Changes since your backup on ${niceISO(b.lastBackup.slice(0, 10))} <button class="linkish" type="button" data-act="backup">Back up all books</button></span>`);
   else chips.push(`<span class="chip good">Backed up ${niceISO(b.lastBackup.slice(0, 10))}</span>`);
   $("bk-checks").innerHTML = chips.join("");
   const views = { tax:taxDashboard,payroll:payrollView,history:auditView,overview: bkOverview, dashboard: bkDashboard, sales: x => bkDocs(x, "invoice"), purchases: x => bkDocs(x, "bill"), bank: bkBankView, journal: bkJournal, vat: bkVatView, reports: bkReports, setup: bkSetup };
@@ -6721,7 +6749,7 @@ function bkJournal(b) {
   return h + `</div>`;
 }
 function bkVatPeriod(kind) {
-  const t = new Date(); let f, e;
+  const t = isSample&&bkAsAt?parseISO(bkAsAt):new Date(); let f, e;
   if (kind === "this") { f = new Date(t.getFullYear(), t.getMonth(), 1); e = new Date(t.getFullYear(), t.getMonth() + 1, 0); }
   else if (kind === "last") { f = new Date(t.getFullYear(), t.getMonth() - 1, 1); e = new Date(t.getFullYear(), t.getMonth(), 0); }
   else if (kind === "quarter") { const q = Math.floor(t.getMonth() / 3); f = new Date(t.getFullYear(), q * 3 - 3, 1); e = new Date(t.getFullYear(), q * 3, 0); }
@@ -6873,7 +6901,7 @@ function bkSetup(b) {
 function defaultVat(b, code) { if (!b.vatReg) return "N"; const a = acctOf(b, code); return a && ["rev", "cos", "selling", "admin", "nca", "inv"].includes(a.cat) ? "S" : "N"; }
 const blankLine = (b, kind) => ["journal", "opening"].includes(kind) ? { acct: "", desc: "", dr: "", cr: "" } : { acct: "", desc: "", amt: "", vat: b.vatReg && (kind === "invoice" || kind === "bill") ? "S" : "N" };
 function openForm(kind, init = {}) {
-  const b = book(), t0 = todayISO(), d0 = t0 < b.start ? b.start : t0;
+  const b = book(), t0 = b.example&&bkAsAt?bkAsAt:todayISO(), d0 = t0 < b.start ? b.start : t0;
   const F = Object.assign({ kind, date: d0, ref: "", contact: "", due: addDays(d0, 30), bank: (bankAccts(b)[0] || {}).code || "", incl: false, memo: "", lines: [], amount: "", inv: "", from: "", to: "", opening: false, ebm: "" }, JSON.parse(JSON.stringify(init)));
   F.kind = kind;
   if (kind === "invoice" && !F.id && !F.ref && !F.opening) F.ref = b.invPrefix + pad4(b.nextInv);
@@ -6966,7 +6994,7 @@ function saveForm() {
   const b = book(), F = bkF, k = F.kind, err = m => { $("bk-m-status").textContent = m; return false; }, num = v => Math.round(toNum(v) || 0);
   if (k === "company") {
     const name = String(F.name || "").trim();
-    if (!name) return err("Give the company a name.");
+    if (!name) return err("Give the company a name."); if(sameName(name,DEMO_NAME))return err("Use your own company name.");
     if (!isISO(F.start)) return err("Choose the date the books start.");
     const nb = newBook(name, { fyStart: +F.fyStart || 1, start: F.start, vatReg: !!F.vatReg, sector: F.sector || "general" });
     if(WS.clients.some(c=>sameName(c.name,name))||BK.books.some(x=>sameName(x.name,name)))return err("Company already exists. Open or restore it in Companies & projects.");
@@ -7067,13 +7095,13 @@ function bkAddAccount() {
 async function bkBackup() {
   const now = new Date().toISOString(), snap = JSON.parse(JSON.stringify(BK));
   snap.books.forEach(x => { x.lastBackup = now; });
-  const ok = await saveFile(`Acivaz books backup ${todayISO()}.json`, JSON.stringify({ app: "Acivaz", kind: "books-backup", v: 1, exported: now, store: snap }));
-  if (ok) { BK.books.forEach(x => { x.lastBackup = now; }); bkWrite(); renderBooks(); }
+  const ok = await saveFile(`Acivaz all companies books backup ${todayISO()}.json`, JSON.stringify({ app: "Acivaz", kind: "books-backup", v: 1, exported: now, store: snap }));
+  if (ok) { BK.books.forEach(x => { x.lastBackup = now; }); bkWrite(); if(show.cur==="books")renderBooks(); }
 }
 async function bkExportXLSX() {
   if (!window.XLSX) { toast("The Excel tool didn't load. Check your connection and reload."); return; }
   const b = book(), d = bkAsAt || todayISO(), bal = tbAt(b, d);
-  const X = xlBook({ company: b.name.replace(/\s*\(example\)\s*$/i, ""), title: "Books", period: `To ${niceISO(d)}`, unit: `Amounts in ${b.currency}` });
+  const X = xlBook({ company: b.name, title: "Books", period: `To ${niceISO(d)}`, unit: `Amounts in ${b.currency}` });
   const add = (rows, name, w, opt) => X.sheet(rows, name, w, opt);
   const tb = [["Code", "Account", "Debit", "Credit"]];
   let dr = 0, cr = 0;
@@ -7102,16 +7130,21 @@ async function bkExportXLSX() {
 }
 function sendBooksToPack() {
   const b = book(), d = bkAsAt || todayISO(), fs = fyStartFor(b, d), y = +d.slice(0, 4), m = +d.slice(5, 7);
+  if(b.example){
+    if(d<b.start)return toast("Choose a reporting date on or after the start of the example books.");
+    if(!isSample)return toast("Open the example first.");exampleReport(b,d,false);renderAll();show("pack");return;
+  }
+  if(!scopedPack())return toast("Check the company link in Companies & projects.");
   const d1 = isoOf(new Date(y - 1, m - 1, Math.min(+d.slice(8, 10), new Date(y - 1, m, 0).getDate())));
   const cur = tbAt(b, d), cmp = b.txns.some(t => t.date <= d1) ? tbAt(b, d1) : null, opn = b.txns.some(t => t.date < fs) ? tbAt(b, addDays(fs, -1), fs) : null;
   const months = (y - +fs.slice(0, 4)) * 12 + (m - +fs.slice(5, 7)) + 1;
   const rows = b.accounts.filter(a => [cur, cmp, opn].some(x => x && Math.abs(x[a.code] || 0) >= 1)).map(a => ({ code: a.code, name: a.name, cur: cur[a.code] || 0, cmp: cmp ? cmp[a.code] || 0 : null, bud: null, opn: opn ? opn[a.code] || 0 : null, cat: a.cat, src: "books" }));
   if (!rows.length) { toast("There are no entries to build a pack from yet."); return; }
   const rev = -sumWhere(b, cur, a => a.cat === "rev");
-  const keepPdf=S?.pdfModel,coName=b.name; if(b.example&&WS.clients.some(c=>sameName(c.name,b.name)&&(!c.demoLedger||c.archived)))return toast("Restore or rename the matching company before using the example.");
-  periodForBooks(coName, `${MONTHS[m - 1]} ${y} YTD`,ownerOf(b)?.id); if(b.example&&curClient())curClient().demoLedger=true;
+  const keepPdf=S?.pdfModel,coName=b.name;
+  if(!periodForBooks(coName,`${MONTHS[m-1]} ${y} YTD`,ownerOf(b).id))return;
   A = rows;
-  S = { ...SAMPLE_SETTINGS, company: coName, cur: `${MONTHS[m - 1]} ${y} YTD`, cmp: `${MONTHS[m - 1]} ${y - 1} YTD`, bud: "Budget", opn: `Opening ${niceISO(fs)}`, months: Math.min(12, Math.max(1, months)), unit: Math.abs(rev) >= 2e7 ? "m" : "k", currency: b.currency, flip: false, cmpOpen: false, policies: null, model: null, pdfModel: keepPdf, taxRate: bkCitPct(b) };
+  S = { ...blankSettings(coName), company: coName, cur: `${MONTHS[m - 1]} ${y} YTD`, cmp: `${MONTHS[m - 1]} ${y - 1} YTD`, bud: "Budget", opn: `Opening ${niceISO(fs)}`, months: Math.min(12, Math.max(1, months)), unit: Math.abs(rev) >= 2e7 ? "m" : "k", currency: b.currency, flip: false, cmpOpen: false, policies: null, model: null, pdfModel: keepPdf, taxRate: bkCitPct(b) };
   isSample = false; compareTo = "cmp"; $("commentary").value = "";
   applyAdjustments(); reviewLog("Figures sent from Books", `To ${niceISO(d)}`);
   persist(); renderAll(); show(A.some(a => !a.cat) ? "map" : "adjust");
@@ -7164,7 +7197,7 @@ $("view-books").addEventListener("click", e => {
   }
   else if (act === "to-pack") sendBooksToPack();
   else if (act === "xlsx") bkExportXLSX();
-  else if (act === "backup") bkBackup();
+  else if (act === "backup") {if(armed(a,"Confirm backup of all companies"))bkBackup();}
   else if (act === "save-settings") bkSaveSettings();
   else if (act === "add-acct") bkAddAccount();
   else if (act === "add-sector") {
@@ -7174,13 +7207,13 @@ $("view-books").addEventListener("click", e => {
     toast(n ? `${n} account${n === 1 ? "" : "s"} for ${sx.l.toLowerCase()} added.` : `${b.name} already has every account for ${sx.l.toLowerCase()}.`);
   }
   else if (act === "del-acct") { b.accounts = b.accounts.filter(x => x.code !== a.dataset.code); bkSave(); renderBooks(); toast("Account deleted."); }
-  else if (act === "restore-yes") { BK = bkRestore.store; bkRestore = null; if (!BK.books.some(x => x.id === BK.cur)) BK.cur = BK.books[0].id; bkWrite(); bkView = "overview"; bkBank = null; bkLedger = null; show("clients"); toast("Books restored from the backup."); }
+  else if (act === "restore-yes") { BK = bkRestore.store; bkRestore = null; if (!BK.books.some(x => x.id === BK.cur)) BK.cur = BK.books[0].id; bkWrite();sampleStamp="";demoDate="";bkAsAt=null; bkView = "overview"; bkBank = null; bkLedger = null; show("clients"); toast("Books restored from the backup."); }
   else if (act === "restore-no") { bkRestore = null; renderBooks(); }
 });
 $("view-books").addEventListener("change", e => {
   const el = e.target, b = book();
   if(el.id==="bk-company"){if(!el.value)openSample(["tax","vat","payroll"].includes(bkView)?"tax":"books");else selectRegistered(WS.clients.find(c=>c.id===el.value),true);}
-  else if (el.id === "bk-asat") { if (isISO(el.value)) { bkAsAt = el.value; renderBooks(); } }
+  else if (el.id === "bk-asat") { if (isISO(el.value)) { bkAsAt = el.value;if(b.example)bkVat=null; renderBooks(); } }
   else if (el.dataset.recon) { if (el.checked) b.recon[el.dataset.recon] = true; else delete b.recon[el.dataset.recon]; bkSave(); renderBooks(); }
   else if (el.id === "bk-rec-date") { if (isISO(el.value)) { bkReconDate = el.value; renderBooks(); } }
   else if (el.id === "bk-rec-bal") { bkReconBal = el.value; renderBooks(); }
@@ -7191,11 +7224,11 @@ $("view-books").addEventListener("change", e => {
   else if (el.dataset.acctCat !== undefined) { const ac = acctOf(b, el.dataset.acctCat); if (ac) { ac.cat = el.value; bkSave(); toast("Pack line changed."); } }
 });
 $("bk-restore-file").addEventListener("change", async e => {
-  const f = e.target.files && e.target.files[0];
+  const f = e.target.files && e.target.files[0]; const session=scopeVersion;
   e.target.value = "";
   if (!f) return;
   try {
-    const text = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsText(f); });
+    const text = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsText(f); }); if(session!==scopeVersion)return; if(show.cur!=="books")return;
     const j = JSON.parse(text);
     if (!j || j.kind !== "books-backup" || !j.store || !Array.isArray(j.store.books) || !j.store.books.length || !j.store.books.every(x => Array.isArray(x.accounts) && Array.isArray(x.txns))) throw new Error("not a backup");
     bkRestore = j; bkView = "setup"; renderBooks(); window.scrollTo({ top: 0 });
@@ -7241,7 +7274,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bk-mod
 
 /* ---------- Legal: company secretarial papers, registers, the lawyer's letter and the compliance calendar ----------
    Drafts for review by the company secretary or a lawyer, built on Law N° 007/2021 governing companies. Kept for each company on this device. */
-const lgKey = () => "acv:legal:" + String(S.company || "").trim().toLowerCase();
+const lgKey=()=>clientStoreKey("legal");
 const lgBlank = () => ({
   co: { code: "", office: "", incorporated: "", shares: "", nominal: "", cls: "Ordinary", secretary: "", lastAgm: "" },
   dirs: [], holders: [], bos: [], ints: [],
@@ -7251,11 +7284,11 @@ const lgBlank = () => ({
 });
 function lgExample() {
   const L = lgBlank();
-  L.co = { code: "100000000", office: "KG 7 Ave, Kacyiru, Kigali", incorporated: "2018-03-12", shares: "10000", nominal: "10000", cls: "Ordinary", secretary: "Alice Uwera", lastAgm: "2026-05-20" };
+  L.co = { code: "100000000", office: "KG 7 Ave, Kacyiru, Kigali", incorporated: "2018-03-12", shares: "10000", nominal: "1000", cls: "Ordinary", secretary: "Alice Uwera", lastAgm: "2026-05-20" };
   L.dirs = [{ name: "Grace Mukamana", role: "Chair", nat: "Rwandan", addr: "Kimihurura, Kigali", from: "2018-03-12", to: "" }, { name: "Eric Habimana", role: "Managing Director", nat: "Rwandan", addr: "Kicukiro, Kigali", from: "2018-03-12", to: "" }];
   L.holders = [{ name: "Eric Habimana", addr: "Kicukiro, Kigali", nat: "Rwandan", shares: "6000", cls: "Ordinary", from: "2018-03-12" }, { name: "Grace Mukamana", addr: "Kimihurura, Kigali", nat: "Rwandan", shares: "3000", cls: "Ordinary", from: "2018-03-12" }, { name: "Kigali Seed Partners Ltd", addr: "Nyarugenge, Kigali", nat: "Rwanda (company)", shares: "1000", cls: "Ordinary", from: "2023-07-01" }];
   L.bos = [{ name: "Eric Habimana", addr: "Kicukiro, Kigali", nat: "Rwandan", dob: "1984-02-10", how: "Holds 60% of the shares directly", since: "2018-03-12" }, { name: "Grace Mukamana", addr: "Kimihurura, Kigali", nat: "Rwandan", dob: "1987-09-23", how: "Holds 30% of the shares directly", since: "2018-03-12" }];
-  L.ints = [{ dir: "Eric Habimana", what: "Purchase of maize from Habimana Farms Ltd", nature: "Owns Habimana Farms Ltd", value: "12000000", date: "2026-02-03" }];
+  L.ints = [{ dir: "Eric Habimana", what: "Purchase of flour from Habimana Mills Ltd", nature: "Owns Habimana Mills Ltd", value: "12000000", date: "2026-02-03" }];
   L.board.place = "the registered office"; L.board.chair = "Grace Mukamana"; L.board.present = ["Grace Mukamana", "Eric Habimana"]; L.board.attending = "Alice Uwera (company secretary)";
   L.sh.place = "the registered office";
   L.law = { firm: "Example Advocates", lawyer: "Me Jean Bosco Nkurunziza", address: "KN 3 Rd, Kigali", date: "", reply: "", items: [{ what: "Claim by a former distributor for breach of contract", amount: "8500000", like: "possible", note: "Hearing set for early 2027" }] };
@@ -7934,7 +7967,7 @@ function renderReview() {
   syncReview();
   const p = curPeriod(), c = curClient(), st = effStatus(), t = (RV && RV.ticks) || {};
   $("rv-title").textContent = p ? "Review · " + p.label : "Review";
-  $("rv-sub").textContent = p ? `${c.name} · ${A.length} ${S.statement?"statement lines":"accounts"} · ${ADJ.length} adjustment${ADJ.length === 1 ? "" : "s"}` : "Example data";
+  $("rv-sub").textContent = p ? `${c.name} · ${A.length} ${S.statement?"statement lines":"accounts"} · ${ADJ.length} adjustment${ADJ.length === 1 ? "" : "s"}` : DEMO_NAME;
   $("rv-badge").innerHTML = rsChip(st, true);
   $("rv-note-sample").hidden = !isSample;
   const { auto, manual } = reviewChecks(), lock = isSample || st === "final";
@@ -8259,14 +8292,18 @@ function deckBuild(kind) {
   }
   return pptx;
 }
-async function exportDeck(kind) {
+async function exportDeck(kind) { const exportScope=scopeVersion;
   if (!A.length) { toast("Load a trial balance first."); return; }
   try { await loadPptx(); } catch (err) { toast("The PowerPoint tool didn't load. Check your connection and reload."); return; }
+  if(exportScope!==scopeVersion)return;
   let blob;
   try { blob = await deckBuild(kind).write({ outputType: "blob" }); }
   catch (err) { console.error(err); toast("The presentation couldn't be built: " + (err && err.message ? err.message : "unknown error")); return; }
+  if(exportScope!==scopeVersion)return;
   const name = `${(S.company || "Company").replace(/[^\w\- ]+/g, "").trim()} - ${kind === "pitch" ? "Pitchbook" : "Management presentation"} - ${String(S.cur).replace(/[^\w\- ]+/g, "").trim()}.pptx`;
+  if(exportScope!==scopeVersion)return;
   if (!(await saveFile(name, blob))) return;
+  if(exportScope!==scopeVersion)return;
   track(`download-pptx-${kind}`);
 }
 
@@ -8287,7 +8324,7 @@ function renderExport() {
   syncReview();
   const p = curPeriod(), c = curClient(), st = effStatus();
   $("ex-title").textContent = p ? "Export · " + p.label : "Export";
-  $("ex-sub").textContent = p ? `${c.name} · PDF and Excel, prepared in this browser` : "Example data";
+  $("ex-sub").textContent = p ? `${c.name} · PDF and Excel, prepared in this browser` : DEMO_NAME;
   $("ex-status").innerHTML = st === "final"
     ? `<div class="notice good"><span><strong>Finalised</strong> ${esc(niceStamp(RV.finalAt))}${RV.finalBy ? " by " + esc(RV.finalBy) : ""}. Downloads are recorded as final versions.</span></div>`
     : `<div class="notice warn"><span><strong>${esc(RS_TEXT[st])}.</strong> This period is not finalised yet. Downloads are recorded with this status in the list of versions below.</span>${isSample ? "" : `<button class="linkish" type="button" data-view="review">Go to Review</button>`}</div>`;
@@ -8301,7 +8338,7 @@ document.addEventListener("click", e => {
   if (fmt === "pdf") exportPDF(only); else exportXLSX(only);
 });
 document.addEventListener("click", e => { const d = e.target.closest("[data-deck]"); if (d) exportDeck(d.dataset.deck); });
-$("deck-for").addEventListener("input", e => { S.deckFor = e.target.value; clearTimeout(window.deckT); window.deckT = setTimeout(persist, 400); });
+$("deck-for").addEventListener("input",e=>{S.deckFor=e.target.value;persist();});
 
 /* ---------- Adjust ---------- */
 let adjF = null, adjEdit = null;
@@ -8438,18 +8475,18 @@ function renderClients() {
   registerBooks();const cards = WS.clients.filter(c=>!c.archived).sort((a, b) => a.name.localeCompare(b.name)).map(c => {
     const ps = periodsOf(c.id), latest = ps[0];
     const rows = ps.map(p => { const isCur = cp && p.id === cp.id, st = isCur ? effStatus() : p.status || "draft"; return `<tr class="${isCur ? "is-cur" : ""}"><td><b>${esc(p.label)}</b>${isCur ? ` <span class="muted">· open</span>` : ""}</td><td>${rsChip(st)}</td><td class="n">${isCur ? A.length : p.n || 0}</td><td class="n">${isCur ? ADJ.length : p.nAdj || 0}</td><td class="n">${isCur ? (RV.versions || []).length : p.nVer || 0}</td><td style="white-space:nowrap">${esc(niceStamp(p.updated))}</td><td><div class="acts"><button class="btn small primary" type="button" data-ws="open" data-p="${p.id}">${isCur ? "Continue" : "Open"}</button><button class="btn small" type="button" data-ws="del-period" data-p="${p.id}">Delete</button></div></td></tr>`; }).join("");
-    return `<div class="panel ws-client"><div class="panel-head"><h3>${esc(c.name)} ${c.bookId&&!linkedBook(c)?" · Ledger missing, restore backup or relink below":""}<span class="muted" style="font-family:var(--font-body);font-size:13px;font-weight:500">${ps.length} period${ps.length === 1 ? "" : "s"}</span></h3><div class="actions"><button class="btn small" type="button" data-ws="np-toggle" data-c="${c.id}">New period</button><button class="btn small" type="button" data-ws="del-client" data-c="${c.id}">Archive company</button><button class="btn small" data-ws="open-ledger" data-c="${c.id}">Books</button><details><summary>Rename</summary><input aria-label="Company name" id="rename-${c.id}" value="${esc(c.name)}"><button class="btn small" data-ws="rename-company" data-c="${c.id}">Save name</button></details></div></div>
+    return `<div class="panel ws-client"><div class="panel-head"><h3>${esc(c.name)} ${c.demoLedger?" · Saved example snapshot":""} ${c.bookId&&!linkedBook(c)?" · Ledger missing, restore backup or relink below":""}<span class="muted" style="font-family:var(--font-body);font-size:13px;font-weight:500">${ps.length} period${ps.length === 1 ? "" : "s"}</span></h3><div class="actions"><button class="btn small" type="button" data-ws="np-toggle" data-c="${c.id}">New period</button><button class="btn small" type="button" data-ws="del-client" data-c="${c.id}">Archive company</button><button class="btn small" data-ws="open-ledger" data-c="${c.id}">Books</button><details><summary>Rename</summary><input aria-label="Company name" id="rename-${c.id}" value="${esc(c.name)}"><button class="btn small" data-ws="rename-company" data-c="${c.id}">Save name</button></details></div></div>
       <div class="ws-np" id="np-${c.id}" hidden><label>Period name<input type="text" id="np-label-${c.id}" placeholder="For example: Year ended 31 December 2027"></label>${latest ? `<label class="check" style="flex:0 1 auto;flex-direction:row;color:var(--ink)"><input type="checkbox" id="np-roll-${c.id}" checked><span>Roll forward settings and disclosures from ${esc(latest.label)}</span></label>` : ""}<button class="btn small primary" type="button" data-ws="np-create" data-c="${c.id}">Create period</button></div>
       ${ps.length ? `<div class="table-box"><table class="ws-table"><thead><tr><th>Reporting period</th><th>Status</th><th class="n">Accounts</th><th class="n">Adjustments</th><th class="n">Downloads</th><th>Last saved</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="help">No periods yet.</p>`}</div>`;
   });
   $("ws-list").innerHTML = (cards.length ? cards.join("") : `<div class="panel"><p class="help" style="margin:0">No active companies. Add a company, link existing books or restore an archived company.</p></div>`) +
-    `<div class="panel"><div class="panel-head"><h3>Example: ${esc(SAMPLE_SETTINGS.company)}</h3><span class="sub">A fictional maize and feed processor, to see every step before you load real figures</span></div><div class="actions"><button class="btn small" type="button" data-ws="sample">${isSample ? "Continue with the example" : "Open the example"}</button></div></div>`;
+    `<div class="panel"><div class="panel-head"><h3>Example: ${esc(SAMPLE_SETTINGS.company)}</h3><span class="sub">One fictional bakery across Books, tax, reporting and forecasts</span></div><div class="actions"><button class="btn small" type="button" data-ws="sample">${isSample ? "Continue with the example" : "Open the example"}</button></div></div>`;
   $("ws-list").innerHTML+=registerPanel();
   renderRestorePanel();
 }
 function deletePeriodData(id) {
-  for (const k of [pdKey(id), fsKeyFor(id), "acv:comm:p:" + id]) store.del(k);
-  IDB.del("audit:p:" + id);
+  for (const k of [pdKey(id), fsKeyFor(id), "acv:comm:p:"+id,"acv:next:p:"+id]) store.del(k);
+  IDB.del("audit:p:" + id); delete AUD_MEM["audit:p:"+id];
   WS.periods = WS.periods.filter(p => p.id !== id);
 }
 function armed(b, label) {
@@ -8467,7 +8504,7 @@ document.addEventListener("click", async e => {
   else if (act === "sample") { closeMenus(); openSample("pack"); toast("Example data opened. Your clients are unchanged."); }
   else if (act === "create-client") {
     const n = $("ws-new-name").value.trim(), l = $("ws-new-period").value.trim();
-    if (!n) { toast("Enter the client's name."); $("ws-new-name").focus(); return; }
+    if(sameName(n,DEMO_NAME))return toast("Choose a different name from the training company.");if (!n) { toast("Enter the client's name."); $("ws-new-name").focus(); return; }
     if (WS.clients.some(c => sameName(c.name, n))) { toast("There is already a client with that name. Open it or restore it from Archived companies."); return; }
     const p = newClient(n, l || "First period");
     $("ws-new-name").value = ""; $("ws-new-period").value = "";
@@ -8498,9 +8535,9 @@ document.addEventListener("click", async e => {
 /* ---------- Navigation: Clients → Period → Import → Map → Adjust → Review → Export ---------- */
 function renderNav() {
   const p = curPeriod(), c = curClient(), st = effStatus();
-  $("brand-co").textContent = show.cur==="books"&&BK?.books.some(x=>x.id===BK.cur)?book().name:isSample ? "Example data" : c ? c.name : "No client open";
+  $("brand-co").textContent=isSample?DEMO_NAME:c?c.name:"No client open";
   $("hdr-status").innerHTML = p ? rsChip(st) : "";
-  $("period-tab").textContent = isSample&&show.cur==="books"?"Example books":isSample ? SAMPLE_SETTINGS.company : p ? p.label : "Choose a client";
+  $("period-tab").textContent=isSample?(show.cur==="books"?"Example books":S.cur):p?p.label:"Choose a client";
   const items = [];
   if (c) {
     for (const x of periodsOf(c.id)) { const on = x.id === p.id; items.push(`<button class="tab-item" type="button" data-period="${x.id}"${on ? ' aria-current="true"' : ""}><span class="step">${on ? "●" : "·"}</span><span><b>${esc(x.label)}</b><small>${RS_TEXT[on ? st : x.status || "draft"]} · ${on ? A.length : x.n || 0} accounts · saved ${esc(niceStamp(x.updated))}</small></span></button>`); }
@@ -8715,6 +8752,7 @@ function stSave(){
  if(stPrev()&&months!==12) return error("Only use a prior closing year for a full-year comparison.");
  if(sets.some(x=>x.error)) return error("Complete and balance the statements before saving.");
  const target=$("st-target").value;
+ if(sameName(name,DEMO_NAME))return error("Use your own company name.");
  const matches=WS.clients.filter(x=>sameName(x.name,name)); if(matches.some(x=>x.archived))return error("Restore the archived company first.");
  if(matches.length>1&&!sameName(curClient()?.name,name))return error("Open the correct client in Clients before saving.");
  if(curPeriod()&&!persist()) return error("Back up your current period before continuing. Storage is unavailable.");
@@ -8795,8 +8833,8 @@ function stUpdate(){
 function stStandalone(){
  const name=$("solo-name").value.trim(), label=$("solo-project").value.trim(), currency=$("solo-cur").value.trim().toUpperCase();
  if(!name||!label||!/^[A-Z]{3}$/.test(currency))return toast("Enter a company, project and three-letter currency.");
- if(curPeriod()&&!persist())return;
- const c=WS.clients.find(x=>sameName(x.name,name)); if(c?.archived)return toast("Restore the archived company first.");
+ if(curPeriod()&&!persist())return; if(sameName(name,DEMO_NAME))return toast("Use a different name for your company.");
+ const matching=WS.clients.filter(x=>sameName(x.name,name));const c=matching.find(x=>x===curClient())||matching[0];if(matching.length>1&&curClient()!==c)return toast("Open the correct company first.");if(c?.archived||c?.demoLedger)return toast("Choose an active company.");
  const p=c?newPeriodRec(c.id,label):newClient(name,label);
  if(!p||!wsSave()||!loadPeriodData(p.id))return toast("Could not open this project.");
  S.cur=label;S.currency=currency;S.unit=$("solo-unit").value;S.standalone=true;
@@ -8853,7 +8891,7 @@ function spaceMenu(view){
  if(view!=="guide")return;
  $("space-name").textContent=cfg.name+" workspace";
  $("space-title").textContent=cfg.title;
- $("space-context").textContent=isSample?"Example company is open. Choose Companies & projects to use your own records.":S.company+" · "+curPeriod()?.label+(S.standalone?" · Standalone project":A.length?" · Reporting figures loaded":" · Add financial data to start reporting.");
+ $("space-context").textContent=isSample?"Inzozi Bakery Ltd (example) is open. Choose Companies & projects to use your own records.":S.company+" · "+curPeriod()?.label+(S.standalone?" · Standalone project":A.length?" · Reporting figures loaded":" · Add financial data to start reporting.");
  $("space-actions").innerHTML=cfg.tasks.map(([v,title,note,cta],i)=>{
   const needs=NEEDS_TB.includes(v)&&!A.length;
   return '<button class="hub-card" '+(["loan","project"].includes(v)?'data-calc="'+v+'"':'data-view="'+(needs?"data":v)+'"')+'><small>0'+(i+1)+'</small><strong>'+title+'</strong><span>'+note+'</span><b>'+(needs?"Add financial data":cta)+' →</b></button>';
@@ -8877,7 +8915,7 @@ document.addEventListener("click",e=>{
  }
 });
 function recentPeriods(){
- const ps=WS.periods.filter(p=>!clientOf(p)?.archived).sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).slice(0,3);
+ const ps=WS.periods.filter(p=>clientOf(p)&&!clientOf(p).archived&&!clientOf(p).demoLedger).sort((a,b)=>String(b.updated).localeCompare(String(a.updated))).slice(0,3);
  $("hub-recent").innerHTML=ps.length?ps.map(p=>'<button class="linkish" style="display:block;margin-top:7px;text-align:left" data-recent="'+esc(p.id)+'">'+esc(clientOf(p)?.name||"Company")+' · '+esc(p.label)+' →</button>').join(""):'<p class="sub">Your saved periods and projects will appear here.</p>';
 }
 const calculators={
@@ -8912,10 +8950,15 @@ function quickMath(k,v){
  return [["NPV of A",b*factor-a],["NPV of B",d*factor-c],["Difference (A − B)",(b-d)*factor-a+c]];
 }
 let calcKey=""; const quickDrafts={};
-const quickHistory=()=>{const h=store.get("acv:quick");return Array.isArray(h)?h:[];};
+let legacyQuick=false;
+const quickHistory=()=>{const h=store.get(legacyQuick?"acv:quick":clientStoreKey("quick"));return Array.isArray(h)?h:[];};
 function showSaved(){
  $("calc-saved").innerHTML=quickHistory().map((x,i)=>'<button class="btn small" data-qopen="'+i+'">'+esc(x.name)+' · '+esc(calculators[x.key]?.[0]||"Calculation")+'</button>').join("");
+ $("calc-scope").textContent=legacyQuick?"Older device-wide calculations · ownership unknown":"Saved for "+(curClient()?.name||DEMO_NAME);
+ $("calc-legacy").hidden=!store.get("acv:quick")?.length;
+ $("calc-legacy").textContent=legacyQuick?"Return to current company":"View older device-wide calculations";
 }
+$("calc-legacy").onclick=()=>{legacyQuick=!legacyQuick;showSaved();};
 function quickResult(){
  const key=calcKey, values=calculators[key][2].map((_,i)=>{const raw=$("q-"+i).value;return key==="vat"&&i===2?raw:raw.trim()===""?NaN:Number(raw);});
  try{
@@ -8942,12 +8985,14 @@ $("calc-keep").onclick=()=>{$("calc-naming").hidden=false;$("calc-name").value="
 $("calc-store").onclick=()=>{
  const data=quickResult(),name=$("calc-name").value.trim();
  if(!data||!name)return toast("Check your figures and enter a name.");
- if(store.set("acv:quick",[{...data,name,at:nowISO()},...quickHistory()])){$("calc-naming").hidden=true;showSaved();toast("Saved under Quick tools on this device.");}
+ legacyQuick=false;if(store.set(clientStoreKey("quick"),[{...data,name,at:nowISO()},...quickHistory()])){$("calc-naming").hidden=true;showSaved();toast("Saved for the current company on this device.");}
 };
 const NEEDS_TB = ["pack", "fs", "review", "export", "map", "adjust", ...MODEL_VIEWS];
 function show(view) {
+  if(isSample&&show.cur==="books"&&view!=="books"&&view!=="tax")refreshExample();
   if(view==="tax"){bkView="tax";view="books";}else if(view==="books"&&["tax","vat","payroll"].includes(bkView))bkView="overview";
   if(view==="books"&&!prepareLedger())view="clients";
+  if(view==="quick"&&calcKey)showSaved();
   if(view!=="books")$("tab-tax").removeAttribute("aria-current");
   if(view==="appraisal" && !curPeriod()){activeSpace="appraisal";view="guide";}
   if (view === "legal") view = "home"; // Legal papers are switched off for now
@@ -9028,16 +9073,16 @@ $("btn-stop").onclick = () => ctl && ctl.abort();
 document.addEventListener("click", e => { if (e.target.closest("[data-logo-slot]")) { if (!curClient()) { toast("Logos are kept for your own clients. Add a client first."); return; } $("brand-file").click(); } });
 $("brand-up").onclick = () => $("brand-file").click();
 $("brand-file").addEventListener("change", async e => {
-  const f = e.target.files && e.target.files[0]; e.target.value = "";
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; const session=scopeVersion;
   if (!f) return;
-  try { const r = await readLogo(f); if (saveBrand({ ...BRAND(), ...r })) { renderBrand(); toast("Logo added. It will appear on the PDFs and PowerPoint decks."); } }
+  try { const r = await readLogo(f);if(session!==scopeVersion)return; if (saveBrand({ ...BRAND(), ...r })) { renderBrand(); toast("Logo added. It will appear on the PDFs and PowerPoint decks."); } }
   catch (err) { toast(err.message); }
 });
 $("brand-rm").onclick = () => { const b = BRAND(); delete b.logo; delete b.w; delete b.h; delete b.fmt; if (saveBrand(b)) { renderBrand(); toast("Logo removed."); } };
-$("brand-foot").addEventListener("input", e => { clearTimeout(window.brandT); window.brandT = setTimeout(() => { saveBrand({ ...BRAND(), foot: e.target.value.trim() }); }, 400); });
-$("gl-next").addEventListener("input", () => { clearTimeout(window.glT); window.glT = setTimeout(() => store.set(nextKey(), $("gl-next").value), 400); });
+$("brand-foot").addEventListener("input",e=>{if(curClient())saveBrand({...BRAND(),foot:e.target.value.trim()});});
+$("gl-next").addEventListener("input",()=>store.set(nextKey(),$("gl-next").value));
 $("gl-reset").onclick = () => { store.set(nextKey(), null); renderPack(); };
-$("commentary").addEventListener("input", () => { clearTimeout(draftT); draftT = setTimeout(() => store.set(commKey(), $("commentary").value), 400); });
+$("commentary").addEventListener("input",()=>store.set(commKey(),$("commentary").value));
 $("btn-pdf").onclick = () => exportPDF();
 $("btn-xlsx").onclick = () => exportXLSX();
 $("btn-mr-pdf").onclick = () => exportPDF("mgmt");
@@ -9047,7 +9092,7 @@ $("btn-fs-xlsx").onclick = () => exportXLSX("fs");
 $("btn-template").onclick = () => saveFile("trial-balance-template.csv",
   "Account code,Account name,This period YTD,Comparative YTD,Budget YTD,Opening balances\n4000,Sales,-500000000,-420000000,-520000000,\n5000,Purchases,320000000,270000000,330000000,\n1300,Cash at bank,25000000,31000000,,28000000\n");
 $("btn-sample").onclick = () => { openSample("pack"); toast("Example data opened. Your clients are unchanged."); };
-$("btn-paste").onclick = () => {
+$("btn-paste").onclick = () => { inputTicket++;
   const t = $("paste").value;
   if (!t.trim()) { toast("Paste some rows first."); return; }
   const rows = parseCSV(t);
@@ -9061,7 +9106,7 @@ const drop = $("drop");
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) readFile(f); });
 for (const id of ["s-company", "s-period", "s-cur", "s-cmp", "s-bud", "s-opn", "s-months", "s-unit", "s-currency", "s-tax", "s-cmpopen", "s-first", "s-inc"]) {
-  $(id).addEventListener("change", () => {
+  $(id).addEventListener("change", () => { if(isSample){$("s-inc-wrap").hidden=!$("s-first").checked;return;} if(id==="s-company"&&sameName($("s-company").value,DEMO_NAME)){$("s-company").value=S.company;return toast("Use a different name from the example.");}
     if (readSettingsForm()) autoMap(true);
     $("s-inc-wrap").hidden = !S.firstPeriod;
     renderPYState();
@@ -9070,29 +9115,29 @@ for (const id of ["s-company", "s-period", "s-cur", "s-cmp", "s-bud", "s-opn", "
 }
 $("py-body").addEventListener("input", e => { if (e.target.matches("input")) pyCheck(); });
 $("py-scale").addEventListener("change", pyCheck);
-$("py-save").onclick = () => {
+$("py-save").onclick = () => { if(isSample)return toast("Comparatives will be included when you import the trial balance.");
   const py = pyRead(); if(pyCompute(py).eqMismatch)return toast("Reconcile comparative equity components first.");
   S.py = pyHas(py, PY_PL) || pyHas(py, PY_BS) ? py : null;
   const ok = persist(); renderPY(); renderPack();
   $("py-status").textContent = !S.py ? "Nothing to save: every line is blank." : ok === false ? "Not saved on this device: back up now." : `Saved. Shown as ${S.cmp} in the reports.`;
   if (S.py && /^comparative$/i.test(S.cmp || "")) $("py-status").textContent += " Rename the comparative label in Pack settings, for example to last year's date.";
 };
-$("py-clear").onclick = () => {
+$("py-clear").onclick = () => { if(isSample){renderPY();return;}
   if (!S.py) { renderPY(); return; }
   S.py = null; persist(); renderPY(); renderPack();
   $("py-status").textContent = "Last year's figures cleared.";
 };
-$("s-flip").addEventListener("change", () => {
+$("s-flip").addEventListener("change", () => { if(isSample)return;
   const want = $("s-flip").checked; S.flip = !want; flipAllSigns();
   autoMap(true); persist(); renderMapping(); renderPack();
   toast("Signs flipped on all balances.");
 });
 document.addEventListener("click", e => {
   if (!e.target.closest("[data-flip-signs]")) return;
-  if(S.statement)return; flipAllSigns(); autoMap(true); persist(); renderMapping(); renderPack();
+  if(isSample||S.statement)return; flipAllSigns(); autoMap(true); persist(); renderMapping(); renderPack();
   toast("Signs flipped. Revenue and costs now read the right way round.");
 });
-$("map").addEventListener("change", e => {
+$("map").addEventListener("change", e => { if(isSample)return;
   const s = e.target.closest("select[data-i]"); if (!s) return;
   const a = A[+s.dataset.i]; a.cat = s.value; a.src = "edited"; a.eqManual=a.cat==="eq";
   saveMapping(); persist(); renderMapping();
@@ -9124,17 +9169,10 @@ function renderHome() {
   $("hm-install").hidden = !installEvt;
 }
 // The register owns the company ID. Only unlinked legacy records use names for initial matching.
-function linkedBook(c){return c?.bookId && BK?.books.find(x=>x.id===c.bookId);}
-function ownerOf(b){return WS.clients.find(c=>c.bookId===b.id);}
+function linkedBook(c){if(!c?.bookId||c.demoLedger||!BK)return null;const matches=BK.books.filter(x=>!x.example&&x.id===c.bookId);return matches.length===1&&WS.clients.filter(x=>x.bookId===c.bookId).length===1?matches[0]:null;}
+function ownerOf(b){return b&&!b.example?WS.clients.find(c=>c.bookId===b.id):null;}
 function registerBooks(){
  if(!BK)bkLoad();
- let changed=false;
- for(const c of WS.clients){
-  if(c.bookId || WS.clients.filter(y=>sameName(y.name,c.name)).length!==1)continue;
-  const matches=BK.books.filter(x=>!x.example&&sameName(x.name,c.name));
-  if(matches.length===1&&!ownerOf(matches[0])){c.bookId=matches[0].id;changed=true;}
- }
- if(changed)wsSave();
 }
 function pickBooks(id){
  if(BK.cur!==id){bkAsAt=null;bkBank=null;bkLedger=null;bkVat=null;bkReconDate=null;bkReconBal="";bkRestore=null;bkJFilter="";bkJAll=false;bkF=null;$("bk-modal").hidden=true;}
@@ -9143,10 +9181,10 @@ function pickBooks(id){
 function prepareLedger(){
  registerBooks();
  const c=curClient();
- let b=linkedBook(c);
- if(!c||c.demoLedger){
-  b=BK.books.find(x=>x.example);
-  if(!b){b=seedExample();BK.books.push(b);}
+ let b=linkedBook(c); if(c?.demoLedger){toast("This is an older example snapshot. Open the example from Companies & projects for current Books.");return false;} if(c&&c.archived)return false;
+ if(!c){
+  b=demoBook();
+
  }else if(!b){
   if(c.archived||c.bookId||BK.books.some(x=>!x.example&&sameName(x.name,c.name))){
    toast("Review the ledger link under Companies & projects first.");return false;
@@ -9158,17 +9196,18 @@ function prepareLedger(){
  }
  if(c?.archived)return false;
  if(c&&!b.example)b.name=c.name;
- pickBooks(b.id);return true;
+ pickBooks(b.id);if(b.example&&!bkAsAt)bkAsAt=exampleDate(b);return true;
 }
 function selectRegistered(c,retain=false){
  const tax=retain&&["tax","payroll","vat"].includes(bkView);
  if(!c||c.archived)return;
  if(curPeriod()&&!persist())return;
- const p=periodsOf(c.id).find(x=>!store.get(pdKey(x.id))?.S?.standalone)||periodsOf(c.id)[0]||newPeriodRec(c.id,"First period");
- loadPeriodData(p.id);wsSave();renderAll();bkView="overview";show(tax?"tax":"books");
+ const p=(curClient()===c&&curPeriod())||periodsOf(c.id).find(x=>!store.get(pdKey(x.id))?.S?.standalone)||periodsOf(c.id)[0]||newPeriodRec(c.id,"First period");
+ if(!loadPeriodData(p.id))return;wsSave();renderAll();bkView="overview";show(tax?"tax":"books");
 }
 function changeCompanyName(c,name){
- if(!c||c.demoLedger||!name||WS.clients.some(x=>x!==c&&sameName(x.name,name)))return false;
+ if(c?.archived)return false;
+ if(!c||c.demoLedger||!name||sameName(name,DEMO_NAME)||WS.clients.some(x=>x!==c&&sameName(x.name,name)))return false;
  registerBooks();
  if(BK.books.some(x=>x.id!==c.bookId&&sameName(x.name,name)))return false;
  const b=linkedBook(c),old=c.name;
@@ -9191,7 +9230,7 @@ function archiveClient(c,archive){
 }
 function registerPanel(){
  const archived=WS.clients.filter(c=>c.archived),free=BK.books.filter(x=>!x.example&&!ownerOf(x));
- return (free.length?'<div class="panel"><h3>Unlinked books</h3><p class="help">Check the company and transaction count before linking. A missing reporting period cannot be reconstructed from a name.</p>'+free.map((b,i)=>'<div class="actions"><b>'+esc(b.name)+'</b> · '+b.txns.length+' entries · '+esc(b.start)+'<select aria-label="Link ledger '+(i+1)+'" id="link-'+i+'"><option value="">Choose company</option>'+WS.clients.filter(c=>!c.archived&&!linkedBook(c)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("")+'</select><button class="btn small" data-ws="link-ledger" data-pos="'+i+'" data-ledger="'+esc(b.id)+'">Link books</button><button class="btn small" data-ws="adopt-ledger" data-ledger="'+esc(b.id)+'">Register separately</button></div>').join("")+'</div>':"")+
+ return (free.length?'<div class="panel"><h3>Unlinked books</h3><p class="help">Choose and confirm the company for each ledger. Matching names alone do not link records.</p>'+free.map((b,i)=>'<div class="actions"><b>'+esc(b.name)+'</b> · '+b.txns.length+' entries · '+esc(b.start)+'<select aria-label="Link ledger '+(i+1)+'" id="link-'+i+'"><option value="">Choose company</option>'+WS.clients.filter(c=>!c.archived&&!c.demoLedger&&!linkedBook(c)).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("")+'</select><button class="btn small" data-ws="link-ledger" data-pos="'+i+'" data-ledger="'+esc(b.id)+'">Link books</button><button class="btn small" data-ws="adopt-ledger" data-ledger="'+esc(b.id)+'">Register separately</button></div>').join("")+'</div>':"")+
  (archived.length?'<div class="panel"><h3>Archived companies</h3>'+archived.map(c=>'<div class="actions" style="margin:12px 0"><strong>'+esc(c.name)+'</strong> · '+periodsOf(c.id).length+' periods · '+(linkedBook(c)?.txns.length||0)+' entries <button class="btn" data-ws="restore-client" data-c="'+esc(c.id)+'">Restore company</button><details><summary>Permanent removal</summary><p>Removes this company, all reporting periods, attachments, linked books, tax records and history from this device. Keep a full backup first. Type the company name to continue.</p><input aria-label="Company name for removal" id="purge-'+esc(c.id)+'"><button class="btn danger" data-ws="purge-client" data-c="'+esc(c.id)+'">Permanently delete</button></details></div>').join("")+'</div>':"");
 }
 function registerAction(btn,action){
@@ -9209,16 +9248,16 @@ function registerAction(btn,action){
   if(!c?.archived||$("purge-"+c.id).value!==c.name)return toast("Type the exact archived company name.");
   if(!armed(btn,"Confirm deletion of all records"))return;
   const old=BK.books;
-  if(c.bookId)BK.books=old.filter(x=>x.id!==c.bookId);
+  if(c.bookId&&!linkedBook(c))return toast("Resolve the missing or duplicate ledger link before removing this company.");if(c.bookId)BK.books=old.filter(x=>x.id!==c.bookId);
   if(!bkWrite()){BK.books=old;return;}
   for(const p of periodsOf(c.id))deletePeriodData(p.id);
-  store.del("acv:map:"+c.id);store.del(brandKey(c.id));WS.clients=WS.clients.filter(x=>x!==c);wsSave();show("clients");return;
+  for(const kind of ["bp","sg","legal","quick"])store.del(clientStoreKey(kind,c));  store.del("acv:map:"+c.id);store.del(brandKey(c.id));WS.clients=WS.clients.filter(x=>x!==c);wsSave();show("clients");return;
  }
  const ledger=BK.books.find(x=>x.id===btn.dataset.ledger);
- if(!ledger||ownerOf(ledger))return;
+ if(!ledger||ledger.example||ownerOf(ledger)||BK.books.filter(x=>x.id===ledger.id).length!==1)return;
  let company;
  if(action==="link-ledger"){
-  company=WS.clients.find(x=>x.id===$("link-"+btn.dataset.pos).value&&!x.archived&&!linkedBook(x));
+  company=WS.clients.find(x=>x.id===$("link-"+btn.dataset.pos).value&&!x.archived&&!x.demoLedger&&!linkedBook(x));
   if(!company)return toast("Select a company with no ledger first.");
   if(btn.dataset.target!==company.id){btn.dataset.target=company.id;btn.dataset.armed="";}
   if(!armed(btn,"Confirm link to "+company.name))return;
@@ -9358,7 +9397,7 @@ function fiscalAction(b,a,act){
 }
 
 /* ---------- Start ---------- */
-wsInit();
+wsInit(); migrateCompanyStorage();
 if (!(WS.cur && loadPeriodData(WS.cur))) { WS.cur = null; loadSample(); }
 else if (ADJ.length) applyAdjustments();
 renderAll();
