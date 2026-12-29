@@ -829,7 +829,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
 <div class="actions"><h2 id="brief-title" style="margin-right:auto">Financial summary</h2><button class="btn" type="button" id="brief-close">Close</button></div>
 <div class="actions"><label for="brief-language">Summary language</label><select id="brief-language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select>
 <div id="brief-actions"><button class="btn primary" id="brief-pdf">PDF</button> <button class="btn" id="brief-xlsx">Excel</button> <button class="btn" id="brief-pptx">PowerPoint</button></div></div>
-<p class="help" style="margin:12px 0">The summary uses the selected language. Full packs, standard decks and some tools remain in English.</p>
+<p class="help" style="margin:12px 0">The selected language applies to this summary and the client’s reports. Review translations before sharing.</p>
 <div id="brief-content"></div></dialog>
 <header class="band">
   <div class="band-top gutter">
@@ -856,6 +856,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
       <button class="tab" type="button" id="tab-home" data-view="home">Home</button>
       <select id="hub-switch" aria-label="Switch workspace"><option value="" disabled>Choose workspace</option><option value="accounting">Accounting</option><option value="business">Business</option><option value="appraisal">Appraisal</option></select>
       <select id="ui-language" aria-label="Interface language" title="Interface language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select>
+      <label style="display:flex;align-items:center;gap:5px;font-size:13px;padding:0 5px">Reports<select id="out-locale" aria-label="Language for reports" style="width:auto;max-width:160px;font-size:13px"><option value="">Use interface language</option><option value="en">English</option><option value="fr">Français</option></select></label>
       <button class="tab" type="button" id="brief-open" aria-haspopup="dialog">Financial summary</button>
       <button class="tab" id="tab-clients" data-view="clients">Companies &amp; projects</button>
       <button class="tab" id="tab-quick" data-view="quick">Quick tools</button>
@@ -885,6 +886,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
     </div>
   </div>
 </header>
+<div class="gutter" id="fr-info" lang="fr" hidden><div class="wrap" style="padding:9px 0;font-size:13px"><button class="linkish" type="button" id="fr-enable">Activer la traduction locale</button> <span id="fr-status" role="status">Le lexique financier est actif. Certains textes restent en anglais. La traduction complémentaire utilise le navigateur et peut nécessiter un téléchargement. Vérifiez les rapports avant diffusion.</span></div></div>
 
 <main class="gutter">
   <div class="wrap">
@@ -897,7 +899,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
       <div class="hub-head"><div class="eyebrow">Acivaz · Financial workspace</div>
       <h1>What would you like to do today?</h1>
       <p class="sub">Choose a workspace. You can switch at any time and keep the same reporting period.</p></div>
-      <p id="lang-beta" hidden>Français en version bêta · Certains outils restent en anglais. Pour exporter en français, choisissez « Synthèse financière ».</p><div class="hub-grid">
+      <p id="lang-beta" hidden>Choisissez la langue des rapports indépendamment de celle de l’interface.</p><div class="hub-grid">
         <button class="hub-card" data-space="accounting"><svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="4" width="38" height="31" rx="3"/><path d="M4 13h38M19 13v22M10 20h4m-4 7h4m11-7h11m-11 7h11"/></svg><small>Accounting</small><strong>Manage accounts</strong><span>Record transactions, reconcile VAT and prepare financial statements.</span><b>Open Accounting →</b></button>
         <button class="hub-card" data-space="business"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 4v31h39M10 27l10-11 8 5L42 6M32 6h10v10"/></svg><small>Business</small><strong>Plan a business</strong><span>Review performance, forecast cash flow and prepare a budget or business plan.</span><b>Open Business →</b></button>
         <button class="hub-card" data-space="appraisal"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="20" cy="17" r="14"/><path d="M31 27l11 10M14 22v-5m6 5V11m6 11v-8"/></svg><small>Appraisal</small><strong>Assess an opportunity</strong><span>Compare loan payments, estimate project returns and value a business.</span><b>Open Appraisal →</b></button>
@@ -3303,10 +3305,10 @@ function auditDraft() {
   T.push(["", `The engagement partner on the audit resulting in this independent auditor's report is ${partner}${prac ? ", ICPAR practising certificate number " + prac : ""}.\n\n\n__________________________\n${firm}\nKigali, Rwanda\n${d.auditDate ? niceISO(d.auditDate) : "[Date of the report]"}`]);
   return T.map(([h, t]) => (h ? h + "\n" : "") + t).join("\n\n");
 }
-async function exportAuditDraft() {
+async function exportAuditDraft(job=null) { const loc=job?.tr?job:outputFrench(),startScope=scopeVersion;
   if (!window.jspdf) { toast("The PDF tool didn't load. Check your connection and reload."); return; }
   const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 20, R = W - M;
-  const plain = t => String(t ?? "").replace(/[−]/g, "-").replace(/[…]/g, "...").replace(/[–—]/g, "-");
+  frenchDoc(doc,loc);const plain = t => loc.tr(String(t ?? "")).replace(/[−]/g, "-").replace(/[…]/g, "...").replace(/[–—]/g, "-");
   const txt = String(FSD().auditDraft || "").trim() || auditDraft(), heads = new Set(AUD_HEADS);
   let y = 24;
   for (const raw of txt.split("\n")) {
@@ -3325,6 +3327,7 @@ async function exportAuditDraft() {
     doc.setTextColor(160, 30, 30); doc.setFontSize(8.5); doc.text("DRAFT FOR THE AUDITOR'S REVIEW - NOT FOR ISSUE", M, 13);
     doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.text(plain(`${S.company} - draft auditor's report - page ${i} of ${n}`), M, 290);
   }
+  if(!job?.tr&&await loc.prepare()){if(startScope===scopeVersion)return exportAuditDraft(loc);return}
   await saveFile(`${(S.company || "Company").replace(/[^\w\- ]+/g, "").trim()} - draft auditor's report.pdf`, doc.output("blob"));
   track("download-pdf-audit-draft");
 }
@@ -5442,7 +5445,7 @@ function pdfGhost(doc, X, Y, Wd, Ht, title, cur, base, label) {
   doc.text(doc.splitTextToSize(plain(base ? `Blue: ${S.cur}. Dashed outline: ${label}. Green is better, red is worse.` : `${S.cur}.`), Wd), X, Y + Ht - 2.5);
   doc.setTextColor(0, 0, 0);
 }
-async function exportPDF(only) { const exportScope=scopeVersion;
+async function exportPDF(only,langJob=null) { const loc=langJob||outputFrench(); const exportScope=scopeVersion;
   syncReview();
   const draft = draftExport(only), rep = isRepExport(only);
   const want = k => !only || only === k;
@@ -5465,11 +5468,12 @@ async function exportPDF(only) { const exportScope=scopeVersion;
   if(exportScope!==scopeVersion)return;
   const W = 210, M = 18, R = W - M;
   let y = 20;
-  const plain = s => String(s ?? "").replace(/[−]/g, "-").replace(/[×]/g, "x").replace(/[…]/g, "...").replace(/[–—]/g, "-");
+  frenchDoc(doc,loc);
+  const plain = s => loc.tr(String(s ?? "")).replace(/[−]/g, "-").replace(/[×]/g, "x").replace(/[…]/g, "...").replace(/[–—]/g, "-");
   const ensure = h => { if (y + h > 280) { doc.addPage(); y = 20; } };
   const font = (st, sz) => { doc.setFont("helvetica", st); doc.setFontSize(sz); };
   doc.setTextColor(0, 0, 0); doc.setDrawColor(0, 0, 0);
-  const prepared = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const prepared = new Date().toLocaleDateString(reportLang()==="fr"?"fr-FR":"en-GB", { day: "numeric", month: "long", year: "numeric" });
   const toc = [], cover = !only || ["bplan", "mgmt", "fs"].includes(only);
   const BR = BRAND();
   if (cover) {
@@ -5957,6 +5961,7 @@ async function exportPDF(only) { const exportScope=scopeVersion;
     doc.text(plain(`${S.company} - ${S.cur} - ${only === "bplan" ? "business plan, confidential" : only === "mgmt" ? "management report, unaudited" : only === "fs" ? "financial statements" + ({ audited: "", exempt: ", not audited" }[auditState()] ?? ", unaudited") : only ? "management estimates, unaudited" : "management accounts, unaudited"}`), M, 290);
     doc.text(`Page ${i} of ${n}`, R, 290, { align: "right" });
   }
+  if(!langJob&&await loc.prepare()){if(exportScope===scopeVersion)return exportPDF(only,loc);return}
   let blob = doc.output("blob");
   if (audAt) {
     try {
@@ -5984,7 +5989,7 @@ const xp = v => v === null || v === undefined || !isFinite(v) ? "" : { v, z: XL.
 const XL_AUTO = /^(total\b|gross profit|operating profit|profit before tax|net profit|net cash|net increase|enterprise value|equity value|free cash flow|closing cash|ebitda)/i;
 function xlBook({ company, title, period, unit, fs = false, draft = false, status = "" }) {
   const wb = XLSX.utils.book_new(), list = [], enc = XLSX.utils.encode_cell;
-  const prepared = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const prepared = new Date().toLocaleDateString(reportLang()==="fr"?"fr-FR":"en-GB", { day: "numeric", month: "long", year: "numeric" });
   const thin = { style: "thin", color: { rgb: "000000" } };
   const style = (tag, num, long, numCol) => {
     const st = { font: { name: "Calibri", sz: 10.5 }, alignment: { vertical: "top", wrapText: !!long } };
@@ -6199,7 +6204,7 @@ async function exportXLSX(only) { const exportScope=scopeVersion;
     pRows.push([], xr("b", ["Net present value", R0(proj.npv)]), ["Internal rate of return", xp(proj.irr)], ["Payback (years)", proj.pb === null ? "Not within life" : { v: proj.pb, z: "0.0" }], ["Discounted payback (years)", proj.dpb === null ? "Not within life" : { v: proj.dpb, z: "0.0" }], ["Profitability index", proj.pi === null ? "" : { v: proj.pi, z: "0.00" }]);
     if (want("appraisal")) X.sheet(pRows, "Project appraisal", [26, 16, 16, 16, 20], { desc: "Net present value, IRR and payback" });
   }
-  const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
+  const buf = XLSX.write(await frenchWorkbook(X.finish()), { bookType: "xlsx", type: "array", cellStyles: true });
   if(exportScope!==scopeVersion)return;
   if (!(await saveFile((only ? taskFileBase(only) : fileBase()) + (draft ? " - DRAFT" : "") + ".xlsx", new Blob([buf])))) return;
   if(exportScope!==scopeVersion)return;
@@ -7416,7 +7421,7 @@ async function bkExportXLSX() {
   }
   add([["Obligation","Code","Balance","Review date"],...fiscalRows(b,d)],"Tax balances",[34,14,20,28],{desc:"Ledger balances and indicative review dates"});
   add([["Code", "Name", "Line in the reports"]].concat(b.accounts.map(a => [a.code, a.name, catLabel(a.cat)])), "Accounts", [10, 40, 30], { unit: "", desc: "Chart of accounts" });
-  const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
+  const buf = XLSX.write(await frenchWorkbook(X.finish()), { bookType: "xlsx", type: "array", cellStyles: true });
   await saveFile(`${b.name.replace(/[^\w\- ]+/g, "").trim()} - books to ${d}.xlsx`, new Blob([buf]));
   track("download-xlsx-books");
 }
@@ -7879,10 +7884,10 @@ document.addEventListener("click", e => {
 });
 
 /* Downloads */
-async function exportLegalPDF() {
+async function exportLegalPDF(job=null) { const loc=job?.tr?job:outputFrench(),startScope=scopeVersion;
   if (!window.jspdf) { toast("The PDF tool didn't load. Check your connection and reload."); return; }
   const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 20, R = W - M;
-  const plain = t => String(t ?? "").replace(/[−]/g, "-").replace(/[…]/g, "...").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  frenchDoc(doc,loc);const plain = t => loc.tr(String(t ?? "")).replace(/[−]/g, "-").replace(/[…]/g, "...").replace(/[–—]/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
   const font = (s, z) => { doc.setFont("helvetica", s); doc.setFontSize(z); };
   let y = 0;
   const ensure = h => { if (y + h > 277) { doc.addPage(); y = 22; } };
@@ -7929,12 +7934,18 @@ async function exportLegalPDF() {
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) { if (BR.foot) { doc.setPage(i); font("normal", 7.5); doc.setTextColor(90, 90, 90); doc.text(plain(BR.foot), (R + M) / 2, 285.5, { align: "center", maxWidth: R - M }); doc.setTextColor(0, 0, 0); } if (i > 1 && BR.logo) { doc.setPage(i); try { const f = logoFit(BR, 30, 9); doc.addImage(BR.logo, BR.fmt || "PNG", M, 5.5, f.w, f.h); } catch (err) {} } }
   for (let i = 2; i <= n; i++) { doc.setPage(i); font("normal", 7.5); doc.text(plain(`${lgCo()} - company secretarial papers - draft for review`), M, 290); doc.text(`Page ${i} of ${n}`, R, 290, { align: "right" }); }
+  if(!job?.tr&&await loc.prepare()){if(startScope===scopeVersion)return exportLegalPDF(loc);return}
   await saveFile(`${lgCo().replace(/[^\w\- ]+/g, "").trim()} - company secretarial papers.pdf`, doc.output("blob"));
   track("download-pdf-legal");
 }
-async function exportLegalWord() {
+async function exportLegalWord() { const loc=outputFrench(),epoch=scopeVersion;
   const docs = lgDocs();
-  const body = docs.map((d, i) => (i ? `<br clear="all" style="page-break-before:always">` : "") + lgDocHTML(d, true) + `<p style="font-size:8pt;color:#555"><em>Draft prepared with Acivaz for review by the company secretary or a lawyer.</em></p>`).join("");
+  let body = docs.map((d, i) => (i ? `<br clear="all" style="page-break-before:always">` : "") + lgDocHTML(d, true) + `<p style="font-size:8pt;color:#555"><em>Draft prepared with Acivaz for review by the company secretary or a lawyer.</em></p>`).join("");
+  if(loc.fr){const tmp=document.createElement("template");tmp.innerHTML=body;
+   const walk=document.createTreeWalker(tmp.content,4),nodes=[];
+   for(let n=walk.nextNode();n;n=walk.nextNode()){nodes.push(n);loc.tr(n.data)}
+   await loc.prepare();if(epoch!==scopeVersion)return;
+   for(const n of nodes)n.data=loc.tr(n.data);body=tmp.innerHTML}
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(lgCo())} - company secretarial papers</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000}h2{font-size:14pt;margin:0 0 8pt}th{text-align:left;font-size:9.5pt;background:#f2f2f2}td{font-size:9.5pt;vertical-align:top}.lg-sig td{border:0;font-size:10pt;width:50%}ol li{margin-bottom:6pt}</style></head><body>${body}</body></html>`;
   await saveFile(`${lgCo().replace(/[^\w\- ]+/g, "").trim()} - company secretarial papers.doc`, new Blob(["﻿" + html], { type: "application/msword" }));
   track("download-word-legal");
@@ -7947,7 +7958,7 @@ async function exportLegalXLSX() {
   X.sheet([["Name", "Residential address", "Nationality", "Date of birth", "Nature of ownership or control", "Since"]].concat(L.bos.filter(x => String(x.name || "").trim()).map(x => [x.name, x.addr || "", x.nat || "", lgDate(x.dob, ""), x.how || "", lgDate(x.since, "")])), "Beneficial owners", [26, 28, 14, 14, 36, 14], { desc: "Register of beneficial owners (Article 116)" });
   X.sheet([["Director", "Transaction", "Nature and extent of interest", "Value (RWF)", "Entered"]].concat(L.ints.filter(i => String(i.dir || "").trim()).map(i => [i.dir, i.what || "", i.nature || "", lgN(i.value) || "", lgDate(i.date, "")])), "Interests", [22, 34, 34, 14, 14], { desc: "Register of directors' interests (Article 167)" });
   X.sheet([["What", "By", "Law N° 007/2021"]].concat(lgCalendar().map(r => [r.what, r.always || (r.when ? niceISO(isoDate(r.when)) : "Not set"), r.basis])), "Calendar", [60, 22, 24], { desc: "Compliance calendar" });
-  const buf = XLSX.write(X.finish(), { bookType: "xlsx", type: "array", cellStyles: true });
+  const buf = XLSX.write(await frenchWorkbook(X.finish()), { bookType: "xlsx", type: "array", cellStyles: true });
   await saveFile(`${lgCo().replace(/[^\w\- ]+/g, "").trim()} - registers.xlsx`, new Blob([buf]));
   track("download-xlsx-legal");
 }
@@ -8345,7 +8356,7 @@ const DK = { brand: "C8542E", brandL: "E8825F", soft: "E6EAEE", ink: "24313A", p
 const dkText = t => String(t ?? "").replace(/\s+/g, " ").trim();
 /* Text from the business plan, without starter placeholders still in brackets */
 const dkPlan = (t, n = 2) => { const out = []; for (const x of String(t || "").trim().split(/(?<=[.!?])\s+/)) { if (!x || /\[/.test(x)) continue; out.push(x); if (out.length >= n) break; } return out.join(" "); };
-function deckBuild(kind,opt={}) {
+function deckBuild(kind,opt={},loc=outputFrench()) {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE"; /* 13.33 x 7.5 in */
   const W = 13.333, Hh = 7.5, co = S.company || "Your company", u = unitShort(), nv = v => v === null || v === undefined || !isFinite(v) ? 0 : moneyIn(v);
@@ -8364,7 +8375,7 @@ function deckBuild(kind,opt={}) {
     s.addShape(ST.diamond, { x: x + d * 0.38, y: y + d * 0.38, w: d * 0.24, h: d * 0.24, fill: { color: DK.paper }, line: { type: "none" } });
   };
   const cover = (title, sub) => {
-    const s = pptx.addSlide(); s.background = { color: DK.ink };
+    const s = frenchSlide(pptx.addSlide(),loc); s.background = { color: DK.ink };
     bar(s, 0, 0.1);
     if (!logoAt(s, 0.9, 1.0, 2.6, 0.95, true)) mark(s, 0.9, 1.25, 0.55);
     s.addText(co, { x: 0.9, y: 2.2, w: 11, h: 1.1, fontFace: DK.head, fit:"shrink", fontSize:co.length>42?28:42, bold: true, color: "FFFFFF", margin: 0 });
@@ -8378,7 +8389,7 @@ function deckBuild(kind,opt={}) {
   };
 
   const slide = (title, sec, lead) => {
-    const s = pptx.addSlide(); s.background = { color: "FFFFFF" }; page++;
+    const s = frenchSlide(pptx.addSlide(),loc); s.background = { color: "FFFFFF" }; page++;
     s.addText(title, { x: 0.6, y: 0.35, w: 8.36,fit:"shrink", h: 0.65, fontFace: DK.head, fontSize:title.length>42?19:24, bold: true, color: DK.ink, margin: 0, valign: "bottom" });
     s.addShape(ST.rect, { x: 0.6, y: 1.08, w: 0.9, h: 0.06, fill: { color: DK.brand }, line: { type: "none" } });
     if (sec !== null && sec !== undefined) s.addText(sections[sec].toUpperCase(), { x: 9.0, y: 0.45, w: 3.75, h: 0.3, fontFace: DK.body, fontSize: 9, color: DK.muted, align: "right", charSpacing: 1.5, margin: 0 });
@@ -8771,7 +8782,9 @@ async function exportDeck(kind){
   if(scope!==scopeVersion||show.cur!=="present"||kind!==$("pt-kind").value)return;
   syncReview();
   const opt=ptOptions(),co=S.company,period=S.cur;
-  const {deck,info}=ptCase(opt.sc,()=>({deck:deckBuild(kind,opt),info:ptCheck(kind,opt.confirmed)}));
+  const loc=outputFrench(),build=()=>ptCase(opt.sc,()=>({deck:deckBuild(kind,opt,loc),info:ptCheck(kind,opt.confirmed)}));
+  let {deck,info}=build();
+  if(await loc.prepare()){if(scope!==scopeVersion||show.cur!=="present")return;({deck,info}=build())}
   const blob=await deck.write({outputType:"blob"});
   if(scope!==scopeVersion||show.cur!=="present"||kind!==$("pt-kind").value||JSON.stringify(opt)!==JSON.stringify(ptOptions()))return toast("Settings changed. Download again.");
   const name=[co,ptNames[kind],period,SCEN_LABEL[opt.sc],isSample?"Example":info.draft?"Draft":RS_TEXT[info.st]].join(" - ").replace(/[\\/:*?"<>|]/g," ").slice(0,200)+".pptx";
@@ -9007,6 +9020,7 @@ document.addEventListener("click", async e => {
 
 /* ---------- Navigation: Clients → Period → Import → Map → Adjust → Review → Export ---------- */
 function renderNav() {
+  if(typeof frObserver!=="undefined"&&frObserver)frSync();
   const p = curPeriod(), c = curClient(), st = effStatus();
   $("brand-co").textContent=isSample?DEMO_NAME:c?c.name:"No client open";
   renderReportStatus();
@@ -10548,7 +10562,7 @@ const frenchLabels=Object.freeze({
  "Unaudited summary": "Synthèse non auditée",
  "Check account classifications and balances before use.": "Vérifiez les classements et les soldes avant utilisation.",
  "Load financial data for this period first.": "Chargez les données financières de cette période.",
- "The summary uses the selected language. Full packs, standard decks and some tools remain in English.": "La langue choisie s’applique à la synthèse. Les dossiers complets, les diaporamas standard et certains outils restent en anglais.",
+ "The selected language applies to this summary and the client’s reports. Review translations before sharing.": "La langue choisie s’applique à cette synthèse et aux rapports du client. Vérifiez les traductions avant diffusion.",
  "Download failed. Check the available tools and try again.": "Échec du téléchargement. Vérifiez les outils disponibles et réessayez.",
  "Save": "Enregistrer",
  "Cancel": "Annuler",
@@ -10588,6 +10602,198 @@ const frenchLabels=Object.freeze({
 });
 let interfaceLang=store.get("acv:language")==="fr"?"fr":"en",exampleLang=null;
 const wording=(s,l=interfaceLang)=>l==="fr"&&Object.hasOwn(frenchLabels,s)?frenchLabels[s]:s;
+// Keep language settings independent of account data, formula keys and dates.
+const frExtra=new Map(("Management accounts|Comptes de gestion\nManagement pack|Dossier de gestion\nFull reporting pack|Dossier complet\nYour company|Votre entreprise\nPrepared with Acivaz|Préparé avec Acivaz\nFinancial review|Analyse financière\nOutlook|Perspectives\nDebt service|Service de la dette\nOperations|Exploitation\nDecisions|Décisions\nPrepared for|Destinataire\nPrepared by management|Préparé par la direction\nStrictly private and confidential|Strictement confidentiel\nChange|Variation\nTotal|Total\nIncrease|Hausse\nDecrease|Baisse\nGross margin|Marge brute\nNet profit|Résultat net\nBudget|Budget\nVariance|Écart\nAnalyst view|Avis de l’analyste\nRepayment and security|Remboursement et garanties\nFunding amount unconfirmed|Montant à confirmer\nLoan|Prêt\nDebt and equity|Dette et fonds propres\nGrant|Subvention\nFunding|Financement\nAllocation|Affectation\nUnspecified use|Emploi non précisé\nTotal allocated across all uses|Total affecté\nTotal requested|Total demandé\nAllocation difference|Écart d’affectation\nUnallocated amount|Solde à affecter\nExcess allocation|Excédent affecté\nUse of funds|Emploi des fonds\nBusiness profile|Profil de l’entreprise\nOperating highlights|Faits marquants\nFinancing outlook|Perspectives de financement\nManagement priorities|Priorités de la direction\nHow the company operates|Fonctionnement de l’entreprise\nProducts, market and team|Produits, marché et équipe\nKey facts|Points clés\nWhat moved net profit|Variation du résultat net\nBalance sheet highlights|Principaux postes du bilan\nHow cash moved|Évolution de la trésorerie\nCash|Trésorerie\nOperating|Exploitation\nInvesting|Investissement\nFinancing|Financement\nWorking capital|Fonds de roulement\nRatio scorecard|Tableau des ratios\nRatio|Ratio\nGuide|Repère\nStatus|Statut\nNet margin|Marge nette\nDownside cash|Trésorerie pessimiste\nCase|Scénario\nLowest cash|Trésorerie minimale\nFinal revenue|CA final\nFinal profit|Résultat final\nCash pressure|Tension de trésorerie\nBreak-even revenue|Seuil de rentabilité\nMargin of safety|Marge de sécurité\nContribution margin|Taux de marge sur coûts variables\nOperating leverage|Levier opérationnel\nVariable costs|Coûts variables\nContribution|Marge sur coûts variables\nFixed costs|Coûts fixes\nHow to read it|Interprétation\nDebt service coverage|Couverture du service de la dette\nEBITDA less tax|EBITDA après impôt\nExisting debt service|Service de la dette existante\nProposed payments|Échéances proposées\nBase DSCR|DSCR central\nDownside DSCR|DSCR pessimiste\nCoverage calculation|Calcul de la couverture\nMeasure|Indicateur\nEnterprise value|Valeur d’entreprise\nLess net debt|Moins dette nette\nEquity value|Valeur des fonds propres\nInvestment assumptions|Hypothèses d’investissement\nValuation analysis|Analyse de la valeur\nAdd depreciation|Plus amortissements\nLess capital spending|Moins investissements\nLess working capital|Moins variation du BFR\nFree cash flow|Flux de trésorerie disponible\nDiscount factor|Facteur d’actualisation\nPresent value|Valeur actuelle\nAssumption|Hypothèse\nDiscount rate (WACC)|Taux d’actualisation (CMPC)\nEV/EBITDA cross-check|Contrôle VE/EBITDA\nTax rate|Taux d’imposition\nCapital allocation and liquidity|Allocation du capital et liquidité\nOperating cash flow|Flux de trésorerie d’exploitation\nCapital expenditure|Investissements\nPrincipal repayments|Remboursements du capital\nDividends|Dividendes\nFinancing cash flow|Flux de financement\nNet cash movement|Variation de trésorerie\nBoard consideration|À examiner par le conseil\nRisks and mitigating actions|Risques et mesures d’atténuation\nManagement’s assessment|Avis de la direction\nRisk|Risque\nMitigation|Mesures d’atténuation\nMitigation unconfirmed|Mesures à confirmer\nCredit assessment|Analyse de crédit\nLoan amount unconfirmed.|Montant du prêt à confirmer.\nNo security information supplied.|Aucune garantie précisée.\nNo analyst recommendation recorded.|Aucun avis de l’analyste enregistré.\nProposed action|Action proposée\nMatter and financial impact|Sujet et incidence financière\nMatters requiring board approval|Décisions soumises au conseil\nCredit considerations and conditions|Analyse et conditions de crédit\nDecision needed|Décision à prendre\nApproval requested|Approbation demandée\nCondition to assess|Condition à examiner\nInvestor next step|Prochaine étape de l’investisseur\nFunding mismatch|Écart de financement\nRepayment capacity|Capacité de remboursement\nProjected cash shortfall|Déficit de trésorerie prévu\nDownside exposure|Risque de baisse\nOperating performance|Performance opérationnelle\nOperating cash outflow|Sortie de trésorerie d’exploitation\nMargin pressure|Pression sur les marges\nCustomer collections|Recouvrement des créances\nRevenue below budget|CA inférieur au budget\nProposed ownership|Participation proposée\nCapital spending|Investissements\nLiquidity reserve|Réserve de liquidités\nDiscussion matters|Points à discuter\nMatters for discussion|Points à discuter\nContents|Sommaire\nPrepared by|Préparé par\nApproved by|Approuvé par\nDirectors' report|Rapport des administrateurs\nApproved by the board on|Approuvé par le conseil le\nDirectors' solvency certificate|Attestation de solvabilité des administrateurs\nAfter the dividend|Après distribution\nMust be more than|Doit dépasser\nResult|Résultat\nPasses|Conforme\nFails|Non conforme\nCash and bank left|Trésorerie restante\nApproval of the financial statements|Approbation des états financiers\nIndependent auditor's report|Rapport de l’auditeur indépendant\nStatement of profit or loss|Compte de résultat\nNet increase/(decrease) in cash|Variation nette de la trésorerie\nDifference to the balance sheet|Écart par rapport au bilan\nNotes to the financial statements|Notes annexes aux états financiers\nTo be completed.|À compléter.\nHighlights|Faits marquants\nKey assumptions|Hypothèses clés\nValue|Valeur\nStaff and admin cost growth|Hausse des charges de personnel et de gestion\nCapital spending per year|Investissements annuels\nDebtor, inventory and creditor days|Délais clients, stocks et fournisseurs\nInterest rate on debt|Taux d’intérêt de la dette\nIncome tax rate|Taux d’imposition\nProjected profit or loss|Compte de résultat prévisionnel\nProjected financial position|Bilan prévisionnel\nProjected cash flows|Flux de trésorerie prévisionnels\nKey ratios|Principaux ratios\nBreak-even|Seuil de rentabilité\nScenarios|Scénarios\nLowest year-end cash|Trésorerie minimale en fin d’exercice\nAbility to repay|Capacité de remboursement\nCash available for debt|Trésorerie disponible pour la dette\nExisting interest and repayments|Intérêts et remboursements existants\nNew loan payments|Échéances du nouveau prêt\nDebt service cover|Couverture du service de la dette\nInvestor's share|Part de l’investisseur\nHow we manage it|Gestion du risque\nUntitled|Sans titre\nWhen|Échéance\nMilestone|Étape\nResponsible|Responsable\nFinancial model|Modèle financier\nLoan repayments per year|Remboursements annuels\nScenarios side by side|Comparaison des scénarios\nNot reached|Non atteint\nLow|Bas\nHigh|Haut\nLoan repayment schedule|Tableau d’amortissement du prêt\nEqual principal|Capital constant\nEqual instalments|Échéances constantes\nYear|Année\nInterest|Intérêts\nPrincipal|Capital\nPaid|Payé\nBalance|Solde\nInvestment appraisal|Évaluation de l’investissement\nInitial investment|Investissement initial\nInternal rate of return|Taux de rentabilité interne\nPayback|Délai de récupération\nNot within life|Non récupéré\nDiscounted payback|Délai de récupération actualisé\nProfitability index|Indice de rentabilité\nConclusion|Conclusion\nAdds value at this discount rate|Crée de la valeur à ce taux\nDoes not cover its cost of capital|Ne couvre pas le coût du capital\nDRAFT - NOT FINALISED|BROUILLON - NON FINALISÉ\nReport|Rapport\nPrepared on|Préparé le\nNot yet approved|En attente d’approbation\nAudit|Audit\nSign-off|Validation\nDirectors|Administrateurs\nCover|Couverture\nVariance %|Écart %\nChange %|Variation %\nCommentary for owners and the board|Commentaires pour les associés et le conseil\nCost line|Poste de charges\nChange (points)|Variation (points)\nSeveral|Plusieurs\nAll cost lines before tax|Toutes les charges avant impôt\nCost lines|Postes de charges\nPer 100 of revenue|Pour 100 de CA\nDividend solvency test|Test de solvabilité\nSignature|Signature\nDate|Date\nApproval|Approbation\nAuditor's report|Rapport de l’auditeur\nCosts are shown as negative amounts.|Les charges sont négatives.\nProfit or loss|Résultat\nFinancial position|Situation financière\nChanges in equity|Variations des capitaux propres\nCash flows|Flux de trésorerie\nNotes|Notes\nImported|Importé\nLine in the reports|Rubrique des états\nNot mapped|Non classé\nMapping|Classement\nAdjusted trial balance and mapping|Balance ajustée et classement\nTrial balance and mapping|Balance et classement\nReference|Référence\nDescription|Description\nPosted by|Comptabilisé par\nAdjusting entries|Écritures d’ajustement\nCash effect|Effet sur la trésorerie\nNet effect on operating cash flow|Effet net sur les flux d’exploitation\nCash flow workings|Détail des flux de trésorerie\nThe written plan|Plan détaillé\nFunding sought|Financement recherché\nForm|Forme\nCover (times)|Couverture (fois)\nRisks|Risques\nStart|Début\nEnd|Fin\nMilestones|Étapes\nBorrowings|Emprunts\nScenario comparison|Comparaison des scénarios\nUnit|Unité\nAssumptions|Hypothèses\nMonth by month|Mois par mois\nAfter tax|Après impôt\nIncrease in working capital|Hausse du BFR\nNet debt|Dette nette\nEquity value by method|Fonds propres par méthode\nMonth|Mois\nInstalment|Échéance\nLoan schedule|Échéancier\nRepayment schedule|Tableau d’amortissement\nDiscounted|Actualisé\nCumulative|Cumul\nCumulative discounted|Cumul actualisé\nNet present value|Valeur actuelle nette\nPayback (years)|Récupération (années)\nDiscounted payback (years)|Récupération actualisée (années)\nProject appraisal|Évaluation du projet\nNet present value, IRR and payback|VAN, TRI et délai de récupération\nSetup|Paramètres\nDashboard|Tableau de bord\nOpening balances|Soldes d’ouverture\nCheck|Vérifier\nZero-rated|Taux zéro\nExempt|Exonéré\nNo VAT|Sans TVA\nVAT|TVA\nSales invoice|Facture de vente\nSupplier bill|Facture fournisseur\nPayment received|Paiement reçu\nBill paid|Facture réglée\nMoney in|Encaissement\nMoney out|Décaissement\nTransfer|Virement\nJournal|Journal\nIncome|Produits\nExpenses|Charges\nLiabilities|Passifs\nSales|Ventes\nPurchases|Achats\nBank|Banque\nAll entries|Toutes les écritures\nReports|Rapports\nFinancial reports|Rapports financiers\nGenerate financial reports|Générer les rapports financiers\nSales invoices|Factures de vente\nNew sales invoice|Nouvelle facture de vente\nNew bill|Nouvelle facture\nSupplier bills|Factures fournisseurs\nAmount|Montant\nOutstanding|Solde dû\nTotal outstanding|Total dû\nNumber|Numéro\nCustomer|Client\nSupplier|Fournisseur\nDue|Échéance\nDue date|Échéance\nNothing outstanding.|Aucun solde dû.\nWhat customers owe, by age|Ancienneté des créances clients\nWhat you owe, by age|Ancienneté des dettes fournisseurs\nAs at|Au\nNew company|Nouvelle entreprise\nBuild management pack|Générer le dossier de gestion\nBack up|Sauvegarder\nBack up now|Sauvegarder maintenant\nRestore|Restaurer\nBackup|Sauvegarde\nBackup ✓|Sauvegarde ✓\nNot verified|Non vérifiée\nChanges pending|Modifications en attente\nChecking changes|Vérification en cours\nRecovery|Restauration\nUp to date|À jour\nNot saved|Non enregistré\nUnsaved changes|Modifications non enregistrées\nDownload|Télécharger\nDownload backup|Télécharger la sauvegarde\nDownload Excel|Télécharger Excel\nDownload PDF|Télécharger le PDF\nDownload PowerPoint|Télécharger le PowerPoint\nRestore backup|Restaurer une sauvegarde\nSelect file|Choisir le fichier\nFinalised|Finalisé\nLocked|Verrouillé\nDraft|Brouillon\nGo to Review|Ouvrir la vérification\nVersion|Version\nFormat|Format\nBy|Par\nChoose an account…|Choisir un compte…\nNew account…|Nouveau compte…\nBalanced|Équilibré\nChange entry|Modifier l’écriture\nNew adjusting entry|Nouvelle écriture d’ajustement\nAmounts in full|Montants en unités\nRemove|Retirer\nAdd a line|Ajouter une ligne\nSave changes|Enregistrer les modifications\nPost entry|Comptabiliser\nPosted|Comptabilisé\nIn full|En unités\nAdjusted|Ajusté\nTotal (should be nil)|Total attendu à zéro\nConfirm delete|Confirmer la suppression\nEntry|Écriture\nClosing|Clôture\nContinue|Continuer\nOpen|Ouvrir\nNew period|Nouvelle période\nArchive company|Archiver l’entreprise\nRename|Renommer\nSave name|Enregistrer le nom\nPeriod name|Nom de la période\nCreate period|Créer la période\nAccounts|Comptes\nDownloads|Téléchargements\nLast saved|Dernier enregistrement\nNo periods yet.|Aucune période.\nOpen the example|Ouvrir l’exemple\nFirst period|Première période\nNo client open|Aucun client ouvert\nExample books|Comptabilité fictive\nChoose a client|Choisir un client\nAll clients|Tous les clients\nName|Nom\nSales outlook|Perspectives de vente\nMatter|Sujet\nFinancial impact|Incidence financière\nDecision|Décision\nOwner (optional)|Responsable (facultatif)\nDue date (optional)|Échéance (facultatif)\nMove up|Monter\nMove down|Descendre\nSlide omitted|Diapositive exclue\nConfirm reset|Confirmer la réinitialisation\nRestore suggestions|Rétablir les suggestions\nHistorical figures|Données historiques\nPeriod review|Analyse de la période\nForecast statements|États prévisionnels\nBusiness description|Description de l’activité\nMissing description|Description manquante\nFunding request|Demande de financement\nRisk mitigation|Atténuation des risques\nLoan terms|Conditions du prêt\nForecast assumptions|Hypothèses prévisionnelles\nReview assumptions|Vérifier les hypothèses\nExample period|Période fictive\nOperational priorities and action plan|Priorités opérationnelles et plan d’action\nInvestment considerations and next steps|Points à examiner et prochaines étapes\nAppendix: projected financial position and cash flows|Annexe : bilan et flux de trésorerie prévisionnels\nNet cash used in investing activities|Flux nets liés aux investissements\nNet cash from financing activities|Flux nets liés au financement\nOperating activities|Activités d’exploitation\nNet asset purchases (estimate)|Acquisitions nettes estimées\nNet owner flows (estimate)|Flux nets estimés des associés\nAdd back depreciation|Réintégration des amortissements\nCurrent ratio|Ratio de liquidité générale\nQuick ratio|Ratio de liquidité réduite\nDebt to equity|Ratio dettes sur capitaux propres\nReturn on equity|Rentabilité des capitaux propres\nReturn on assets|Rentabilité des actifs\nInventory days|Durée de stockage\nDebtor days|Délai clients\nCreditor days|Délai fournisseurs\nRevenue growth|Croissance du chiffre d’affaires\nInterest rate|Taux d’intérêt\nLoan amount|Montant du prêt\nLoan term|Durée du prêt\nMonthly payment|Mensualité\nTotal interest|Total des intérêts\nTotal payments|Total des versements\nTerm (months)|Durée (mois)\nDiscount rate|Taux d’actualisation\nCash flow forecast|Prévisions de trésorerie\nInputs|Données\nOutputs|Résultats\nSummary|Synthèse\nActual|Réel\nTarget|Objectif\nMonths|Mois\nYears|Années\nMonthly|Mensuel\nAnnual|Annuel\nYes|Oui\nNo|Non\nNext|Suivant\nBack|Retour\nReset|Réinitialiser\nPrint|Imprimer\nAdd|Ajouter\nNone|Aucun\nChoose column|Choisir la colonne\nAll|Tout\nExcluded totals|Totaux exclus\nJan|janv.\nFeb|févr.\nMar|mars\nApr|avr.\nMay|mai\nJun|juin\nJul|juil.\nAug|août\nSep|sept.\nOct|oct.\nNov|nov.\nDec|déc.\nInvestment proposition and next steps|Proposition d’investissement et prochaines étapes\nOpening balances are unavailable for a cash flow comparison.|Les soldes initiaux ne permettent pas de comparer les flux de trésorerie.\nCosts appear in brackets. Positive variances are favourable.|Charges entre parenthèses. Un écart positif est favorable.\nOnly current results are available. Costs appear in brackets.|Seule la période actuelle est disponible. Charges entre parenthèses.\nThe downside case has a projected funding gap.|Le scénario pessimiste fait apparaître un besoin de financement.\nYear-end figures can conceal shortfalls during the year.|Les soldes de clôture peuvent masquer des déficits en cours d’exercice.\nProfit before tax if revenue falls 20%|Résultat avant impôt si le CA baisse de 20 %\nManagement-prepared financial statements, not yet covered by an auditor's report.|États financiers préparés par la direction, sans rapport d’audit à ce jour.\nUnaudited management information. Check every figure before you rely on it.|Données de gestion non auditées. Vérifiez les chiffres avant toute utilisation.\nRead these statements together with the independent auditor's report.|Lire ces états avec le rapport de l’auditeur indépendant.\nForecasts are management estimates. Confidential.|Prévisions estimées par la direction. Confidentiel.\nNet profit margin|Marge nette\nOperating margin|Marge opérationnelle\nDebt ratio|Ratio d’endettement\nFinancial ratios|Ratios financiers\nRevenue and profit|Chiffre d’affaires et résultat\nCash flow statement|Tableau des flux de trésorerie\nCash at bank|Disponibilités bancaires\nCash at hand|Caisse\nBank loans|Emprunts bancaires\nAnnual interest rate|Taux d’intérêt annuel\nMonthly instalment|Mensualité\nTotal paid|Total payé\nOpening balance|Solde initial\nClosing balance|Solde final\nNet cash flow|Flux net de trésorerie\nAmount paid|Montant payé\nLoan repayments|Remboursements de prêts\nInterest paid|Intérêts payés\nLoan repayment|Remboursement du prêt\nCapital and reserves|Capital et réserves\n(Decrease)/increase in inventory|Diminution ou hausse des stocks\n(Increase)/decrease in inventory|Variation des stocks (signe inversé)\n(Increase)/decrease in trade receivables|Variation des créances clients (signe inversé)\n(Increase)/decrease in other current assets|Variation des autres actifs courants (signe inversé)\nIncrease/(decrease) in trade payables|Variation des dettes fournisseurs\nIncrease/(decrease) in other current liabilities|Variation des autres passifs courants\nIncrease/(decrease) in long-term borrowings|Variation des emprunts à long terme\nShareholders|Actionnaires\nDirector|Administrateur\nBoard|Conseil d’administration\nCompany secretarial papers|Documents de la société\nDirectors and shareholders|Administrateurs et actionnaires\nBeneficial owners|Bénéficiaires effectifs\nRegisters|Registres\nAddress|Adresse\nPosition|Fonction\nNationality|Nationalité\nClass|Catégorie\nShares|Actions\nDocuments|Documents\nCalendar|Calendrier\nDownload papers PDF|Télécharger les documents PDF\nRegisters in Excel|Registres Excel\nTransaction|Opération\nTransactions|Opérations\nTax|Fiscalité\nVAT return|Déclaration de TVA\nVAT payable|TVA à payer\nInput VAT|TVA déductible\nOutput VAT|TVA collectée\nNet VAT|TVA nette\nStandard sales|Ventes au taux normal\nZero-rated sales|Ventes à taux zéro\nExempt sales|Ventes exonérées\nPending|En attente\nNet base|Base nette\nCost|Coût\nEligible|Admissible\nEvidence|Justificatif\nParty|Tiers\nSales and purchases|Ventes et achats\nBank accounts|Comptes bancaires\nUnpaid|Impayé\nOverdue|En retard\nCustomer name|Nom du client\nSupplier name|Nom du fournisseur\nPayment date|Date de paiement\nPayment|Paiement\nPayments|Paiements\nUndo payment|Annuler le paiement\nJournal entries|Écritures du journal\nNew journal entry|Nouvelle écriture\nSave invoice|Enregistrer la facture\nSave bill|Enregistrer la facture\nFinancial year|Exercice\nTax period|Période fiscale\nLanguage for reports|Langue des rapports\nUse interface language|Suivre la langue de l’interface\nReports|Rapports\nFrench language pack|Module de français\nExpand French coverage|Activer la traduction locale\nEXAMPLE DATA|DONNÉES FICTIVES\nLast backup|Dernière sauvegarde\nBackup history|Historique des sauvegardes\nLocked · Finalised|Verrouillé · Finalisé\nReview checklist|Points de contrôle\nSignatures|Signatures\nVersion history|Historique des versions\nExport reports|Exporter les rapports\nManagement|Gestion\nScenario|Scénario\nCash flow and funding|Trésorerie et financement\nOperating expenses|Charges d’exploitation\nOperating costs|Coûts d’exploitation\nOwners|Associés\nNotes to the accounts|Notes annexes\nShareholders’ equity|Capitaux propres\nProject|Projet\nInvestment|Investissement\nPlan|Plan\nFunding gap|Besoin de financement\nMarket|Marché\nOverview and assumptions|Vue d’ensemble et hypothèses\nIncome and expenses|Produits et charges\nWorkings|Calculs détaillés\nSource|Source\nExample|Exemple\nActual vs budget|Réel et budget\nYear 1|Année 1\nYear 2|Année 2\nYear 3|Année 3\nYear 4|Année 4\nYear 5|Année 5\nExecutive summary|Résumé\nThe business|L’entreprise\nProducts and services|Produits et services\nMarket and customers|Marché et clientèle\nCompetition and advantage|Concurrence et avantage concurrentiel\nMarketing and sales|Marketing et ventes\nManagement and staff|Direction et personnel\nFinancial performance to date|Résultats financiers à ce jour\nFinancial plan|Plan financier\nRisks and how we manage them|Risques et mesures de gestion\nUnaudited management accounts|Comptes de gestion non audités\nAt a glance|Vue d’ensemble\nKey figures|Chiffres clés\nCommentary|Commentaires\nCharts|Graphiques\nCost lines per 100 of revenue|Charges pour 100 de chiffre d’affaires\nWhat to watch|Points de vigilance\nNext steps|Prochaines étapes\nMargins and costs|Marges et coûts\nBusiness valuation|Valorisation de l’entreprise\nFive-year forecast|Prévisions sur cinq ans\nPrepared in the IFRS for SMEs format. Unaudited.|Présentation selon le modèle IFRS pour PME. Non audité.\nTotals in slate. Increases in green, decreases in red.|Totaux en gris, hausses en vert et baisses en rouge.\nChase overdue customers and tighten credit terms.|Relancer les clients en retard et resserrer les conditions de crédit.\nSet a ceiling for overheads against revenue for next period.|Plafonner les frais généraux en proportion du chiffre d’affaires pour la prochaine période.\nMonthly budget|Budget mensuel\nBalance sheet check|Contrôle du bilan\nShare of revenue|Part du chiffre d’affaires\nOperating costs to revenue|Charges d’exploitation sur CA\nMonthly cash flow|Trésorerie mensuelle\nRisk and response|Risque et réponse\nCash conversion cycle|Cycle de conversion de trésorerie\nInterest cover|Couverture des intérêts\nJanuary|Janvier\nFebruary|Février\nMarch|Mars\nApril|Avril\nJune|Juin\nJuly|Juillet\nAugust|Août\nSeptember|Septembre\nOctober|Octobre\nNovember|Novembre\nDecember|Décembre\nVAT registered|Assujetti à la TVA\nAccounting policies|Méthodes comptables\nNotes to the accounts|Notes annexes\nNet profit for the year|Résultat net de l’exercice\nLoan and project appraisal|Évaluation du prêt et du projet\nManagement accounts and financial statements|Comptes de gestion et états financiers\nBenefits|Avantages\nMonthly sales|Ventes mensuelles\nSupporting documents|Pièces justificatives\nCash flow check|Contrôle de trésorerie\nFinancial year end|Clôture de l’exercice\nBase case|Scénario central\nDownside case|Scénario pessimiste\nUpside case|Scénario optimiste\nLoan analysis|Analyse du prêt\nPrint or save PDF|Imprimer ou enregistrer en PDF\nRun forecast|Calculer les prévisions\nAuditor|Auditeur\nUnaudited|Non audité\nAudited|Audité\nMinimum projected year-end cash over five years. The forecast uses the model’s financing assumptions and excludes any separate loan request unless already modelled.|Trésorerie de clôture minimale sur cinq ans selon les hypothèses du modèle. Les prêts demandés séparément et non modélisés sont exclus.\n").trim().split("\n").map(l=>l.split("|")));
+const frTerms=new Map([...Object.entries(frenchLabels),...frExtra].map(([k,v])=>[k.toLowerCase(),v]));
+const frValues=new Set(frTerms.values());
+let frEngine=null,frBusy=false,frEpoch=0,frObserver,frTimer,frPass=0;
+const frOriginal=new WeakMap(),frAttrs=new WeakMap();
+const reportLang=()=>((isSample?exampleLang:curClient()?.briefLang)||interfaceLang);
+function frFixed(t){
+ const k=t.toLowerCase();
+ const numbered=t.match(/^(\d+\. )(.+)$/);
+ if(numbered&&frTerms.has(numbered[2].toLowerCase()))return numbered[1]+frTerms.get(numbered[2].toLowerCase());
+ const built=t.match(/^(.+), built from (.+)$/);
+ if(built)return (frTerms.get(built[1].toLowerCase())||built[1])+", sur la base de "+built[2];
+ if(/^Net profit for .+ is /.test(t))return t.replace(/^Net profit for (.+?) is /,"Résultat net pour $1 : ").replace(/Revenue of (.+?) earned a gross margin of /,"Chiffre d’affaires de $1, marge brute de ").replace(/Cash rose by (.+?) to /,"Hausse de trésorerie de $1 pour atteindre ").replace(/Cash fell by (.+?) to /,"Baisse de trésorerie de $1 pour atteindre ");
+ const foot=t.replace(/management report, unaudited/g,"rapport de gestion non audité").replace(/business plan, confidential/g,"plan d’affaires confidentiel").replace(/^EXAMPLE DATA · /,"DONNÉES FICTIVES · ").replace(/(Base|Downside|Upside) case revenue reaches /,(_,sc)=>"CA du scénario "+frTerms.get(sc.toLowerCase()).toLowerCase()+" : ").replace(/(base|downside|upside) case/ig,(_,sc)=>"scénario "+frTerms.get(sc.toLowerCase()).toLowerCase()).replace(/^Appendix: projected profit or loss/,"Annexe : résultat prévisionnel").replace(/^Five-year forecast/,"Prévisions sur cinq ans").replace(/^Downside cash stays at or above /,"Trésorerie minimale du scénario pessimiste : ").replace(/^Break-even and margin of safety/,"Seuil de rentabilité et marge de sécurité").replace(/^Built from the accounts for /,"À partir des comptes de ").replace(/, with the guide each ratio is tested against\./,", avec les valeurs de référence de chaque ratio.").replace(/^Cash rose from (.+?) to (.+?)\. Operations generated /,"La trésorerie a progressé de $1 à $2. L’exploitation a généré ");
+ if(foot!==t)return foot;
+ if(frTerms.has(k))return frTerms.get(k);
+ const m=t.match(/^(.+?)(\s*(?:[:·→✓]|\s+\d+%?))$/);
+ if(m&&frTerms.has(m[1].toLowerCase()))return frTerms.get(m[1].toLowerCase())+m[2];
+ const y=t.match(/^(Year|Month|Page) (\d+)(?: of (\d+))?$/);
+ if(y)return ({Year:"Année",Month:"Mois",Page:"Page"})[y[1]]+" "+y[2]+(y[3]?" sur "+y[3]:"");
+ if(/^Amounts in [A-Z]{3}/.test(t))return t.replace("Amounts in","Montants en").replace("thousands","milliers").replace("unless stated","sauf indication contraire");
+ for(const [en,fr] of Object.entries({"Backup · ":"Sauvegarde · ","For ":"Pour ","As at ":"Au ","Prepared by ":"Préparé par ","Prepared for ":"Pour ","Prepared ":"Préparé le ","Results against ":"Résultats comparés à ","Financial position at ":"Bilan au ","Five-year outlook from ":"Prévisions sur cinq ans à partir de ","Income and expenses for ":"Produits et charges pour ","Net profit of ":"Résultat net de ","Net loss of ":"Perte nette de ","Closing cash of ":"Trésorerie finale de ","Budget for ":"Budget pour ","Break-even for ":"Seuil de rentabilité pour ","Forecast built from ":"Prévisions à partir de "}))
+  if(t.startsWith(en)&&!/[.!?] /.test(t))return fr+(frTerms.get(t.slice(en.length).toLowerCase())||t.slice(en.length));
+ return null;
+}
+function frProtected(){
+ const set=new Set(),seen=new WeakSet();
+ function scan(x){
+  if(typeof x==="string"){if(x.length>1&&x.length<12000)set.add(x.trim());return}
+  if(!x||typeof x!=="object"||seen.has(x))return;
+  seen.add(x);for(const [k,v] of Object.entries(x))if(!["logo","data","image","cat","src","status","type","kind","mode","unit","format"].includes(k))scan(v);
+ }
+ scan([S,ADJ,WS.clients.map(c=>c.name),A.map(a=>[a.code,a.name]),BK?.books?.filter(x=>!x.example)]);
+ for(const n of document.querySelectorAll("textarea,input[type=text]"))if(n.value?.length>1)set.add(n.value.trim());
+ if(grid?.body)for(const r of grid.body)for(const x of r)if(typeof x==="string"&&x.length>1)set.add(x.trim());
+ return set;
+}
+function frCandidates(t){return t.length<5000&&/[a-z]{3}/i.test(t)&&!frValues.has(t)&&!/(https?:|@|[<>]|[àâçéèêëîïôùûüœ])/i.test(t)}
+async function frTranslate(t,engine){
+ if(!engine||!frCandidates(t)||/^[A-Z]{2,8}$/.test(t))return t;
+ try{
+  const out=(await engine.translate(t)).trim();
+  const nums=s=>(s.match(/[-+−]?\d+(?:[.,]\d+)*%?/g)||[]).join("|");
+  if(out&&nums(out)===nums(t)&&out.length<t.length*4+40)return out;
+ }catch{}
+ return t;
+}
+function frStatus(s){$("fr-status").textContent=s}
+async function frEnable(activate){
+ if(frBusy||frEngine)return;
+ const cfg={sourceLanguage:"en",targetLanguage:"fr"};
+ if(!window.Translator?.availability){$("fr-enable").hidden=true;frStatus("Lexique financier actif. Ce navigateur ne propose pas la traduction locale complémentaire. Certains textes restent en anglais.");return}
+ frBusy=true;
+ try{
+  const state=await window.Translator.availability(cfg);
+  if(state==="unavailable"){frStatus("Traduction locale indisponible. Certains textes restent en anglais.");return}
+  if(!activate&&state!=="available")return;
+  frStatus("Activation du français sur cet appareil…");
+  frEngine=await window.Translator.create(cfg);
+  frStatus("Traduction locale active · Vérifiez les textes générés avant diffusion.");
+  $("fr-enable").hidden=true;frRefresh();
+ }catch{frStatus("Traduction locale indisponible. Certains textes restent en anglais.")}
+ finally{frBusy=false}
+}
+function frRefresh(){
+ if(!frObserver)return;
+ clearTimeout(frTimer);frTimer=setTimeout(frWalk,60);
+}
+function frWalk(){
+ const fr=interfaceLang==="fr",id=++frPass,ctx=frEpoch,protect=fr?frProtected():null;
+ const walk=document.createTreeWalker(document.body,4),list=new Map();
+ function item(n,key,v,mem){
+  if(!v)return;
+  const last=mem.get(n);
+  const raw=last?.to===v?last.from:v;
+  const t=raw.trim();
+  function apply(s){
+   if(!n.isConnected||ctx!==frEpoch||(key?n.getAttribute(key):n.data)!==v)return;
+   const to=raw.replace(t,()=>s);
+   if(to===v)return;
+   mem.set(n,{from:raw,to});
+   if(key)n.setAttribute(key,to);else n.data=to;
+  }
+  if(!fr){if(last)apply(t);return}
+  if(last?.to===v)return;
+  if(t.length<2||protect.has(t)||!/[a-z]/i.test(t))return;
+  const fixed=frFixed(t);
+  if(fixed){apply(fixed);return}
+  if(!frEngine||!frCandidates(t)||n.parentElement?.closest("svg,td.code"))return;
+  if(!list.has(t))list.set(t,[]);
+  list.get(t).push(apply);
+ }
+ frObserver.disconnect();
+ try{
+  for(let n=walk.nextNode();n;n=walk.nextNode()){
+   const e=n.parentElement;
+   if(!e||!n.data.trim()||e.closest("script,style,textarea,[contenteditable],#brief-content,#ui-language,#brief-language,#out-locale,#fr-info,#brand-co,#period-tab,#pack-company,#fs-company,#preview,#tb-head,#tb-sheet,#colpick select,[translate=no],.code,pre"))continue;
+   if(fr&&e.closest('[hidden],dialog:not([open])'))continue;
+   if(fr&&e.closest('#map tbody td:nth-child(-n+2),#hub-recent [data-period] b,#menu-period [data-period] b,#tb-check details td:nth-child(-n+2)'))continue;
+   if(e.tagName==="OPTION"&&!e.hasAttribute("value"))e.value=e.value;
+   item(n,null,n.data,frOriginal);
+  }
+  for(const e of document.querySelectorAll("[placeholder],[aria-label],[title]")){
+   if(e.closest("#brief-content,#fr-info")||fr&&e.closest("[hidden]"))continue;
+   if(!frAttrs.has(e))frAttrs.set(e,{});
+   const o=frAttrs.get(e);
+   for(const key of ["placeholder","title","aria-label"])item(e,key,e.getAttribute(key),o[key]??=new WeakMap());
+  }
+ }finally{if(fr)frObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","open"]})}
+ (async()=>{for(const [t,a] of list){
+  if(ctx!==frEpoch||id!==frPass)return;
+  const value=await frTranslate(t,frEngine);
+  if(value!==t&&ctx===frEpoch&&id===frPass){frObserver.disconnect();for(const fn of a)fn(value);if(interfaceLang==="fr")frWatch()}
+ }})();
+}
+function frWatch(){frObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","open"]})}
+function frSync(){
+ const language=reportLang();
+ $("out-locale").value=(isSample?exampleLang:curClient()?.briefLang)||"";
+ $("fr-info").hidden=interfaceLang!=="fr"&&language!=="fr";
+}
+function frSet(lang){
+ const c=curClient();
+ if(isSample||!c)exampleLang=lang;
+ else{c.briefLang=lang;wsSave()}
+ frSync();
+ if(lang==="fr")frEnable(false);
+}
+$("out-locale").onchange=e=>frSet(e.target.value);
+$("fr-enable").onclick=()=>frEnable(true);
+function frStart(){
+ if(typeof MutationObserver==="undefined")return;
+ frObserver=new MutationObserver(frRefresh);
+ frSync();
+ if(interfaceLang==="fr"){frWatch();frRefresh()}
+ if(interfaceLang==="fr"||reportLang()==="fr")frEnable(false);
+}
+function outputFrench(){
+ const fr=reportLang()==="fr",guard=fr?frProtected():null,pending=new Set(),memo=new Map(),done=new Set();
+ function tr(v){
+  if(!fr||typeof v!=="string")return v;
+  const t=v.trim();
+  if(!t||guard.has(t)||done.has(t))return v;
+  if(t.includes(" · ")){const p=t.split(" · ");if(p.some(q=>guard.has(q)))return p.map(tr).join(" · ")}
+  const s=memo.get(t)||frFixed(t);
+  if(s){done.add(s);return v.replace(t,()=>s)}
+  if(frEngine&&frCandidates(t))pending.add(t);
+  return v;
+ }
+ async function prepare(){
+  if(!pending.size)return false;
+  frStatus("Traduction du rapport en cours…");
+  try{for(const s of pending)memo.set(s,await frTranslate(s,frEngine))}
+  finally{pending.clear();frStatus("Vérifiez les traductions et les chiffres avant diffusion.")}
+  return true;
+ }
+ return {fr,tr,prepare};
+}
+function frenchDoc(doc,L){
+ if(!L.fr)return;
+ const txt=doc.text.bind(doc);
+ doc.text=(v,...args)=>txt(Array.isArray(v)?v.map(L.tr):L.tr(v),...args);
+}
+function frenchSlide(s,L){
+ if(!L?.fr)return s;
+ const tx=s.addText.bind(s),tab=s.addTable.bind(s),ch=s.addChart.bind(s);
+ const cell=v=>v&&typeof v==="object"&&"text" in v?{...v,text:L.tr(v.text)}:L.tr(v);
+ s.addText=(v,o)=>tx(Array.isArray(v)?v.map(cell):L.tr(v),{...o,fit:"shrink"});
+ s.addTable=(rows,o)=>tab(rows.map(r=>r.map(cell)),{...o,fontSize:(o.fontSize||11)*.92});
+ s.addChart=(k,data,o)=>ch(k,data.map(r=>({...r,name:L.tr(r.name),labels:r.labels?.map(L.tr)})),o);
+ return s;
+}
+async function frenchWorkbook(wb){
+ const L=outputFrench();if(!L.fr)return wb;
+ const strings=[];
+ for(const n of wb.SheetNames){
+  L.tr(n);const ws=wb.Sheets[n];
+  for(const [k,c] of Object.entries(ws))if(c.t==="s"&&c.v){L.tr(c.v);strings.push(c)}
+  for(const col of ws["!cols"]||[])if(col?.wch)col.wch=Math.ceil(col.wch*1.18);
+ }
+ await L.prepare();
+ for(const c of strings)c.v=L.tr(c.v);
+ const sheets={};
+ wb.SheetNames=wb.SheetNames.map(n=>{
+  const base=L.tr(n).replace(/[\\/:?*\[\]]/g," ").replace(/^'+|'+$/g,"").trim().slice(0,31)||n;
+  let name=base,i=1;while(Object.hasOwn(sheets,name))name=base.slice(0,26)+" "+(++i);
+  sheets[name]=wb.Sheets[n];return name;
+ });
+ wb.Sheets=sheets;return wb;
+}
+
 const languageNodes=[];
 function captureLanguage(){
  if(!document.createTreeWalker)return;
@@ -10616,7 +10822,7 @@ function applyLanguage(){
 $("ui-language").onchange=e=>{
  interfaceLang=e.target.value==="fr"?"fr":"en";
  try{localStorage.setItem("acv:language",JSON.stringify(interfaceLang))}catch{toast("Language preference not saved.")}
- applyLanguage();
+ frEpoch++;if(frObserver&&interfaceLang==="en")frWalk();applyLanguage();frSync();if(interfaceLang==="fr"&&frObserver){frWatch();frRefresh();frEnable(false)}
  if(show.cur==="guide")spaceMenu("guide");if(show.cur==="map")renderMapping();if(show.cur==="data"&&grid)tbPreview();
  if(show.cur==="home")renderHome();
  if(show.cur==="data"||show.cur==="map")renderImportHead();
@@ -10652,9 +10858,7 @@ $("brief-open").onclick=()=>{
 };
 $("brief-close").onclick=()=>$("brief-modal").close();
 $("brief-language").onchange=e=>{
- const c=curClient();
- if(isSample)exampleLang=e.target.value;
- else if(c){c.briefLang=e.target.value;wsSave()}
+ frSet(e.target.value);
  briefRender();
 };
 async function downloadBrief(ext){
@@ -10717,7 +10921,7 @@ if (!(WS.cur && loadPeriodData(WS.cur))) { WS.cur = null; loadSample(); }
 else if (ADJ.length) applyAdjustments();
 renderAll();
 show("home");
- vBegin();
+ frStart();vBegin();
 }
 let interrupted=false;
 try{interrupted=!!localStorage.getItem(vPending);}catch{}
