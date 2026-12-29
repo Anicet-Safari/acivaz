@@ -549,8 +549,13 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .save-chip.bad::before { content: "× "; }
 .rs { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border: 1px solid currentColor; white-space: nowrap; letter-spacing: .01em; }
 .rs::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.rs.draft { color: var(--muted); }
-.rs.review { color: var(--warn); background: var(--warn-soft); }
+.rs.draft { color:#8b4900; background:#fff4df; }
+.rs.locked { color:#374151; background:#eef1f5; }
+.rs.locked::before {content:"🔒";background:none;width:auto;height:auto}
+#fs-status {margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#fs-status:empty {display:none}
+@media print {#fs-status,.period-lock-note{display:none!important}}
+.rs.review { color:#145899; background:#eaf4ff; }
 .rs.final { color: var(--good); background: var(--good-soft); }
 .rs.changed { color: var(--bad); background: var(--bad-soft); }
 .rs.big { font-size: 14px; padding: 4px 12px; }
@@ -713,8 +718,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .ctx-menu { left: auto; right: 0; width: 340px; color: var(--ink); }
 .caret { width: 10px; height: 6px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
 [aria-expanded="true"] > .caret { transform: rotate(180deg); }
-.band-top .rs { background: #FFFFFF; }
-.band-top .rs.draft { color: #4A5563; border-color: #FFFFFF; }
+
+
 .band-top .save-chip { color: #B9C4CE; }
 .band-top .save-chip.ok::before { color: #8FD4A8; }
 .band-top .save-chip.bad { color: #FFB4A8; }
@@ -736,7 +741,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
   .ctx { gap: 8px; }
   .ctx-btn { max-width: 62vw; padding: 4px 10px; }
   .ctx-client { display: none; }
-  #hdr-status, .band-top .save-chip { display: none; }
+  .band-top .save-chip { display: none; }
   .band-nav .tab { padding: 10px 9px 8px; font-size: 14px; }
 }
 .hub-head{margin:26px 0 24px}
@@ -798,7 +803,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <button class="ctx-btn tab-parent" type="button" id="grp-period" aria-haspopup="true" aria-expanded="false" aria-controls="menu-period" title="Switch client or reporting period"><span class="ctx-text"><span class="ctx-client" id="brand-co"></span><span class="ctx-period" id="period-tab">Period</span></span><span class="tab-cur" hidden></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
           <div class="tab-menu ctx-menu" id="menu-period" hidden></div>
         </div>
-        <span id="hdr-status"></span>
+
         <span id="save-chip" class="save-chip" role="status" aria-live="polite"></span>
         <div class="actions" id="export-actions">
           <button class="btn" id="btn-install" type="button" hidden>Install app</button>
@@ -1042,6 +1047,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
           <div class="eyebrow">Financial statements</div>
           <div class="brand-row"><button type="button" class="logo-slot" data-logo-slot aria-label="Company logo"></button><h1 id="fs-company">Company</h1></div>
           <div class="sub" id="fs-subt"></div>
+          <div id="fs-status" aria-live="polite"></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
           <div class="actions"><button class="btn small" type="button" id="btn-fs-xlsx">Excel</button><button class="btn small primary" type="button" id="btn-fs-pdf">Download statements PDF</button></div>
@@ -1535,8 +1541,9 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3 id="m-wf-adjust">Adjustments</h3>
             <p><strong>Adjust</strong> posts journal entries on top of the imported trial balance: depreciation, accruals, prepayments, provisions, income tax and reclassifications. Each entry needs a description and must balance. Amounts are in full currency units. An entry can use an account that is not in the trial balance; choose <strong>New account</strong> and give it a line in the reports. The import itself is never changed, so you can load a corrected trial balance and the adjustments are applied again. The adjusted trial balance shows imported, adjustment and adjusted amounts for every account, and the Excel downloads include both.</p>
             <h3 id="m-wf-review">Review and status</h3>
-            <p>Each period is <strong>Draft</strong>, <strong>Needs review</strong> or <strong>Finalised</strong>. Acivaz checks that the trial balance balances, every account is mapped, the balance sheet ties and the cash flow reconciles. A balanced report can still be wrongly classified or incomplete, so the reviewer also confirms that mappings were reviewed, balances were reconciled to supporting records, adjustments were reviewed, disclosures are complete and approval is recorded. A period can be finalised only when every check passes and every item is confirmed.</p>
+            <p>Each period is <strong>Draft</strong>, <strong>Under review</strong>, <strong>Finalised</strong> or <strong>Locked</strong>. Acivaz checks that the trial balance balances, every account is mapped, the balance sheet ties and the cash flow reconciles. A balanced report can still be wrongly classified or incomplete, so the reviewer also confirms that mappings were reviewed, balances were reconciled to supporting records, adjustments were reviewed, disclosures are complete and approval is recorded. A period can be finalised only when every check passes and every item is confirmed.</p>
             <p>Finalising records who finalised it and when. If the figures, mappings, adjustments, disclosures or commentary change afterwards, the period goes back to Draft and the checklist is cleared. Every step is kept in the review history with your name and any note.</p>
+            <p>In Review, select Lock period after finalising to protect the reporting figures, mappings, adjustments, disclosures and commentary. Books and forecast assumptions remain separate. To edit the report, enter your name and a reason, then unlock it to return to Draft. This is a workflow control for anyone using this browser profile.</p>
             <p>Acivaz checks arithmetic and completeness. It does not replace professional review, signing by the directors, or an assessment of compliance with the law or IFRS for SMEs.</p>
             <h3 id="m-wf-export">Export and versions</h3>
             <p><strong>Export</strong> downloads the financial statements, the management report, or the full pack, as PDF or Excel. Each download is recorded as a numbered version with the period's status at the time and who downloaded it. Once a period is finalised, the PDF cover and the Excel cover sheet say so, with the date and the reviewer's name.</p>
@@ -1913,7 +1920,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Review history</h3><span class="sub">Who moved this period between Draft, Needs review and Finalised, and why</span></div>
+        <div class="panel-head"><h3>Review history</h3><span class="sub">Who moved this period between Draft, Under review, Finalised and Locked, and why</span></div>
         <div class="table-box" id="rv-history"></div>
       </div>
     </section>
@@ -2559,6 +2566,7 @@ function saveMapping() {
 function persist() {
   const p = curPeriod();
   if (!p) return true;
+  if(reportLocked() && RV.finalFp && RV.finalFp!==reviewFp()){toast("Locked report unchanged. Reload before continuing.");return false;}
   const c = clientOf(p);
   if(c && S.company!==c.name && !changeCompanyName(c,String(S.company||"").trim())){S.company=c.name;$("s-company").value=c.name;toast("Check the company name in Companies & projects.");}
   p.updated = nowISO(); p.n = A.length; p.nAdj = ADJ.length; p.status = effStatus(); p.nVer = (RV.versions || []).length;
@@ -2572,7 +2580,7 @@ function loadPeriodData(id) {
   const d = store.get(pdKey(id)) || {}, c = clientOf(p); if(!c||c.archived)return false; changeScope();
   S = { ...blankSettings(c ? c.name : ""), ...(d.S || {}) };
   if(c)S.company=c.name;
-  A = Array.isArray(d.A) ? d.A.map(a => ({ opn: null, ...a })).map(a=>d.rv?.status==="final"?a:classifyOld(a)) : [];
+  A = Array.isArray(d.A) ? d.A.map(a => ({ opn: null, ...a })).map(a=>["final","locked"].includes(d.rv?.status)?a:classifyOld(a)) : [];
   ADJ = Array.isArray(d.adj) ? d.adj : [];
   RV = { ...blankReview(), ...(d.rv || {}) };
   isSample = false; compareTo = "cmp"; WS.cur = id;
@@ -3153,6 +3161,7 @@ function fsDiscChip() {
   return out.join("");
 }
 const fsSave = e => {
+  if(reportLocked())return;
   const el = e.target.closest("[data-fsd]"); if (!el) return;
   const k = el.dataset.fsd;
   FSD()[k] = el.type === "checkbox" ? el.checked : el.dataset.money ? (el.value === "" || !isFinite(parseFloat(el.value)) ? "" : parseFloat(el.value) * (UNIT[S.unit] || UNIT.m).div) : el.value;
@@ -5239,7 +5248,7 @@ async function exportPDF(only) { const exportScope=scopeVersion;
     font("normal", 11); doc.text(plain(only === "bplan" ? `Built from the accounts for ${S.cur}` : `For ${S.cur}`), M, y); y += 6;
     doc.text(plain(`Amounts in ${unitText()} unless stated`), M, y); y += 6;
     { const pb = sgLine(SG().prep, SG().prepRole); doc.text(plain(`Prepared ${prepared}${pb ? " by " + pb : ""}`), M, y); y += 6; }
-    if (rep && effStatus() === "final") { font("bold", 11); doc.text(plain(`Final version, finalised ${niceStamp(RV.finalAt)}${RV.finalBy ? " by " + RV.finalBy : ""}`), M, y); y += 6; font("normal", 11); }
+    if (rep && ["final","locked"].includes(effStatus())) { font("bold", 11); doc.text(plain(`Final version, finalised ${niceStamp(RV.finalAt)}${RV.finalBy ? " by " + RV.finalBy : ""}`), M, y); y += 6; font("normal", 11); }
     doc.text(plain(only === "bplan" ? "Forecasts are management estimates. Confidential." : only === "fs" ? "Prepared in the IFRS for SMEs format. " + auditLine() : "Unaudited management accounts"), M, y); y += 14;
     font("bold", 11); doc.text("Contents", M, y); y += 2; doc.setLineWidth(0.25); doc.line(M, y, R, y);
     var tocY = y + 7;
@@ -5822,7 +5831,7 @@ async function exportXLSX(only) { const exportScope=scopeVersion;
   const R0 = v => v === null || v === undefined || !isFinite(v) ? "" : Math.round(v);
   const part = !only ? "all" : only === "mgmt" || only === "fs" ? only : null;
   const X = xlBook({ company: S.company, title: (only && TASK_TITLE[only]) || "Management accounts", period: S.cur, unit: `Amounts in ${S.currency}`, fs: part === "fs", draft,
-    status: rep && effStatus() === "final" ? `Final version, finalised ${niceStamp(RV.finalAt)}${RV.finalBy ? " by " + RV.finalBy : ""}` : "" });
+    status: rep && ["final","locked"].includes(effStatus()) ? `Final version, finalised ${niceStamp(RV.finalAt)}${RV.finalBy ? " by " + RV.finalBy : ""}` : "" });
   if (part === "all" || part === "mgmt") {
     if (bud || cmp) {
       const rows = [["", S.cur].concat(bud ? [S.bud || "Budget", "Variance", "Variance %"] : []).concat(cmp ? [S.cmp, "Change", "Change %"] : [])];
@@ -5998,6 +6007,7 @@ async function readFile(file) { const ticket=++inputTicket;
   } catch (e) { toast("That file couldn't be read. Try saving it as CSV."); }
 }
 function useColumns() {
+  if(reportLocked())return toast("Create a new period or unlock this report in Review.");
   if(S.statement || S.standalone) return toast("Create a new reporting period for a trial balance.");
   if (!grid) return;
   const v = id => parseInt($(id).value, 10);
@@ -7933,9 +7943,9 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- Review status ----------
-   Draft → Needs review → Finalised. Finalising stores a fingerprint of the figures, mappings, adjustments, disclosures and commentary.
+   Draft → Under review → Finalised → Locked. Finalising stores a fingerprint of the figures, mappings, adjustments, disclosures and commentary.
    If any of them change afterwards, the period goes back to Draft and the checklist is cleared for a fresh review. */
-const RS_TEXT = { draft: "Draft", review: "Needs review", final: "Finalised", changed: "Changed after finalising" };
+const RS_TEXT = { draft: "Draft", review: "Under review", locked: "Locked", final: "Finalised", changed: "Changed after finalising" };
 const rsChip = (st, big) => `<span class="rs ${st || "draft"}${big ? " big" : ""}">${RS_TEXT[st] || "Draft"}</span>`;
 const niceStamp = iso => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
 const fullAmt = v => v === null || v === undefined || !isFinite(v) || Math.abs(v) < 0.005 ? "–" : (v < 0 ? "(" : "") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 2 }) + (v < 0 ? ")" : "");
@@ -7952,8 +7962,48 @@ function reviewFp() {
 }
 function effStatus() {
   if (isSample || !RV) return "draft";
+  if (RV.status==="locked") return "locked";
   if (RV.status === "final") return RV.finalFp && reviewFp() !== RV.finalFp ? "changed" : "final";
   return RV.status === "review" ? "review" : "draft";
+}
+function reportLocked(){return !isSample && RV?.status==="locked" && !!curPeriod();}
+function hasLockedPeriod(id){return periodsOf(id).some(p=>p.status==="locked"||store.get(pdKey(p.id))?.rv?.status==="locked");}
+const lockedControls='[data-flip-signs],#btn-usecols,#view-data [id^="s-"],#py-panel input,#py-panel button,#py-panel select,#btn-remap,#map select,#adj-list button,#adj-form :is(input,button,select,textarea),#sec-disc :is(input,button,select,textarea),#btn-basic,#btn-claude,#commentary';
+function renderReportStatus(){
+ const locked=reportLocked(),p=curPeriod(),st=effStatus();
+ $("fs-status").innerHTML=p&&!isSample?rsChip(st,true)+'<button class="linkish" type="button" data-view="review">'+(locked?'View lock details':'Review period')+'</button>':"";
+ document.querySelectorAll("[data-period-disabled]").forEach(el=>{el.disabled=false;delete el.dataset.periodDisabled;});
+ if(locked)document.querySelectorAll(lockedControls).forEach(el=>{if(!el.disabled){el.disabled=true;el.dataset.periodDisabled="1";}});
+ for(const name of ["data","map","adjust","pack","fs"]){
+  const box=$("view-"+name);
+  let note=box.querySelector(".period-lock-note");
+  if(locked&&!note){
+   note=document.createElement("div");note.className="notice period-lock-note";
+   note.innerHTML='<span>Reporting figures and disclosures are locked. Unlock in Review to make corrections.</span><button class="linkish" type="button" data-view="review">Go to Review</button>';
+   box.prepend(note);
+  }
+  if(note)note.hidden=!locked;
+ }
+}
+for(const type of ["click","beforeinput","input","change","paste","drop","submit"]){
+ document.addEventListener(type,e=>{
+  if(!reportLocked()||!e.target.closest(lockedControls+",#adj-form,#adj-list,#fs-disc,#py-panel"))return;
+  e.preventDefault();e.stopImmediatePropagation();toast("Unlock this reporting period in Review before editing.");
+ },true);
+}
+function setReviewLock(enable,reason){
+ const p=curPeriod(),by=userName();
+ if(!by||!p||isSample||saveFailed||vaultStale)return toast("Check your name and save this period before continuing.");
+ if(enable&&(effStatus()!=="final"||!RV.finalFp||reviewBlockers().length))return toast("Complete the checklist and finalise this period before locking.");
+ if(!enable&&(!reportLocked()||!reason.trim()))return toast("Enter a reason for unlocking this period.");
+ const old=JSON.stringify(RV),prior={...p};
+ if(enable){RV.status="locked";RV.lockedAt=nowISO();RV.lockedBy=by;}
+ else{RV.status="draft";RV.ticks={};RV.finalFp=null;delete RV.lockedAt;delete RV.lockedBy;}
+ reviewLog(enable?"Locked":"Unlocked and returned to draft",reason);
+ if(!persist()){
+  RV=JSON.parse(old);Object.assign(p,prior);wsSave();renderNav();renderReview();return toast("Status change could not be saved.");
+ }
+ renderReview();toast(enable?"Reporting period locked.":"Unlocked. Review again before finalising.");
 }
 function reviewLog(act, note) {
   if (isSample || !RV) return;
@@ -8002,9 +8052,9 @@ function renderReview() {
   const p = curPeriod(), c = curClient(), st = effStatus(), t = (RV && RV.ticks) || {};
   $("rv-title").textContent = p ? "Review · " + p.label : "Review";
   $("rv-sub").textContent = p ? `${c.name} · ${A.length} ${S.statement?"statement lines":"accounts"} · ${ADJ.length} adjustment${ADJ.length === 1 ? "" : "s"}` : DEMO_NAME;
-  $("rv-badge").innerHTML = rsChip(st, true);
+  $("rv-badge").innerHTML = isSample?"":rsChip(st, true);
   $("rv-note-sample").hidden = !isSample;
-  const { auto, manual } = reviewChecks(), lock = isSample || st === "final";
+  const { auto, manual } = reviewChecks(), lock = isSample || st==="locked" || st === "final";
   const mk = ok => ok === true ? `<span class="mk ok">✓</span>` : ok === false ? `<span class="mk no">×</span>` : `<span class="mk na">–</span>`;
   $("rv-checks").innerHTML = `<div class="rv-group">Checked by Acivaz</div><ul class="rv-list">` +
     auto.map(x => `<li>${mk(x.ok)}<span><b>${esc(x.l)}</b>${x.why ? `<small>${esc(x.why)}</small>` : ""}</span><span>${x.go ? `<button class="linkish" type="button" data-view="${x.go}">Fix</button>` : ""}</span></li>`).join("") + `</ul>` +
@@ -8014,21 +8064,23 @@ function renderReview() {
   const step = k => `<span class="${(st === "changed" ? "draft" : st) === k ? "on" : ""}">${RS_TEXT[k]}</span>`;
   let btns = "";
   if (isSample) btns = `<button class="btn primary" type="button" data-view="clients">Open a client to review</button>`;
-  else if (st === "final") btns = `<button class="btn" type="button" data-rv="reopen">Reopen for changes</button>`;
+  else if(st==="locked") btns='<button class="btn" type="button" data-rv="unlock">Unlock and return to draft</button>';
+  else if(st==="final") btns='<button class="btn primary" type="button" data-rv="lock">Lock period</button><button class="btn" type="button" data-rv="reopen">Reopen for changes</button>';
   else if (st === "review") btns = `<button class="btn primary" type="button" data-rv="final"${can ? "" : " disabled"}>Finalise</button><button class="btn" type="button" data-rv="back">Return to draft</button>`;
-  else btns = `<button class="btn primary" type="button" data-rv="submit"${A.length ? "" : " disabled"}>Send for review</button><button class="btn" type="button" data-rv="final"${can ? "" : " disabled"}>Finalise</button>`;
-  $("rv-actions").innerHTML = `<div class="rv-flow">${step("draft")}<span>→</span>${step("review")}<span>→</span>${step("final")}</div>` +
+  else btns = `<button class="btn primary" type="button" data-rv="submit"${A.length ? "" : " disabled"}>Send for review</button>`;
+  $("rv-actions").innerHTML = `<div class="rv-flow">${step("draft")}<span>→</span>${step("review")}<span>→</span>${step("final")}<span>→</span>${step("locked")}</div>` +
+    (st==="locked"?`<p class="help">Locked ${esc(niceStamp(RV.lockedAt))} by ${esc(RV.lockedBy)}. The report can still be exported. Unlocking clears the checklist and returns it to Draft.</p>`:"") +
     (st === "final" ? `<p class="help" style="margin:0">Finalised ${esc(niceStamp(RV.finalAt))}${RV.finalBy ? " by " + esc(RV.finalBy) : ""}. Downloads are now final versions. Any change to the figures, mappings, adjustments, disclosures or commentary sends the period back to Draft.</p>` : "") +
     `<label>Your name<input type="text" id="rv-user" value="${esc(userName())}" placeholder="Recorded in the history and on downloads" autocomplete="name"${isSample ? " disabled" : ""}></label>` +
-    `<label>Note for the history (optional)<textarea id="rv-note" placeholder="For example: queries raised with the client, or what was checked"${isSample ? " disabled" : ""}></textarea></label>` +
+    `<label>${st==="locked"?"Reason for unlocking (required)":"Note for the history (optional)"}<textarea id="rv-note" placeholder="For example: queries raised with the client, or what was checked"${isSample ? " disabled" : ""}></textarea></label>` +
     `<div class="actions">${btns}</div>` +
-    (st !== "final" && bl.length ? `<p class="help" style="margin:0"><strong>Before finalising:</strong> ${bl.map(esc).join("; ")}.</p>` : "") +
+    (!lock && bl.length ? `<p class="help" style="margin:0"><strong>Before finalising:</strong> ${bl.map(esc).join("; ")}.</p>` : "") +
     `<p class="help" style="margin:0">Each download records the period's status at the time. Acivaz checks that the figures add up and the pack is complete. It does not replace professional review, signing by the directors, or an assessment of compliance with the law or IFRS for SMEs.</p>`;
   const h = (RV && RV.history) || [];
   $("rv-history").innerHTML = h.length ? `<table class="rv-hist"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Note</th></tr></thead><tbody>${h.map(x => `<tr><td style="white-space:nowrap">${esc(niceStamp(x.at))}</td><td>${esc(x.by || "–")}</td><td>${esc(x.act)}</td><td>${esc(x.note || "")}</td></tr>`).join("")}</tbody></table>` : `<p class="help">Nothing yet. Imports, adjustments and status changes are recorded here.</p>`;
 }
 document.addEventListener("change", e => {
-  const el = e.target.closest("[data-rv-tick]"); if (!el || isSample) return;
+  const el = e.target.closest("[data-rv-tick]"); if (!el || isSample || reportLocked()) return;
   const k = el.dataset.rvTick; RV.ticks = RV.ticks || {};
   if (el.checked) RV.ticks[k] = { by: userName(), at: nowISO() }; else delete RV.ticks[k];
   persist(); renderReview();
@@ -8038,6 +8090,8 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-rv]"); if (!b || b.disabled || isSample) return;
   const note = ($("rv-note") && $("rv-note").value.trim()) || "", act = b.dataset.rv;
   if (!userName() && act !== "back") { toast("Enter your name first, so the history shows who did this."); $("rv-user").focus(); return; }
+  if(act==="lock"||act==="unlock")return setReviewLock(act==="lock",note);
+  if(reportLocked()||act==="final"&&effStatus()!=="review")return;
   if (act === "submit") { RV.status = "review"; reviewLog("Sent for review", note); toast("Sent for review. The reviewer confirms the checklist, then finalises."); }
   else if (act === "back") { RV.status = "draft"; reviewLog("Returned to draft", note); toast("Back to Draft."); }
   else if (act === "reopen") { RV.status = "draft"; RV.ticks = {}; RV.finalFp = null; reviewLog("Reopened for changes", note); toast("Reopened. Finalise again when the review is done."); }
@@ -8359,8 +8413,8 @@ function renderExport() {
   const p = curPeriod(), c = curClient(), st = effStatus();
   $("ex-title").textContent = p ? "Export · " + p.label : "Export";
   $("ex-sub").textContent = p ? `${c.name} · PDF and Excel, prepared in this browser` : DEMO_NAME;
-  $("ex-status").innerHTML = st === "final"
-    ? `<div class="notice good"><span><strong>Finalised</strong> ${esc(niceStamp(RV.finalAt))}${RV.finalBy ? " by " + esc(RV.finalBy) : ""}. Downloads are recorded as final versions.</span></div>`
+  $("ex-status").innerHTML = ["locked","final"].includes(st)
+    ? `<div class="notice good"><span><strong>${st==="locked"?"Locked · Finalised":"Finalised"}</strong> ${esc(niceStamp(RV.finalAt))}${RV.finalBy ? " by " + esc(RV.finalBy) : ""}. Downloads are recorded as final versions.</span></div>`
     : `<div class="notice warn"><span><strong>${esc(RS_TEXT[st])}.</strong> This period is not finalised yet. Downloads are recorded with this status in the list of versions below.</span>${isSample ? "" : `<button class="linkish" type="button" data-view="review">Go to Review</button>`}</div>`;
   if (document.activeElement !== $("deck-for")) $("deck-for").value = S.deckFor || "";
   const v = (RV && RV.versions) || [];
@@ -8506,7 +8560,7 @@ function renderClients() {
   const cp = curPeriod();
   registerBooks();const cards = WS.clients.filter(c=>!c.archived).sort((a, b) => a.name.localeCompare(b.name)).map(c => {
     const ps = periodsOf(c.id), latest = ps[0];
-    const rows = ps.map(p => { const isCur = cp && p.id === cp.id, st = isCur ? effStatus() : p.status || "draft"; return `<tr class="${isCur ? "is-cur" : ""}"><td><b>${esc(p.label)}</b>${isCur ? ` <span class="muted">· open</span>` : ""}</td><td>${rsChip(st)}</td><td class="n">${isCur ? A.length : p.n || 0}</td><td class="n">${isCur ? ADJ.length : p.nAdj || 0}</td><td class="n">${isCur ? (RV.versions || []).length : p.nVer || 0}</td><td style="white-space:nowrap">${esc(niceStamp(p.updated))}</td><td><div class="acts"><button class="btn small primary" type="button" data-ws="open" data-p="${p.id}">${isCur ? "Continue" : "Open"}</button><button class="btn small" type="button" data-ws="del-period" data-p="${p.id}">Delete</button></div></td></tr>`; }).join("");
+    const rows = ps.map(p => { const isCur = cp && p.id === cp.id, st = isCur ? effStatus() : p.status || "draft"; return `<tr class="${isCur ? "is-cur" : ""}"><td><b>${esc(p.label)}</b>${isCur ? ` <span class="muted">· open</span>` : ""}</td><td>${rsChip(st)}</td><td class="n">${isCur ? A.length : p.n || 0}</td><td class="n">${isCur ? ADJ.length : p.nAdj || 0}</td><td class="n">${isCur ? (RV.versions || []).length : p.nVer || 0}</td><td style="white-space:nowrap">${esc(niceStamp(p.updated))}</td><td><div class="acts"><button class="btn small primary" type="button" data-ws="open" data-p="${p.id}">${isCur ? "Continue" : "Open"}</button><button class="btn small" type="button" data-ws="del-period" ${st==="locked"?"disabled":""} data-p="${p.id}">Delete</button></div></td></tr>`; }).join("");
     return `<div class="panel ws-client"><div class="panel-head"><h3>${esc(c.name)} ${c.demoLedger?" · Saved example snapshot":""} ${c.bookId&&!linkedBook(c)?" · Ledger missing, restore backup or relink below":""}<span class="muted" style="font-family:var(--font-body);font-size:13px;font-weight:500">${ps.length} period${ps.length === 1 ? "" : "s"}</span></h3><div class="actions"><button class="btn small" type="button" data-ws="np-toggle" data-c="${c.id}">New period</button><button class="btn small" type="button" data-ws="del-client" data-c="${c.id}">Archive company</button><button class="btn small" data-ws="open-ledger" data-c="${c.id}">Books</button><details><summary>Rename</summary><input aria-label="Company name" id="rename-${c.id}" value="${esc(c.name)}"><button class="btn small" data-ws="rename-company" data-c="${c.id}">Save name</button></details></div></div>
       <div class="ws-np" id="np-${c.id}" hidden><label>Period name<input type="text" id="np-label-${c.id}" placeholder="For example: Year ended 31 December 2027"></label>${latest ? `<label class="check" style="flex:0 1 auto;flex-direction:row;color:var(--ink)"><input type="checkbox" id="np-roll-${c.id}" checked><span>Roll forward settings and disclosures from ${esc(latest.label)}</span></label>` : ""}<button class="btn small primary" type="button" data-ws="np-create" data-c="${c.id}">Create period</button></div>
       ${ps.length ? `<div class="table-box"><table class="ws-table"><thead><tr><th>Reporting period</th><th>Status</th><th class="n">Accounts</th><th class="n">Adjustments</th><th class="n">Downloads</th><th>Last saved</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="help">No periods yet.</p>`}</div>`;
@@ -8553,6 +8607,7 @@ document.addEventListener("click", async e => {
   }
   else if (act === "open") { if (curPeriod() && b.dataset.p === curPeriod().id) show(S.standalone?"appraisal":A.length ? (activeSpace==="accounting"?"review":"pack") : "data"); else openPeriod(b.dataset.p); }
   else if (act === "del-period") {
+    if(store.get(pdKey(b.dataset.p))?.rv?.status==="locked")return toast("Unlock the period in Review before deleting it.");
     if (!armed(b, "Confirm delete")) return;
     const id = b.dataset.p, wasCur = curPeriod() && curPeriod().id === id, p = WS.periods.find(x => x.id === id);
     deletePeriodData(id); wsSave();
@@ -8566,11 +8621,11 @@ document.addEventListener("click", async e => {
 function renderNav() {
   const p = curPeriod(), c = curClient(), st = effStatus();
   $("brand-co").textContent=isSample?DEMO_NAME:c?c.name:"No client open";
-  $("hdr-status").innerHTML = p ? rsChip(st) : "";
+  renderReportStatus();
   $("period-tab").textContent=isSample?(show.cur==="books"?"Example books":S.cur):p?p.label:"Choose a client";
   const items = [];
   if (c) {
-    for (const x of periodsOf(c.id)) { const on = x.id === p.id; items.push(`<button class="tab-item" type="button" data-period="${x.id}"${on ? ' aria-current="true"' : ""}><span class="step">${on ? "●" : "·"}</span><span><b>${esc(x.label)}</b><small>${RS_TEXT[on ? st : x.status || "draft"]} · ${on ? A.length : x.n || 0} accounts · saved ${esc(niceStamp(x.updated))}</small></span></button>`); }
+    for (const x of periodsOf(c.id)) { const on = x.id === p.id; items.push(`<button class="tab-item" type="button" data-period="${x.id}"${on ? ' aria-current="true"' : ""}><span class="step">${on ? "●" : "·"}</span><span><b>${esc(x.label)}</b><small>${on ? A.length : x.n || 0} accounts · saved ${esc(niceStamp(x.updated))}</small></span></button>`); }
     items.push(`<button class="tab-item" type="button" data-ws="new-period"><span class="step">+</span><span><b>New period for ${esc(c.name)}</b><small>Settings and disclosures roll forward; mappings are reused</small></span></button>`);
   } else items.push(`<button class="tab-item" type="button" data-view="clients"><span class="step">+</span><span><b>Choose a client</b><small>Each period belongs to a client. Open or add one in Companies & projects.</small></span></button>`);
   if (!isSample) items.push(`<button class="tab-item" type="button" data-ws="sample"><span class="step">·</span><span><b>Example data</b><small>${esc(SAMPLE_SETTINGS.company)}, fictional</small></span></button>`);
@@ -8847,6 +8902,7 @@ function vPlan(units,replace){
   vCheck(!replace||replacing,"Replace requires the same company ID. Restore as a copy instead.");
   const c=vClone(u.company);
   if(replacing){
+   vCheck(!hasLockedPeriod(orig.id),"Unlock all locked periods first or restore as a separate copy.");
    ws.clients=ws.clients.filter(x=>x!==orig);
    if(orig.bookId)bk.books=bk.books.filter(x=>x.id!==orig.bookId);
    for(const p of ws.periods.filter(x=>x.client===orig.id)){
@@ -8871,7 +8927,7 @@ function vPlan(units,replace){
    ws.periods.push(m);
    const values=vClone(p.values);
    values[0].S.company=c.name;
-   if(c.name!==u.company.name&&values[0].rv?.status==="final"){values[0].rv.status="draft";values[0].rv.finalFp=null;values[0].rv.ticks={};m.status="draft";}
+   if(c.name!==u.company.name&&["final","locked"].includes(values[0].rv?.status)){values[0].rv.status="draft";values[0].rv.finalFp=null;values[0].rv.ticks={};m.status="draft";}
    vPeriodKeys(id).forEach((k,i)=>set(k,values[i]));
    if(p.file)files["audit:p:"+id]=binDec(p.file);
    if(!c.archived&&!first)first=id;
@@ -9648,6 +9704,7 @@ function selectRegistered(c,retain=false){
  if(!loadPeriodData(p.id))return;wsSave();renderAll();bkView="overview";show(tax?"tax":"books");
 }
 function changeCompanyName(c,name){
+ if(c&&name!==c.name&&hasLockedPeriod(c.id))return false;
  if(c?.archived)return false;
  if(!c||c.demoLedger||!name||sameName(name,DEMO_NAME)||WS.clients.some(x=>x!==c&&sameName(x.name,name)))return false;
  registerBooks();
@@ -9687,6 +9744,7 @@ function registerAction(btn,action){
   show("clients");return;
  }
  if(action==="purge-client"){
+  if(c&&hasLockedPeriod(c.id))return toast("Restore the company and unlock its reporting periods before deletion.");
   if(!c?.archived||$("purge-"+c.id).value!==c.name)return toast("Type the exact archived company name.");
   if(!armed(btn,"Confirm deletion of all records"))return;
   const old=BK.books;
