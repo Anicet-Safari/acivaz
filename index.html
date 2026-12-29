@@ -2093,6 +2093,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
  <button class="btn primary" id="v-apply">Restore as a copy</button>
  </section>
 </dialog>
+<script src="fr-ui.js?v=1"></script>
 <script>
 (() => {
 "use strict";
@@ -3811,13 +3812,14 @@ const RESULT_KEYS = [["rev", "Revenue"], ["gp", "Gross profit"], ["op", "Operati
 const GHOST_LINES = [["rev", "Revenue", 1], ["cos", "Cost of sales", -1], ["gp", "Gross profit", 1], ["opex", "Operating costs", -1], ["op", "Operating profit", 1], ["np", "Net profit", 1]];
 const GHOST_DRIVERS = [["rev", "revenue", 1], ["cos", "cost of sales", -1], ["staff", "staff costs", -1], ["selling", "selling costs", -1], ["admin", "administration costs", -1], ["dep", "depreciation", -1], ["oi", "other income", 1], ["fin", "finance costs", -1], ["tax", "income tax", -1]];
 const untag = h => String(h).replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-function ghostTakeaway(cur, base, label) {
+function ghostTakeaway(cur, base, label,lang=interfaceLang) {
   const u = unitShort(), d = cur.np - base.np, p = base.np ? d / Math.abs(base.np) : null;
   const bgm = base.rev ? base.gp / base.rev : 0, cgm = cur.rev ? cur.gp / cur.rev : 0;
   const eff = [{ l: "the change in revenue", v: (cur.rev - base.rev) * bgm }, { l: "the change in gross margin", v: cur.rev * (cgm - bgm) }]
     .concat(GHOST_DRIVERS.filter(([k]) => k !== "rev" && k !== "cos").map(([k, l, dir]) => ({ l, v: (cur[k] - base[k]) * dir })))
     .filter(x => Math.abs(x.v) >= 0.005 * Math.max(1, Math.abs(base.rev)));
   const up = eff.filter(x => x.v > 0).sort((a, b) => b.v - a.v)[0], dn = eff.filter(x => x.v < 0).sort((a, b) => a.v - b.v)[0];
+  if(lang==="fr"&&FR)return FR.profit({u,cur,base,label,d,p,up,dn,amt,pct,esc,tr:v=>frFixed(v)||v});
   let t = `Net profit is <b>${esc(u)} ${amt(cur.np)}</b> against ${amt(base.np)} for ${esc(label)}, `;
   t += Math.abs(d) < 0.0005 * Math.max(1, Math.abs(base.rev)) ? "level with it." : `${d > 0 ? "ahead" : "behind"} by <b class="${d > 0 ? "up" : "down"}">${amt(Math.abs(d))}</b>${p !== null && isFinite(p) ? ` (${pct(Math.abs(p), 0)})` : ""}.`;
   if (up && dn) t += ` The biggest lift came from ${up.l} (${amt(up.v, { sign: true })}) and the biggest drag from ${dn.l} (${amt(dn.v, { sign: true })}).`;
@@ -5628,7 +5630,7 @@ async function exportPDF(only,langJob=null) { const loc=langJob||outputFrench();
   if (cf) pdfWaterfall(doc, M + cw + 8, y + 2, cw, ch, "How cash moved", { l: "Opening cash", v: cf.openCash }, [{ l: "Operating", v: cf.op }, { l: "Investing", v: cf.iv }, { l: "Financing", v: cf.fi }], { l: "Closing cash", v: cf.closeCalc });
   y += ch + 10;
   font("normal", 7.5); doc.setTextColor(90, 90, 90); doc.text(plain(`All charts in ${unitText()}.`), M, y); doc.setTextColor(0, 0, 0); y += 6;
-  if (base) { ensure(16); font("bold", 8.5); doc.text("Takeaway", M, y); y += 4.2; para(untag(ghostTakeaway(cur, base, baseLbl)), 9); y += 3; }
+  if (base) { ensure(16); font("bold", 8.5); doc.text("Takeaway", M, y); y += 4.2; para(untag(ghostTakeaway(cur, base, baseLbl,reportLang())), 9); y += 3; }
   heading("Ratio scorecard", true);
   y += pdfScorecard(doc, M, y + 1, R - M, cur, cmp) + 6;
   ensure(30 + costLines(cur, cmp).rows.length * 6.2);
@@ -8508,7 +8510,7 @@ isTable(s,{x:.6,y:1.9,w:12.13,fs:12,rowH:.34,cw:1.72});
 if(!external){
     const base = bud || cmp, blbl = bud ? (S.bud || "Budget") : S.cmp;
     if (base) {
-      s = slide("What moved net profit", 1, untag(ghostTakeaway(cur, base, blbl)));
+      s = slide("What moved net profit", 1, untag(ghostTakeaway(cur, base, blbl,reportLang())));
       waterfall(s, { x: 0.6, y: 2.0, w: 12.13, h: 4.75 }, { l: blbl, v: base.np }, bridgeSteps(cur, base), { l: S.cur, v: cur.np });
     }
 }
@@ -8582,7 +8584,7 @@ if(kind!=="internal"&&risks.length){
 if(credit){
  summary("Credit assessment",opt.purpose||"For credit committee discussion. Subject to independent verification.",[["Repayment and security",[N.loanAmt>0?"Requested loan of "+money(N.loanAmt)+".":"Loan amount unconfirmed.",opt.security?"Security · "+opt.security:"No security information supplied.",flow]],["Analyst view",opt.opinion?[opt.opinion]:[down<0?"Downside year-end cash falls below zero.":"Downside year-end cash remains non-negative.","No analyst recommendation recorded."]]]);
 }
-const matters=opt.matters??suggestMatters(kind);
+const matters=opt.matters??suggestMatters(kind).map(r=>Object.fromEntries(Object.keys(r).map(k=>[k,translatedMatter(r,k,reportLang())])));
 const pages=Math.ceil(matters.length/3);
 let offset=0;
 for(let p=0;p<pages;p++){
@@ -8644,7 +8646,11 @@ if(external||board){
 }
 const matterTitles={internal:"Operational priorities and action plan",board:"Matters requiring board approval",credit:"Credit considerations and conditions",pitch:"Investment proposition and next steps"};
 const matterAsk={internal:"Decision needed",board:"Approval requested",credit:"Condition to assess",pitch:"Investor next step"};
-const matterRows=new Map();
+const matterRows=new Map(),manualMatter=new WeakMap();
+function translatedMatter(r,k,lang){
+ const t=r[k];
+ return lang==="fr"&&!manualMatter.get(r)?.has(k)&&t?(frFixed(t)||t):t;
+}
 function suggestMatters(kind){
  const {cur,cmp,cf,bud}=snapshot(),N=bpNums(),b=BP(),f=b.funding||{},out=[];
  const board=kind==="board",credit=kind==="credit",pitch=kind==="pitch",external=credit||pitch;
@@ -8687,12 +8693,12 @@ function matterSet(refresh=false){
  return data.rows;
 }
 function matterValues(){
- return matterSet().map(r=>Object.fromEntries(matterFields.map(([k])=>[k,dkText(r[k])])));
+ return matterSet().map(r=>Object.fromEntries(matterFields.map(([k])=>[k,dkText(translatedMatter(r,k,reportLang()))])));
 }
 function matterDraw(){
  const rows=matterSet(true),kind=$("pt-kind").value||"internal";
  $("dm-title").textContent=matterTitles[kind];
- $("dm-list").innerHTML=rows.map((row,i)=>'<fieldset data-row="'+i+'"><legend>Matter '+(i+1)+'</legend><div class="dm-grid">'+matterFields.map(([key,label,max])=>'<label>'+(key==="ask"?matterAsk[kind]:label)+(key==="due"?'<input type="date" data-field="due" value="'+esc(row.due)+'">':max>50?'<textarea rows="3" required data-field="'+key+'" maxlength="'+max+'">'+esc(row[key])+'</textarea>':'<input data-field="'+key+'" '+(key==="issue"?'required ':'')+'maxlength="'+max+'" value="'+esc(row[key])+'">')+'</label>').join("")+'</div><div class="actions"><button type="button" class="btn small" data-do="up" '+(!i?'disabled':'')+'>Move up</button><button type="button" class="btn small" data-do="down" '+(i===rows.length-1?'disabled':'')+'>Move down</button><button type="button" class="btn small" data-do="remove">Remove</button></div></fieldset>').join("")||'<p>No discussion slide will be included.</p>';
+ $("dm-list").innerHTML=rows.map((row,i)=>'<fieldset data-row="'+i+'"><legend>Matter '+(i+1)+'</legend><div class="dm-grid">'+matterFields.map(([key,label,max])=>'<label>'+(key==="ask"?matterAsk[kind]:label)+(key==="due"?'<input type="date" data-field="due" value="'+esc(row.due)+'">':max>50?'<textarea rows="3" required data-field="'+key+'" maxlength="'+max+'">'+esc(translatedMatter(row,key,interfaceLang))+'</textarea>':'<input data-field="'+key+'" '+(key==="issue"?'required ':'')+'maxlength="'+max+'" value="'+esc(translatedMatter(row,key,interfaceLang))+'">')+'</label>').join("")+'</div><div class="actions"><button type="button" class="btn small" data-do="up" '+(!i?'disabled':'')+'>Move up</button><button type="button" class="btn small" data-do="down" '+(i===rows.length-1?'disabled':'')+'>Move down</button><button type="button" class="btn small" data-do="remove">Remove</button></div></fieldset>').join("")||'<p>No discussion slide will be included.</p>';
  matterValidate(rows);
 }
 function matterValidate(rows){
@@ -8703,7 +8709,7 @@ function matterValidate(rows){
 }
 $("dm-list").addEventListener("input",e=>{
  const k=e.target.dataset.field;if(!k)return;
- const rows=matterSet();rows[+e.target.closest("fieldset").dataset.row][k]=e.target.value;matterValidate(rows);
+ const rows=matterSet(),r=rows[+e.target.closest("fieldset").dataset.row];if(!manualMatter.has(r))manualMatter.set(r,new Set());manualMatter.get(r).add(k);r[k]=e.target.value;matterValidate(rows);
 });
 $("dm-editor").addEventListener("click",e=>{
  const button=e.target.closest("[data-do]");if(!button)return;
@@ -10303,7 +10309,9 @@ function fiscalAction(b,a,act){
 /* ---------- Start ---------- */
 /* Interface strings are captured from the static template before client data loads.
    Imported descriptions, entered values and report commentary are never translated. */
+const FR=window.acvFR?.labels?window.acvFR:null;
 const frenchLabels=Object.freeze({
+ ...FR?.labels,
  "Use interface language": "Suivre l’interface",
  "Language for reports": "Langue des rapports",
  "Home": "Accueil",
@@ -10613,6 +10621,7 @@ let frEngine=null,frBusy=false,frEpoch=0,frObserver,frTimer,frPass=0;
 const frOriginal=new WeakMap(),frAttrs=new WeakMap();
 const reportLang=()=>((isSample?exampleLang:curClient()?.briefLang)||interfaceLang);
 function frFixed(t){
+ const phrase=FR?.dynamic(t);if(phrase)return phrase;
  const k=t.toLowerCase();
  const numbered=t.match(/^(\d+\. )(.+)$/);
  if(numbered&&frTerms.has(numbered[2].toLowerCase()))return numbered[1]+frTerms.get(numbered[2].toLowerCase());
@@ -10693,10 +10702,13 @@ function frWalk(){
   }
   if(!fr){if(last)apply(t);return}
   if(last?.to===v)return;
+  if(!key&&FR&&n.parentElement?.closest("#pt-period,#pt-company,#space-context,#period-tab,#pack-sub,#fs-subt,#hub-recent,#results-h,#is-sub,#bs-sub,#results-legend,th.n")){
+   const dated=FR.dates(frFixed(t)||t);if(dated!==t){apply(dated);return}
+  }
   if(t.length<2||protect.has(t)||!/[a-z]/i.test(t))return;
   const fixed=frFixed(t);
   if(fixed){apply(fixed);return}
-  if(!frEngine||!frCandidates(t)||n.parentElement?.closest("svg,td.code"))return;
+  if(!frEngine||!frCandidates(t)||n.parentElement?.closest("svg,td.code,#period-tab,#pt-period,#hub-recent"))return;
   if(!list.has(t))list.set(t,[]);
   list.get(t).push(apply);
  }
@@ -10704,7 +10716,7 @@ function frWalk(){
  try{
   for(let n=walk.nextNode();n;n=walk.nextNode()){
    const e=n.parentElement;
-   if(!e||!n.data.trim()||e.closest("script,style,textarea,[contenteditable],#brief-content,#ui-language,#brief-language,#out-locale,#fr-info,#brand-co,#period-tab,#pack-company,#fs-company,#preview,#tb-head,#tb-sheet,#colpick select,body [translate=no],.code,pre"))continue;
+   if(!e||!n.data.trim()||e.closest("script,style,textarea,[contenteditable],#brief-content,#ui-language,#brief-language,#out-locale,#fr-info,#brand-co,#pack-company,#fs-company,#preview,#tb-head,#tb-sheet,#colpick select,body [translate=no],.code,pre"))continue;
    if(fr&&e.closest('[hidden],dialog:not([open])'))continue;
    if(fr&&e.closest('#map tbody td:nth-child(-n+2),#hub-recent [data-period] b,#menu-period [data-period] b,#tb-check details td:nth-child(-n+2)'))continue;
    if(e.tagName==="OPTION"&&!e.hasAttribute("value"))e.value=e.value;
@@ -10750,6 +10762,7 @@ function outputFrench(){
  function tr(v){
   if(!fr||typeof v!=="string")return v;
   const t=v.trim();
+  if(FR&&(t===S.cur||t===S.cmp))return FR.dates(t);
   if(!t||guard.has(t)||done.has(t))return v;
   if(t.includes(" - ")&&t.includes(S.company))return t.split(" - ").map(part=>part===t?part:tr(part)).join(" - ");
   if(t.includes(" · ")){const p=t.split(" · ");if(p.some(q=>guard.has(q)))return p.map(tr).join(" · ")}
@@ -10830,6 +10843,8 @@ $("ui-language").onchange=e=>{
  try{localStorage.setItem("acv:language",JSON.stringify(interfaceLang))}catch{toast("Language preference not saved.")}
  frEpoch++;if(frObserver&&interfaceLang==="en")frWalk();applyLanguage();frSync();if(interfaceLang==="fr"&&frObserver){frWatch();frRefresh();frEnable(false)}
  if(show.cur==="guide")spaceMenu("guide");if(show.cur==="map")renderMapping();if(show.cur==="data"&&grid)tbPreview();
+ if(show.cur==="present")ptUpdate();
+ if(show.cur==="pack"&&A.length){const x=snapshot();renderResults(x.cur,compareTo==="bud"?x.bud:x.cmp,compareTo==="bud"?(S.bud||"Budget"):S.cmp)}
  if(show.cur==="home")renderHome();
  if(show.cur==="data"||show.cur==="map")renderImportHead();
  if(show.cur==="fs"&&A.length){const x=snapshot();renderIS(x.cur,x.cmp,x.bud,x.built.noteOf);renderBS(x.cur,x.cmp,x.open,x.built.noteOf)}
@@ -10838,7 +10853,7 @@ function briefData(lang){
  const tr=s=>wording(s,lang),cur=compute("cur"),cmp=compute("cmp"),cf=cashFlow(cur,openingBS());
  const sections=[];
  function add(title,lines,other){
-  const cols=[tr(title),S.cur==="This period"?tr(S.cur):S.cur];if(other)cols.push(S.cmp==="Comparative"?tr(S.cmp):S.cmp);
+  const date=v=>lang==="fr"&&FR?FR.dates(tr(v)):v;const cols=[tr(title),date(S.cur)];if(other)cols.push(date(S.cmp));
   sections.push([cols,...lines.map(([label,a,b])=>[tr(label),a,...(other?[b]:[])])]);
  }
  add("Income statement",IS_LINES.map(l=>[l.l,isDisp(l,cur),isDisp(l,cmp)]),cmp);
