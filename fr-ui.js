@@ -622,12 +622,58 @@ const labels={
   "Sales at whole units": "Chiffre d’affaires en unités entières",
   "Weighted average cost (%)": "Coût moyen pondéré (%)",
   "Debt weight (%)": "Part de la dette (%)",
-  "Equity weight (%)": "Part des capitaux propres (%)"
+  "Equity weight (%)": "Part des capitaux propres (%)",
+  "Add logo": "Ajouter un logo",
+  "No opening balances: cash flow not prepared": "Sans soldes d’ouverture, le tableau des flux ne peut pas être établi",
+  "First period: no comparatives": "Premier exercice sans données comparatives",
+  "Comparatives from last year's accounts": "Comparatifs provenant des comptes précédents",
+  "Add opening balances to see how cash moved through operations, investment and financing.": "Ajoutez les soldes d’ouverture pour analyser les flux d’exploitation, d’investissement et de financement.",
+  "Add opening balances": "Ajouter les soldes d’ouverture",
+  "Share of revenue plus other income": "Part du chiffre d’affaires et des autres produits",
+  "100 of income": "100 de produits",
+  "Per 100 of income": "Pour 100 de produits",
+  "Per 100 · change": "Variation pour 100",
+  "Worse": "Moins favorable",
+  "level": "Stable",
+  "Healthy at 25% or more": "Satisfaisant à partir de 25 %",
+  "30 to 60 days": "30 à 60 jours",
+  "3 times or more": "3 fois ou plus",
+  "Review selling prices and the cost of the main inputs.": "Revoir les prix de vente et le coût des principaux intrants.",
+  "Find the two largest cost lines to cut or reprice.": "Identifier les deux principaux postes de dépenses à réduire ou à renégocier.",
+  "Set a ceiling for overheads against revenue for next quarter.": "Plafonner les frais généraux en proportion du chiffre d’affaires du prochain trimestre.",
+  "Plan cash for bills due in the next three months.": "Prévoir les liquidités nécessaires pour les factures des trois prochains mois.",
+  "Plan cash for bills due without relying on stock.": "Prévoir le règlement des factures sans compter sur la vente du stock.",
+  "Clear slow stock and match buying to sales.": "Écouler les stocks à rotation lente et adapter les achats aux ventes.",
+  "Agree payment terms with suppliers that fit the cash cycle.": "Négocier des délais fournisseurs adaptés au cycle de trésorerie.",
+  "Agree a plan to reduce borrowing or add equity.": "Convenir d’un plan de désendettement ou de renforcement des fonds propres.",
+  "Discuss refinancing or a lower interest rate with the bank.": "Négocier un refinancement ou une baisse de taux avec la banque.",
+  "Build a 13-week cash forecast and agree who acts on it.": "Préparer des prévisions de trésorerie sur 13 semaines et attribuer les responsabilités.",
+  "Keep the current plan and review the same measures next month.": "Maintenir le plan et réexaminer ces indicateurs le mois prochain.",
+  "No ratio is outside its guide this period.": "Tous les ratios respectent les seuils de référence pour cette période.",
+  "Performance": "Performance",
+  "Cash and working capital": "Trésorerie et besoin en fonds de roulement",
+  "Points for attention": "Points de vigilance",
+  "Opening": "Ouverture"
 };
 const months=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const names="january february march april may june july august september october november december".split(" ");
 const dates=t=>String(t??"").replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December) (?=\d{4}\b)/gi,m=>months[names.indexOf(m.trim().toLowerCase())]+" ");
 function dynamic(t){
+ const ratio=t.match(/^(.+?) is (.+?)(?: \(was (.+?)\))?; guide: (.+)\.$/);
+ const val=v=>v.replace(/(\d)\.(\d)/g,"$1,$2").replace(/ days/g," jours").replace(/%/g," %");
+ const guide=x=>val(x).replace("healthy at ","satisfaisant à partir de ").replace(" or more"," ou plus").replace(" or less"," ou moins").replace(" or fewer"," ou moins").replace(" to "," à ").replace(" times"," fois").replace("satisfaisant à partir de 25 % ou plus","satisfaisant à partir de 25 %");
+ if(ratio)return (terms[ratio[1]]||ratio[1])+" : "+val(ratio[2])+(ratio[3]?" (contre "+val(ratio[3])+")":"")+". Repère : "+guide(ratio[4])+".";
+ if(/^Net profit for .+ is /.test(t))return dates(t.replace(/^Net profit for (.+?) is /,"Résultat net pour $1 : ").replace(/, (up|down) (.+?) on /,(_,k,v)=>", en "+(k==="up"?"hausse":"baisse")+" de "+v+" par rapport à ").replace(/ and /g," et ").replace(/in line with budget/g,"conforme au budget").replace("ahead of budget","au-dessus du budget").replace("behind budget","en dessous du budget").replace(/Revenue of (.+?) earned a gross margin of /,"Chiffre d’affaires de $1, taux de marge brute de ").replace(/Cash rose by (.+?) to /,"La trésorerie a augmenté de $1 pour atteindre ").replace(/Cash fell by (.+?) to /,"La trésorerie a baissé de $1 pour atteindre ").replace("with operations using cash","avec une consommation de trésorerie liée à l’exploitation"));
+ if(/^For .+\. Costs in brackets; a positive variance is favourable\.$/.test(t))return dates(t.replace("For ","Pour ").replace(". Costs in brackets; a positive variance is favourable.",". Charges entre parenthèses. Un écart positif est favorable."));
+ if(/^(.+) against (.+)$/.test(t)&&!t.includes("."))return dates(t.replace(" against "," par rapport à ").replace("budget and ","budget et à "));
+ if(/^.+ to .+, \w+ (millions|thousands)$/.test(t))return dates(t.replace(" to "," à ").replace("thousands","milliers"));
+ if(/^was /.test(t))return "contre "+val(t.slice(4));
+ if(/^vs /.test(t))return "par rapport à "+dates(t.slice(3));
+ if(/^since /.test(t))return "depuis "+dates(t.slice(6));
+ if(/^Better than /.test(t))return "Plus favorable que "+dates(t.slice(12));
+ if(t.endsWith(", the ghost"))return dates(t.replace(", the ghost"," (contour)"));
+ if(/^Other cost lines \(\d+\)$/.test(t))return t.replace("Other cost lines","Autres charges");
+ if(/^Operations used .* of cash\.$/.test(t))return t.replace("Operations used ","L’exploitation a consommé ").replace(" of cash."," de trésorerie.");
  const rules=[
  [/^Saved (\d+:\d+)$/,"Enregistré à $1"],
  [/^([\d,]+) accounts · all mapped$/,"$1 comptes · tous classés"],
@@ -696,5 +742,20 @@ function profit({u,cur,base,label,d,p,up,dn,amt,pct,esc,tr}){
  else if(mul<=-.02)text+=" La marge brute a reculé de "+Math.abs(mul*100).toFixed(1).replace(".",",")+" points. Vérifiez les prix et les coûts des intrants.";
  return text;
 }
-return {labels,dates,dynamic,profit};
+const terms={"Gross margin":"Taux de marge brute","Net margin":"Marge nette","Operating costs to revenue":"Charges d’exploitation sur CA","Current ratio":"Liquidité générale","Quick ratio":"Liquidité réduite","Debtor days":"Délai clients","Inventory days":"Durée de stockage","Creditor days":"Délai fournisseurs","Debt to equity":"Dettes sur capitaux propres","Interest cover":"Couverture des intérêts"};
+const graph={"Selling":"Vente","Cost of sales":"Coût ventes","Staff costs":"Personnel","Selling costs":"Frais vente","Admin and other":"Frais admin.","Other income":"Autres prod.","Finance costs":"Frais fin.","Gross margin":"Marge brute","Gross profit":"Marge brute","Net profit":"Résultat net","Income tax":"Impôt","Revenue":"Ventes","Sales":"Ventes","Depreciation":"Amort.","Operating profit":"Rés. exploit.","Operating costs":"Charges","Cash and bank":"Trésorerie","Opening":"Ouverture","Closing":"Clôture","Operating":"Exploitation","Investing":"Invest.","Financing":"Financement"};
+function draft({cur,cmp,bud,cf,S,flags,money,pct,dd,idd}){
+ const group=(k,l)=>l+" : "+money(cur[k])+(cmp?" contre "+money(cmp[k])+" pour "+dates(S.cmp):"")+(bud?" (budget : "+money(bud[k])+")":"")+".";
+ const parts=["Performance","Pour "+dates(S.cur)+", "+group("rev","chiffre d’affaires")+" "+group("np","Résultat net"),"","Marges et coûts"];
+ if(cur.rev)parts.push("Taux de marge brute : "+pct(cur.gp/cur.rev)+(cmp?.rev?" contre "+pct(cmp.gp/cmp.rev)+" pour "+dates(S.cmp):"")+".");
+ parts.push(group("cos","Coût des ventes")+" "+group("opex","Charges d’exploitation"),"","Trésorerie et besoin en fonds de roulement","Trésorerie de clôture : "+money(cur.cash)+".");
+ if(cf)parts.push("Flux d’exploitation : "+money(cf.op)+". Investissement : "+money(cf.iv)+". Financement : "+money(cf.fi)+".");
+ if(dd!==null)parts.push("Délai moyen de paiement des clients : "+Math.round(dd)+" jours.");
+ if(idd!==null)parts.push("Durée de stockage : "+Math.round(idd)+" jours.");
+ parts.push("","Points de vigilance",...flags.map(s=>"- "+s));
+ if(!flags.length)parts.push("Tous les ratios respectent les seuils de référence.");
+ if(Math.abs(cur.tb)>=1)parts.push("Balance déséquilibrée de "+money(cur.tb)+". Chiffres provisoires.");
+ return parts.join("\n");
+}
+return {labels,dates,dynamic,profit,graph,draft};
 })();
