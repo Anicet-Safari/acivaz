@@ -611,6 +611,16 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 .ex-card { display: flex; flex-direction: column; gap: 10px; }
 .ex-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
 .ex-card .actions { margin-top: auto; }
+#dm-editor{margin:18px 0}
+#dm-editor fieldset{min-width:0;border:1px solid var(--line);border-left:4px solid #C8542E;margin:18px 0;padding:10px 16px 14px}
+#dm-editor legend{font-weight:700;padding:0 8px}
+#dm-editor .dm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}
+#dm-editor .dm-grid label:first-child{grid-column:1/-1}
+#dm-editor .dm-grid label:nth-child(4){color:#9F3B1E}
+#dm-editor .dm-grid label:nth-child(4) textarea{background:#FDF4EF;color:#24313A}
+#dm-count{font-size:14px;font-weight:600}
+.dm-end{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:760px){#dm-editor .dm-grid{grid-template-columns:1fr}}
 #view-present label{display:block;margin:14px 0 6px;font-weight:600;font-size:13px}
 #view-present :is(select,textarea,input:not([type=checkbox])){box-sizing:border-box;display:block;width:100%;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:white;border:1px solid #bdc6cb;border-radius:5px;padding:10px;margin-top:6px}
 #pt-check>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding:11px 0;font-size:13px}
@@ -1952,10 +1962,18 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 <h3>Readiness check</h3><div id="pt-check" aria-live="polite"></div>
 <label class="pt-confirm"><input type="checkbox" id="pt-checked"> I reviewed the forecast assumptions and scenario.</label>
 <p id="pt-message" class="help" role="status"></p>
-<div class="actions"><button type="button" class="btn primary" id="pt-download">Download draft (.pptx)</button></div>
+<button type="button" class="btn" data-jump="dm-editor">Review discussion matters ↓</button>
 <p class="help">Check the editable slides before sharing. The report status applies to the historical figures. Forecasts are estimates.</p>
 <div class="actions"><button class="btn small" data-view="review">Review figures</button><button class="btn small" data-view="forecast">Forecast</button><button class="btn small" data-view="bplan">Business plan</button></div>
-</div></div></section>
+</div></div>
+<div class="panel" id="dm-editor">
+<div class="eyebrow">Discussion matters</div>
+<h3 id="dm-title"></h3>
+<p class="help">Check each suggestion against your figures. Edit the wording and order, or remove all matters to omit the slide. Changes are kept separately for each audience and scenario until you switch periods, reload or change the underlying figures.</p>
+<div id="dm-list"></div>
+<div class="actions"><button type="button" class="btn small" data-do="add">+ Add matter</button><button type="button" class="btn small" data-do="reset">Restore suggestions</button></div>
+<div class="dm-end"><span id="dm-count" role="status"></span><button type="button" class="btn primary" id="pt-download">Download draft (.pptx)</button></div>
+</div></section>
     <section class="view" id="view-export" hidden>
       <div class="pack-title">
         <div>
@@ -8358,10 +8376,58 @@ if(kind!=="internal"&&risks.length){
 }
 if(credit){
  summary("Credit assessment",opt.purpose||"For credit committee discussion. Subject to independent verification.",[["Repayment and security",[N.loanAmt>0?"Requested loan of "+money(N.loanAmt)+".":"Loan amount unconfirmed.",opt.security?"Security · "+opt.security:"No security information supplied.",flow]],["Analyst view",opt.opinion?[opt.opinion]:[down<0?"Downside year-end cash falls below zero.":"Downside year-end cash remains non-negative.","No analyst recommendation recorded."]]]);
-}else{
- const agenda=steps.slice(0,4).map(x=>[whenText(x),ptClean(x.l),ptClean(x.o)].filter(Boolean).join(" · "));
- summary(board?"Matters for board decision":pitch?"Investment discussion":"Operating priorities",opt.purpose||"Key considerations for the meeting",[[pitch?"Funding and growth":"Points for discussion",pitch?[ask,"Projected revenue of "+money(years[NY].rev)+" in "+labels[NY]+".","Minimum downside cash of "+money(down)+"."]:[...(g.watch.map(x=>x.t).slice(0,3)),flow]], [agenda.length?"Milestones and owners":"Next steps",agenda.length?agenda:actions.length?actions:["Review the forecast assumptions and agree on priorities.","Assign responsibility and a date for each action."]]]);
 }
+const matters=opt.matters??suggestMatters(kind);
+const pages=Math.ceil(matters.length/3);
+let offset=0;
+for(let p=0;p<pages;p++){
+ const rows=matters.slice(offset,offset+Math.ceil((matters.length-offset)/(pages-p)));
+ const single=rows.length===1;
+ const s=slide(matterTitles[kind],4);
+ const rect=(x,y,w,h,color)=>s.addShape(ST.rect,{x,y,w,h,fill:{color},line:{type:"none"}});
+ const txt=(v,x,y,w,h,fs,color=DK.ink,bold=false,extra={})=>s.addText(String(v),{x,y,w,h,fontSize:fs,fontFace:DK.body,color,bold,margin:0,align:"left",valign:"middle",fit:"shrink",paraSpaceAfter:0,...extra});
+ const label=(v,x,y,w,color=DK.muted)=>txt(v.toUpperCase(),x,y,w,.27,10,color,true,{charSpacing:1.25});
+ const who=r=>[r.owner,r.due?niceISO(r.due):""].filter(Boolean).join("  ·  ");
+ txt(opt.purpose||({internal:"Agree operating actions and assign responsibility.",board:"Proposals for the board to consider before the meeting closes.",credit:"Proposed checks for the credit committee. No lending decision has been made.",pitch:"Topics for due diligence and the next investor conversation."})[kind],.6,1.22,10.24,.4,13,DK.muted);
+ txt(pages>1?"PAGE  "+(p+1)+" / "+pages:matters.length+(single?"  MATTER":"  MATTERS"),10.92,1.22,1.8,.4,10,DK.brand,true,{align:"right",charSpacing:1});
+ if(single){
+  const r=rows[0];
+  rect(.6,1.93,5.03,4.65,DK.ink);rect(.6,1.93,.08,4.65,DK.brand);
+  label("01   /   Financial impact",.96,2.23,4.4,"F2B49A");
+  txt(r.issue,.96,2.73,4.31,1.04,23,"FFFFFF",true,{fontFace:DK.head});
+  txt(r.impact,.96,3.97,4.28,1.89,17,"E7EDF0");
+  label("Proposed action",6.05,2.09,6.2);
+  txt(r.action,6.05,2.45,6.33,1.08,16);
+  if(who(r))txt(who(r),6.05,3.6,6.4,.36,12,DK.muted,true);
+  rect(5.83,4.19,6.9,2.39,"FBF0E9");
+  label(matterAsk[kind],6.06,4.47,6.1,"9F3B1E");
+  txt(r.ask,6.06,4.92,6.35,1.32,17,DK.ink,true);
+ }else{
+  const h=4.43/rows.length;
+  rect(.6,1.78,12.13,.5,DK.ink);
+  label("Matter and financial impact",.83,1.89,4.12,"FFFFFF");
+  label("Proposed action",5.31,1.89,3.43,"FFFFFF");
+  label(matterAsk[kind],9.07,1.89,3.52,"FFCCB8");
+  rows.forEach((r,i)=>{
+   const y=2.28+i*h,fs=rows.length===3?13:15;
+   rect(.6,y,8.27,h,i%2?"F2F5F6":"FAFBFC");
+   rect(8.87,y,3.86,h,i%2?"F9ECE5":"FDF4EF");
+   rect(.6,y,.046,h,DK.brand);
+   txt(String(offset+i+1).padStart(2,"0"),.79,y+.125,.43,.35,13,DK.brand,true);
+   txt(r.issue,1.23,y+.07,3.74,.46,fs+1,DK.ink,true);
+   txt(r.impact,1.23,y+.55,3.74,h-.63,fs-1,DK.muted,false,{valign:"top"});
+   const owner=who(r);
+   txt(r.action,5.31,y+.09,3.33,h-(owner ? .51 : .18),fs);
+   if(owner)txt(owner,5.31,y+h-.4,3.36,.33,10.5,DK.slate,true);
+   txt(r.ask,9.07,y+.105,3.43,h-.21,fs,DK.ink,true);
+   if(i)rect(.6,y,12.13,.012,"D8DCDF");
+  });
+ }
+ offset+=rows.length;
+}
+
+
+
 if(external||board){
     s = slide(`Appendix: projected profit or loss, ${scen.toLowerCase()} case`, null);
     fcTable(s, FC_ROWS.slice(1, 14).map(r => [r[0], r[1], r[2] || 0, r[3]]), { y: 1.45, fs: 10.5, rowH: 0.34 });
@@ -8371,6 +8437,78 @@ if(external||board){
 
   return pptx;
 }
+const matterTitles={internal:"Operational priorities and action plan",board:"Matters requiring board approval",credit:"Credit considerations and conditions",pitch:"Investment proposition and next steps"};
+const matterAsk={internal:"Decision needed",board:"Approval requested",credit:"Condition to assess",pitch:"Investor next step"};
+const matterRows=new Map();
+function suggestMatters(kind){
+ const {cur,cmp,cf,bud}=snapshot(),N=bpNums(),b=BP(),f=b.funding||{},out=[];
+ const board=kind==="board",credit=kind==="credit",pitch=kind==="pitch",external=credit||pitch;
+ const add=(issue,impact,action,ask)=>out.push({issue,impact,action,ask,owner:"",due:""});
+ const cash=(v)=>Math.abs(v)<UNIT[S.unit].div/10?S.currency+" "+fullAmt(v):money(v);
+ const lowest=run=>run.slice(1).reduce((i,y,j)=>y.cash<run[i].cash?j+1:i,1);
+ const low=lowest(N.years),worst=lowest(N.runs.down),gap=Number(f.amount||0)-N.usesTot;
+ if(external&&Math.abs(gap)>=.005)add("Funding mismatch",cash(Math.abs(gap))+(gap>0?" of the request remains unallocated.":" of planned uses exceeds the request."),"Reconcile the funding schedule with supplier quotations.",credit?"Require a reconciled schedule before assessment.":"Confirm the revised use of proceeds.");
+ if(credit&&N.loanAmt>0){
+  const covers=N.dscr.filter(x=>Number.isFinite(x.ratio)).sort((x,y)=>x.ratio-y.ratio);
+  if(covers.length){
+   const d=covers[0];
+   add("Repayment capacity","Minimum estimated cover is "+d.ratio.toFixed(2)+"× in "+N.labels[d.t]+".","Validate the repayment schedule against monthly cash collections.",d.ratio<1?"Assess the shortfall and test a smaller loan.":"Confirm affordability under stressed cash flows.");
+  }
+ }
+ if(N.years[low].cash<0)add("Projected cash shortfall",SCEN_LABEL[modelScen]+" case cash deficit of "+cash(-N.years[low].cash)+" at "+N.labels[low]+" year-end.","Phase discretionary spending and review the cash plan.",board?"Approve a liquidity contingency plan.":credit?"Verify how the shortfall will be funded.":pitch?"Review the funding runway.":"Agree a cash recovery plan.");
+ else if(N.runs.down[worst].cash<0)add("Downside exposure","Downside deficit of "+cash(-N.runs.down[worst].cash)+" at "+N.labels[worst]+" year-end.","Test slower collections and identify flexible expenditure.",board?"Approve triggers for corrective action.":credit?"Verify contingency funding.":"Agree the minimum cash buffer.");
+ if(cur.np<0)add("Operating performance","Net loss of "+cash(-cur.np)+" for "+S.cur+".","Separate recurring costs from one-off items and review margins.",board?"Approve a recovery plan.":external?"Request evidence for the turnaround assumptions.":"Set a recovery target and review date.");
+ if(cf&&cf.op<0)add("Operating cash outflow","Operations used "+cash(-cf.op)+" during the reporting period.","Reconcile collections, stock purchases and payment terms.",board?"Approve a working capital review.":external?"Verify the causes of the outflow.":"Assign a weekly cash review.");
+ if(cmp&&cur.rev>0&&cmp.rev>0&&cmp.gp/cmp.rev-cur.gp/cur.rev>=.01)add("Margin pressure","Gross margin fell from "+pct(cmp.gp/cmp.rev)+" to "+pct(cur.gp/cur.rev)+".","Compare unit costs and selling prices by product.",board?"Approve a pricing and cost review.":external?"Validate forecast margins against recent costs.":"Agree margin targets by product.");
+ const dd=ratioVal(RATIO.dd,cur),prior=ratioVal(RATIO.dd,cmp);
+ if(cur.rev>0&&dd>0&&(dd>45||prior>0&&dd-prior>=5))add("Customer collections","Receivables of "+cash(cur.rec)+" represent about "+Math.round(dd)+" days of sales.","Review overdue invoices and agree collection dates.",board?"Approve a credit policy review.":external?"Verify aged balances and subsequent receipts.":"Assign the largest overdue accounts.");
+ if(bud&&cur.rev<bud.rev&&bud.rev>0)add("Revenue below budget","Revenue was "+cash(bud.rev-cur.rev)+" below budget.","Identify volume and price differences by customer.",external?"Review the revised sales pipeline.":board?"Approve a revised sales plan.":"Agree a sales recovery target.");
+ if((external||board)&&f.amount>0&&Math.abs(gap)<.005)add("Use of funds",cash(f.amount)+" requested across "+(f.uses||[]).filter(x=>x.v>0).length+" spending lines.","Check the timing and supporting costs for each allocation.",credit?"Verify invoices and disbursement conditions.":board?"Approve the proposed funding priorities.":"Agree funding milestones for due diligence.");
+ if(pitch&&N.eqAmt>0&&N.stake!=null)add("Proposed ownership",cash(N.eqAmt)+" implies an illustrative "+pct(N.stake)+" equity stake.","Review the valuation assumptions and proposed terms.","Discuss valuation and dilution with shareholders.");
+ if(out.length<3){
+  if(N.years[1].capex>0)add("Capital spending",cash(N.years[1].capex)+" planned for "+N.labels[1]+".","Compare supplier terms and test the timing against cash needs.",board?"Approve the investment timetable.":external?"Confirm cost estimates and funding sources.":"Prioritise purchases and set spending limits.");
+ }
+ if(out.length<3&&N.years[low].cash>=0&&N.runs.down[worst].cash>=0)add("Liquidity reserve","Lowest downside year-end cash is "+cash(N.runs.down[worst].cash)+" in "+N.labels[worst]+".","Test monthly cash needs against the year-end forecast.",board?"Approve a minimum cash reserve.":external?"Validate the liquidity buffer.":"Set a cash threshold for escalation.");
+ if(out.length<3&&cur.rev>0&&N.years[1].rev>0)add("Sales outlook",SCEN_LABEL[modelScen]+" case revenue of "+cash(N.years[1].rev)+" in "+N.labels[1]+".","Check forecast sales against orders and expected renewals.",board?"Approve sales assumptions for planning.":external?"Request evidence of customer demand.":"Confirm the sales target and review cycle.");
+ return out;
+}
+const matterFields=[["issue","Matter",44],["impact","Financial impact",120],["action","Proposed action",120],["ask","Decision",110],["owner","Owner (optional)",32],["due","Due date (optional)",10]];
+function matterSet(refresh=false){
+ const kind=$("pt-kind").value||"internal",sc=$("pt-scenario").value||"base",key=kind+"/"+sc;
+ if(!refresh&&matterRows.has(key))return matterRows.get(key).rows;
+ const seed=ptCase(sc,()=>suggestMatters(kind)),fp=JSON.stringify(seed);
+ let data=matterRows.get(key);
+ if(!data||fp!==data.fp){data={fp,rows:seed};matterRows.set(key,data)}
+ return data.rows;
+}
+function matterValues(){
+ return matterSet().map(r=>Object.fromEntries(matterFields.map(([k])=>[k,dkText(r[k])])));
+}
+function matterDraw(){
+ const rows=matterSet(true),kind=$("pt-kind").value||"internal";
+ $("dm-title").textContent=matterTitles[kind];
+ $("dm-list").innerHTML=rows.map((row,i)=>'<fieldset data-row="'+i+'"><legend>Matter '+(i+1)+'</legend><div class="dm-grid">'+matterFields.map(([key,label,max])=>'<label>'+(key==="ask"?matterAsk[kind]:label)+(key==="due"?'<input type="date" data-field="due" value="'+esc(row.due)+'">':max>50?'<textarea rows="3" required data-field="'+key+'" maxlength="'+max+'">'+esc(row[key])+'</textarea>':'<input data-field="'+key+'" '+(key==="issue"?'required ':'')+'maxlength="'+max+'" value="'+esc(row[key])+'">')+'</label>').join("")+'</div><div class="actions"><button type="button" class="btn small" data-do="up" '+(!i?'disabled':'')+'>Move up</button><button type="button" class="btn small" data-do="down" '+(i===rows.length-1?'disabled':'')+'>Move down</button><button type="button" class="btn small" data-do="remove">Remove</button></div></fieldset>').join("")||'<p>No discussion slide will be included.</p>';
+ matterValidate(rows);
+}
+function matterValidate(rows){
+ const bad=rows.findIndex(r=>!dkText(r.issue)||!dkText(r.impact)||!dkText(r.action)||!dkText(r.ask));
+ $("dm-count").textContent=bad<0?(rows.length?rows.length+" "+(rows.length===1?"matter":"matters")+" · "+Math.ceil(rows.length/3)+" "+(rows.length<=3?"slide":"slides"):"Slide omitted"):"Complete or remove matter "+(bad+1)+" before downloading.";
+ $("pt-download").disabled=bad>=0;
+ return bad<0;
+}
+$("dm-list").addEventListener("input",e=>{
+ const k=e.target.dataset.field;if(!k)return;
+ const rows=matterSet();rows[+e.target.closest("fieldset").dataset.row][k]=e.target.value;matterValidate(rows);
+});
+$("dm-editor").addEventListener("click",e=>{
+ const button=e.target.closest("[data-do]");if(!button)return;
+ const a=button.dataset.do,rows=matterSet(),i=Number(button.closest("fieldset")?.dataset.row);
+ if(a==="add")rows.push({issue:"",impact:"",action:"",ask:"",owner:"",due:""});
+ else if(a==="reset"){if(!armed(button,"Confirm reset"))return;delete button.dataset.armed;button.textContent="Restore suggestions";button.classList.remove("danger");rows.splice(0,rows.length,...JSON.parse(matterRows.get(($("pt-kind").value||"internal")+"/"+($("pt-scenario").value||"base")).fp))}
+ else if(a==="remove")rows.splice(i,1);
+ else{const j=i+(a==="up"?-1:1);if(rows[j])[rows[i],rows[j]]=[rows[j],rows[i]]}
+ matterDraw();if(a==="add")$("dm-list").querySelector("fieldset:last-child input")?.focus();
+});
 const ptNames={internal:"Management review",board:"Board presentation",credit:"Credit appraisal",pitch:"Investment pitchbook"};
 const ptAbout={internal:"Performance, cash, break-even and operating priorities.",board:"Results, financial position, forecast risks and decisions for directors.",credit:"Borrowing request, use of funds, debt service, downside risk and analyst assessment.",pitch:"Business profile, capital needs, scenario analysis, valuation and growth milestones."};
 const ptClean=t=>/\[[^\]]*\]/.test(t||"")?"":dkText(t);
@@ -8402,9 +8540,10 @@ function ptCase(sc,fn){
 }
 function ptOptions(){
  const get=id=>ptClean($(id).value);
- return {sc:$("pt-scenario").value,confirmed:$("pt-checked").checked,purpose:get("pt-purpose"),security:get("pt-security"),owners:get("pt-owners"),opinion:get("pt-opinion"),recipient:get("deck-for")};
+ return {matters:matterValues(),sc:$("pt-scenario").value,confirmed:$("pt-checked").checked,purpose:get("pt-purpose"),security:get("pt-security"),owners:get("pt-owners"),opinion:get("pt-opinion"),recipient:get("deck-for")};
 }
 function ptReset(){
+ matterRows.clear();
  for(const id of ["pt-owners","pt-security","pt-opinion","pt-purpose"])$(id).value="";
  $("pt-checked").checked=false;
 }
@@ -8415,6 +8554,7 @@ function ptUpdate(){
  $("pt-check").innerHTML=info.checks.map(x=>'<div><span>'+esc(x.name)+'</span><b class="'+(x.ok?'':'pt-warn')+'">'+(x.ok?'✓ Checked':esc(x.why))+'</b></div>').join("");
  $("pt-message").textContent=isSample?"Example slides are labelled on every page.":info.draft?"Outstanding checks keep the presentation in draft. You can download it for internal review.":"Checks passed. Review the slides and assumptions before sharing.";
  $("pt-download").textContent="Download "+(isSample?"example":info.draft?"draft":"PowerPoint")+" (.pptx)";
+ matterDraw();
 }
 function renderPresent(){
  $("pt-company").textContent=S.company+" · "+S.cur+" · "+unitText();
@@ -8447,7 +8587,7 @@ async function exportDeck(kind){
    track("download-pptx-"+kind);
   }
  }catch(err){toast("Could not build the presentation. "+err.message)}
- finally{button.disabled=false}
+ finally{matterValidate(matterSet())}
 }
 
 /* ---------- Export ---------- */
