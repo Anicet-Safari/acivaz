@@ -1129,7 +1129,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
         </div>
         <div class="panel">
           <h2>Review statement figures</h2>
-          <p class="help">Enter costs, liabilities and closing equity as positive amounts. Use negatives for reversals or losses. Include this period’s profit in closing equity. Keep depreciation separate from other expenses. Enter 0 only for confirmed nil amounts.</p>
+          <p class="help">Enter costs, liabilities and closing equity as positive amounts. Use negatives for reversals or losses. Total equity is required. Enter optional closing components when known. Their sum must match the total. Include profit or loss once in closing retained earnings. Leave all components blank if only the total is available. Keep depreciation separate from other expenses. Enter 0 only for confirmed nil amounts.</p>
           <div class="grid-2" id="st-lines"></div>
           <div class="actions" style="margin:14px 0"><button class="btn small" id="st-zero">Confirm remaining blanks are zero</button></div>
           <div id="st-checks" aria-live="polite"></div>
@@ -1208,7 +1208,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 
         <div class="panel" id="py-panel">
           <div class="panel-head"><h2>Last year's figures</h2><span class="sub" id="py-sub"></span></div>
-          <p class="help">Use this when your trial balance has no comparative column. Copy each line from last year's signed financial statements. The figures become the comparative column, and last year's balance sheet becomes the opening balance sheet for the statement of changes in equity and the cash flow statement.</p>
+          <p class="help">Use this when your trial balance has no comparative column. Copy the closing figures from last year's signed statements. Enter total equity alone or provide its components as well. The figures become the comparative column, and last year's balance sheet becomes the opening balance sheet for the statement of changes in equity and the cash flow statement.</p>
           <div class="notice" id="py-off" hidden style="margin-top:12px"></div>
           <div id="py-body">
             <div class="form" style="margin-top:12px"><div class="field"><label for="py-scale">Figures in</label><select id="py-scale"><option value="1">Units</option><option value="1000">Thousands</option><option value="1000000">Millions</option></select></div></div>
@@ -1994,6 +1994,91 @@ const SAMPLE_CSV = `Account code,Account name,Sep 2026 YTD,Sep 2025 YTD,Budget S
 const SAMPLE_SETTINGS = { company: "Acivaz Ltd", cur: "Sep 2026 YTD", cmp: "Sep 2025 YTD", bud: "Budget Sep 2026 YTD", opn: "Opening 1 Jan 2026", months: 9, unit: "m", currency: "RWF", flip: false, cmpOpen: false, policies: null };
 
 /* ---------- Categories and mapping rules ---------- */
+// Closing components are distinct from trial balance categories. Prior data may only have a total.
+const eqFields=[["shareCap","Share capital"],["premium","Share premium"],["reval","Revaluation reserve"],["otherRes","Other reserves"],["retained","Retained earnings"]];
+const eqDisplay=[...eqFields,["eq","Equity awaiting classification"],["unsplit","Equity without breakdown"]];
+const eqCats=[...eqFields.map(([k])=>k),"dividends","eq"];
+function equityClass(name){
+ const n=String(name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ if(/\b(dividends? payable|dividends? receivable|dividend income|shareholder loan|capital expenditure|capital gains|capital work|capital allowances)\b/.test(n))return "";
+ if(/\b(share capital and reserves|capital and reserves|total equity|opening balance equity|current year profit|equity excluding period profit)\b/.test(n))return "eq";
+ if(/\b(share premium|additional paid in capital|prime d emission)\b/.test(n))return "premium";
+ if(/\b(revaluation (reserve|surplus)|reserve de reevaluation)\b/.test(n))return "reval";
+ if(/\b(dividends? (declared|paid)|interim dividends?|final dividends?|drawings)\b/.test(n)||/^dividends?$/.test(n))return "dividends";
+ if(/\b(retained (earnings|profits?|surplus|losses)|accumulated (profits?|losses|loss|surplus|deficit)|profit (and )?loss (account|b f|brought forward)|report a nouveau|benefices non distribues)\b/.test(n))return "retained";
+ if(/\b(reserves?|fair value reserve|statutory surplus)\b/.test(n))return "otherRes";
+ if(/\b(share capital|ordinary shares|issued capital|paid up capital|paid in capital|stated capital|capital social|owners? capital|capital introduced|capital contribution)\b/.test(n))return "shareCap";
+ return "";
+}
+function classifyOld(a){
+ if(a.cat==="eq"&&a.src!=="statement"&&a.role!=="obe"&&!a.eqManual)a.cat=a.role==="re"?"retained":equityClass(a.name)||"eq";
+ return a;
+}
+function equityColumns(...rs){
+ return eqDisplay.filter(([k])=>rs.some(r=>r&&Math.abs(r[k]||0)>1e-7));
+}
+function balanceRows(...rs){
+ const keep=new Set(equityColumns(...rs).map(([k])=>k));
+ return BS_LINES.filter(l=>!l.component||keep.has(l.k));
+}
+function forecastLines(lines,years){
+ return lines.flatMap(r=>r[0]==="equity"?[...equityColumns(...years),r]:[r]);
+}
+function summaryEquity(r,py){
+ let sum=0;
+ for(const [k] of eqFields){r[k]=pyVal(py,k);sum+=r[k];}
+ r.summaryOnly=!eqFields.some(([k])=>r[k]!==0);
+ const supplied=py.teq!==undefined&&py.teq!==""&&py.teq!==null;
+ r.teq=supplied?pyVal(py,"teq"):sum;
+ r.unsplit=r.teq-sum;
+ r.eqMismatch=!r.summaryOnly&&Math.abs(r.unsplit)>1e-5;
+ r.eq=0;
+}
+function ledgerEquity(r,s,col){
+ for(const [k] of eqFields)r[k]=-s(k);
+ r.dividends=s("dividends");
+ r.eq=-s("eq");r.unsplit=0;
+ // Infer legacy categories for display without rewriting signed-off mappings.
+ for(const row of A){
+  if(row.cat!=="eq"||row.src==="statement"||row.eqManual)continue;
+  const k=classifyOld({...row}).cat,v=row[col]||0;
+  if(k==="eq")continue;
+  r.eq+=v;
+  if(k==="dividends")r.dividends+=v;else r[k]-=v;
+ }
+ const oldSummary=A.some(a=>a.src==="statement"&&a.cat==="eq")&&(!S.statement?.sets||!eqFields.some(([k])=>Number(S.statement?.sets?.[col==="cmp"?1:0]?.[k])));
+ r.summaryOnly=!!oldSummary;
+ if(oldSummary){r.unsplit=r.eq+r.np;r.eq=0;}
+ r.retained+=(oldSummary?0:r.np)-r.dividends;
+ r.teq=eqDisplay.reduce((v,[k])=>v+r[k],0);
+}
+function socRows(cur,open){
+ if(!open)return null;
+ const o=open.r,rows=[],summary=cur.summaryOnly||o.summaryOnly;
+ const cols=summary?[]:equityColumns(o,cur,{retained:cur.np||cur.dividends});
+ rows.cols=[...cols,["teq","Total equity"]];
+ const add=(l,vals,flags={})=>rows.push({l,values:rows.cols.map(([k])=>vals[k]||0),...flags});
+ add("Balance at "+atLabel(open.label),o,{b1:true});
+ add("Profit or loss for the period",{retained:cur.np,teq:cur.np});
+ const div=cur.dividends||0;
+ if(div)add("Dividends and drawings",{retained:-div,teq:-div});
+ const residue=cur.teq-o.teq-cur.np+div;
+ if(summary){
+  if(Math.abs(residue)>1e-7)add("Other movements to verify",{teq:residue});
+  rows.warning="Only total equity was supplied for at least one period. Add the closing components for both periods to reconcile them separately.";
+ }else{
+  for(const [k,label] of cols){
+   const v=(cur[k]||0)-(o[k]||0)-(k==="retained"?cur.np-div:0);
+   if(Math.abs(v)<1e-7)continue;
+   const text={shareCap:"Net change in share capital",premium:"Net change in share premium",reval:"Revaluation reserve movement",otherRes:"Other reserve movements",retained:"Other retained movements to verify",eq:"Unclassified movements"}[k]||label;
+   add(text,{[k]:v,teq:v});
+   if(k==="retained"||k==="eq")rows.warning="Verify unmatched changes against dividends, transfers and corrections before issuing the statements.";
+  }
+ }
+ add("Balance at "+S.cur,cur,{total:true});
+ return rows;
+}
+
 const CATS = [
   { k: "rev", l: "Revenue", g: "Income statement" },
   { k: "cos", l: "Cost of sales", g: "Income statement" },
@@ -2009,7 +2094,7 @@ const CATS = [
   { k: "rec", l: "Trade receivables", g: "Balance sheet" },
   { k: "oca", l: "Other current assets", g: "Balance sheet" },
   { k: "cash", l: "Cash and bank", g: "Balance sheet" },
-  { k: "eq", l: "Share capital and reserves", g: "Balance sheet" },
+  ...eqFields.map(([k,l])=>({k,l,g:"Balance sheet"})),{k:"dividends",l:"Dividends and drawings",g:"Balance sheet"},{k:"eq",l:"Equity awaiting classification",g:"Balance sheet"},
   { k: "ncl", l: "Long-term borrowings", g: "Balance sheet" },
   { k: "pay", l: "Trade payables", g: "Balance sheet" },
   { k: "ocl", l: "Other current liabilities", g: "Balance sheet" },
@@ -2017,8 +2102,8 @@ const CATS = [
 ];
 const catLabel = k => (CATS.find(c => c.k === k) || { l: k }).l;
 const PL_CATS = new Set(["rev", "cos", "staff", "selling", "admin", "dep", "oi", "fin", "tax"]);
-const BS_CATS = new Set(["nca", "inv", "rec", "oca", "cash", "eq", "ncl", "pay", "ocl"]);
-const CREDIT_CATS = new Set(["rev", "oi", "eq", "ncl", "pay", "ocl"]);
+const BS_CATS = new Set(["nca", "inv", "rec", "oca", "cash", ...eqCats, "ncl", "pay", "ocl"]);
+const CREDIT_CATS = new Set(["rev", "oi", ...eqCats, "ncl", "pay", "ocl"]);
 /* ---------- Account recognition ----------
    Maps an account name (and, where the name is ambiguous, its code and the sign of its balance)
    to a line of the pack. Rules run in order and the first match wins, so specific phrases come
@@ -2071,8 +2156,9 @@ const ACCT_RULES = [
   /* Equity */
   R(/\bdividends? (payable|declared not paid|a payer)\b/, "ocl"),
   R(/\bdividends? (income|received|earned)\b|\bincome from (investments|shares)\b/, "oi"),
-  R(/\b(share|shares|ordinary|preference|paid up|paid-up|issued|stated|authori[sz]ed|registered|seed|initial|owners?|owner s|proprietors?|partners?|members?) (capital|equity|contribution|contributions)\b|\bcapital (account|contribution|introduced|grant reserve|reserve|redemption)\b|\bshare premium\b|\bcapital social\b|\bapports?\b| capital $| equity $| dividends? $/, "eq"),
-  R(/\b(retained (earnings|profits?|surplus)|accumulated (profits?|losses|loss|surplus|deficit|fund)|revenue reserves?|general reserves?|revaluation (reserve|surplus)|fair value reserve|statutory reserves?|legal reserves?|other reserves?|reserves?|drawings|dividends? (paid|declared)|interim dividends?|final dividends?|profit (and|&) loss (account|b f|brought forward)|profit (for|of) the (year|period) (b f|brought)|current year (earnings|profit|result)|opening balance equity|fund balance|accumulated fund|net assets|report a nouveau|resultat (net|de l exercice)|reserves? legales?|benefices? non distribues?)\b/, "eq"),
+  R(/\b(additional paid in capital|paid in capital|ordinary shares|retained losses|profit and loss brought forward)\b/,c=>equityClass(c.n)||"eq"),
+  R(/\b(share|shares|ordinary|preference|paid up|paid-up|issued|stated|authori[sz]ed|registered|seed|initial|owners?|owner s|proprietors?|partners?|members?) (capital|equity|contribution|contributions)\b|\bcapital (account|contribution|introduced|grant reserve|reserve|redemption)\b|\bshare premium\b|\bcapital social\b|\bapports?\b| capital $| equity $| dividends? $/, c=>equityClass(c.n)||"eq"),
+  R(/\b(retained (earnings|profits?|surplus)|accumulated (profits?|losses|loss|surplus|deficit|fund)|revenue reserves?|general reserves?|revaluation (reserve|surplus)|fair value reserve|statutory reserves?|legal reserves?|other reserves?|reserves?|drawings|dividends? (paid|declared)|interim dividends?|final dividends?|profit (and|&) loss (account|b f|brought forward)|profit (for|of) the (year|period) (b f|brought)|current year (earnings|profit|result)|opening balance equity|fund balance|accumulated fund|net assets|report a nouveau|resultat (net|de l exercice)|reserves? legales?|benefices? non distribues?)\b/, c=>equityClass(c.n)||"eq"),
   /* Payables and other liabilities */
   R(/\b(trade (payables?|creditors?|accounts payable)|accounts payable|creditors|creditor|suppliers?|supplier balances|vendors?|payables? (to )?(farmers?|growers?|suppliers?|members?|cooperatives?)|(farmers?|growers?|outgrowers?) (payables?|creditors?|accounts?)|fournisseurs?)\b/, "pay"),
   R(/\b(customer|customers|client|clients) (deposits?|advances?|prepayments?|credit balances?)\b|\badvances? from (customers?|clients)\b|\b(deferred|unearned) (income|revenue|grants?)\b|\bincome received in advance\b|\breceived in advance\b|\bcontract liabilit(y|ies)\b|\bdeposits? (received|held)\b|\bclients? avances?\b|\bproduits constates d avance\b/, "ocl"),
@@ -2142,7 +2228,7 @@ function guessCat(code, name, bal) {
   const d = c.d;
   if (d === "1") return "oca";
   if (d === "2") return "ocl";
-  if (d === "3") return "eq";
+  if (d === "3") return equityClass(name)||"eq";
   if (d === "4") return "rev";
   if (d === "5") return "cos";
   if (d === "6") return "admin";
@@ -2371,7 +2457,7 @@ function autoMap(keepEdits) {
   for (const a of A) {
     if (a.src === "statement" || a.src === "books" || (keepEdits && (a.src === "edited" || a.adjNew))) continue;
     const s = saved[acctKey(a)];
-    if (s && CATS.some(c => c.k === s)) { a.cat = s; a.src = "saved"; }
+    if (s && CATS.some(c => c.k === s)) { a.cat=s;classifyOld(a); a.src = "saved"; }
     else if (!a.adjNew) { a.cat = guessCat(a.code, a.name, a.cur); a.src = "auto"; }
   }
 }
@@ -2397,7 +2483,7 @@ function loadPeriodData(id) {
   const d = store.get(pdKey(id)) || {}, c = clientOf(p); if(c?.archived)return false;
   S = { ...blankSettings(c ? c.name : ""), ...(d.S || {}) };
   if(c)S.company=c.name;
-  A = Array.isArray(d.A) ? d.A.map(a => ({ opn: null, ...a })) : [];
+  A = Array.isArray(d.A) ? d.A.map(a => ({ opn: null, ...a })).map(a=>d.rv?.status==="final"?a:classifyOld(a)) : [];
   ADJ = Array.isArray(d.adj) ? d.adj : [];
   RV = { ...blankReview(), ...(d.rv || {}) };
   isSample = false; compareTo = "cmp"; WS.cur = id;
@@ -2507,7 +2593,7 @@ const hasOpn = () => A.some(a => BS_CATS.has(a.cat) && a.opn);
 /* Last year's figures entered by statement line, for a trial balance with no comparative column.
    Amounts are kept as typed (costs positive) with the scale chosen in the form. */
 const PY_PL = [["rev", "Revenue"], ["cos", "Cost of sales"], ["staff", "Staff costs"], ["selling", "Selling and distribution"], ["admin", "Administration and other"], ["dep", "Depreciation"], ["oi", "Other income"], ["fin", "Finance costs"], ["tax", "Income tax"]];
-const PY_BS = [["nca", "Property, plant and equipment"], ["inv", "Inventories"], ["rec", "Trade receivables"], ["oca", "Other current assets"], ["cash", "Cash and bank"], ["teq", "Total equity"], ["ncl", "Long-term borrowings"], ["pay", "Trade payables"], ["ocl", "Other current liabilities"]];
+const PY_BS = [["nca", "Property, plant and equipment"], ["inv", "Inventories"], ["rec", "Trade receivables"], ["oca", "Other current assets"], ["cash", "Cash and bank"], ...eqFields, ["teq", "Total equity"], ["ncl", "Long-term borrowings"], ["pay", "Trade payables"], ["ocl", "Other current liabilities"]];
 const pyVal = (py, k) => (Number(py && py[k]) || 0) * (Number(py && py.scale) || 1);
 const pyHas = (py, keys) => !!py && keys.some(([k]) => Number(py[k]));
 const hasPYData = () => pyHas(S.py, PY_PL) || pyHas(S.py, PY_BS);
@@ -2523,7 +2609,7 @@ function pyCompute(py) {
   if (r.bsOk) {
     r.nca = g("nca"); r.inv = g("inv"); r.rec = g("rec"); r.oca = g("oca"); r.cash = g("cash");
     r.ca = r.inv + r.rec + r.oca + r.cash; r.ta = r.nca + r.ca;
-    r.teq = g("teq"); r.eq = r.teq - r.np;
+    summaryEquity(r,py);
     r.ncl = g("ncl"); r.pay = g("pay"); r.ocl = g("ocl"); r.cl = r.pay + r.ocl;
     r.tel = r.teq + r.ncl + r.cl; r.tl = r.ncl + r.cl;
   }
@@ -2534,6 +2620,7 @@ function pyCompute(py) {
 function zeroBS() {
   const r = { bsOk: true, tb: 0 };
   for (const k of ["rev", "cos", "gp", "staff", "selling", "admin", "dep", "opex", "oi", "op", "fin", "pbt", "tax", "np", "nca", "inv", "rec", "oca", "cash", "ca", "ta", "eq", "teq", "ncl", "pay", "ocl", "cl", "tel", "tl"]) r[k] = 0;
+  for(const [k] of eqDisplay)r[k]=0;
   return r;
 }
 const incLabel = () => S.incDate ? `incorporation on ${niceISO(S.incDate)}` : "incorporation";
@@ -2553,7 +2640,7 @@ function compute(col) {
   if (r.bsOk) {
     r.nca = s("nca"); r.inv = s("inv"); r.rec = s("rec"); r.oca = s("oca"); r.cash = s("cash");
     r.ca = r.inv + r.rec + r.oca + r.cash; r.ta = r.nca + r.ca;
-    r.eq = -s("eq"); r.teq = r.eq + r.np;
+    ledgerEquity(r,s,col);
     r.ncl = -s("ncl"); r.pay = -s("pay"); r.ocl = -s("ocl"); r.cl = r.pay + r.ocl;
     r.tel = r.teq + r.ncl + r.cl; r.tl = r.ncl + r.cl;
   }
@@ -2567,6 +2654,7 @@ function openingBS() {
   if (hasPY()) { const c = compute("cmp"); if (c && c.bsOk) return { r: c, label: S.cmp, src: "py" }; }
   return null;
 }
+function reserveChange(cur,o){return cur.summaryOnly||o.summaryOnly?0:(cur.reval||0)-(o.reval||0);}
 function cashFlow(cur, open) {
   if (!open) return null;
   const o = open.r;
@@ -2579,10 +2667,11 @@ function cashFlow(cur, open) {
     { l: "Increase/(decrease) in trade payables", v: cur.pay - o.pay },
     { l: "Increase/(decrease) in other current liabilities", v: cur.ocl - o.ocl }
   ];
-  const invLines = [{ l: "Purchase of non-current assets, net of disposals", v: -((cur.nca - o.nca) + cur.dep) }];
+  const rv=reserveChange(cur,o);
+  const invLines = [{l:"Net asset purchases (estimate)",v:-(cur.nca-o.nca+cur.dep-rv)}];
   const finLines = [
     { l: "Increase/(decrease) in long-term borrowings", v: cur.ncl - o.ncl },
-    { l: "Capital introduced less dividends and drawings", v: cur.eq - o.teq }
+    { l: "Net owner flows (estimate)", v: cur.teq-cur.np-o.teq-rv }
   ];
   const sum = ls => ls.reduce((t, x) => t + x.v, 0);
   const op = sum(opLines), iv = sum(invLines), fi = sum(finLines);
@@ -2632,7 +2721,7 @@ const NOTE_DEFS = [
   { id: "cash", title: "Cash and bank", cats: ["cash"] },
   { id: "pay", title: "Trade and other payables", cats: ["pay", "ocl"] },
   { id: "ncl", title: "Borrowings", cats: ["ncl"] },
-  { id: "eq", title: "Equity", cats: ["eq"] }
+  { id: "eq", title: "Equity", cats: eqCats }
 ];
 function cmpSentence() {
   if (S.firstPeriod) return `from the company's ${incLabel()}. These are the company's first financial statements, so there are no comparative figures.`;
@@ -2648,11 +2737,11 @@ function defaultPolicies() {
 
 Amounts are in ${S.currency} and the layout follows IFRS for SMEs. Income and expenses are recognised on an accruals basis. The figures cover ${S.months} month${Number(S.months) === 1 ? "" : "s"} to the end of the period (${S.cur}), ${cmpSentence()}
 
-Year-to-date balances are used. Closing entries have not been posted, so the profit for the period is shown separately within equity.
+Profit or loss is included once in closing retained earnings. Where only total equity was supplied, no allocation to individual components is assumed.
 
 The statement of cash flows uses the indirect method and is derived from the movement between the opening balance sheet and this period's balance sheet. Interest is treated as paid in the period it is charged. Income tax paid is reflected through the change in tax payable, which sits within other current liabilities.
 
-Purchases of non-current assets are derived from the movement in their carrying amount plus the depreciation charge, net of any disposals.`;
+Net asset purchases and owner cash flows are estimates. Identified changes in the revaluation reserve are treated as non-cash asset revaluations. Verify transfers, deferred tax, dividends payable, non-cash contributions and disposals against supporting records before issue.`;
 }
 /* Year-end disclosures and approval, kept for each company on this device */
 const FS_DISC = [
@@ -3005,7 +3094,7 @@ function buildNotes(cur, cmp, open) {
   let n = 3;
   for (const def of NOTE_DEFS) {
     const inNote = A.filter(a => def.cats.includes(a.cat));
-    if (!inNote.length) continue;
+    if (!inNote.length&&def.id!=="eq") continue;
     const rows = [];
     let tc = 0, tp = 0;
     const multi = def.cats.length > 1;
@@ -3029,8 +3118,10 @@ function buildNotes(cur, cmp, open) {
     const note = { n, id: def.id, title: def.title, rows, extra: [] };
     if (def.id === "eq") {
       const bl = cmp && cmp.lines && !cmp.bsOk;
-      if (cmp && cmp.lines && !bl) rows.push({ l: "Share capital and reserves", cur: tc, cmp: cmp.eq, sub: true });
-      rows.push({ l: "Profit for the period", cur: cur.np, cmp: bl ? "" : cmp ? cmp.np : null });
+      rows.length=0;
+      for(const [k,l] of equityColumns(cur,cmp))rows.push({l,cur:cur[k]||0,cmp:bl?"":cmp?cmp[k]||0:null});
+      if(cur.eq||cmp?.eq)note.text="Review unclassified balances before issue.";
+      if(cur.summaryOnly||cmp?.summaryOnly)note.text="A closing total was supplied without component balances for at least one period.";
       rows.push({ l: "Total equity", cur: cur.teq, cmp: bl ? "" : cmp ? cmp.teq : null, total: true });
     } else if (!def.noTotal) {
       rows.push({ l: "Total", cur: tc, cmp: cmp && cmp.lines && !cmp.bsOk && def.cats.some(k => BS_CATS.has(k)) ? "" : cmp ? tp : null, total: true });
@@ -3049,16 +3140,17 @@ function buildNotes(cur, cmp, open) {
     }
     if (def.id === "nca") {
       if (open) {
-        const o = open.r, adds = (cur.nca - o.nca) + cur.dep;
+        const o = open.r, rv=reserveChange(cur,o),adds=cur.nca-o.nca+cur.dep-rv;
         note.extra.push({
           title: "Movement in carrying amount", single: true, rows: [
             { l: `Carrying amount at ${open.label}`, cur: o.nca },
+            ...(rv?[{l:"Estimated revaluation movement",cur:rv}]:[]),
             { l: "Additions, net of disposals", cur: adds },
             { l: "Depreciation charge for the period", cur: -cur.dep },
             { l: `Carrying amount at ${S.cur}`, cur: cur.nca, total: true }
           ]
         });
-        note.text = "Additions are derived from the change in carrying amount plus the depreciation charge. Record disposals separately if there were any.";
+        note.text="Net additions exclude the estimated revaluation movement. Check disposals, transfers and deferred tax against the asset register.";
       }
     }
     if (def.id === "ncl") note.text = "Show the lender, interest rate, security and repayment terms here before sending the pack.";
@@ -3106,8 +3198,8 @@ const BS_LINES = [
   { k: "ta", l: "Total assets", total: true },
   { h: "Equity and liabilities" },
   { g: "Equity" },
-  { k: "eq", l: "Share capital and reserves", note: "eq" },
-  { k: "np", l: "Profit for the period" },
+  ...eqDisplay.map(([k,l])=>({k,l,note:"eq",component:true})),
+
   { k: "teq", l: "Total equity", sub: true },
   { g: "Non-current liabilities" },
   { k: "ncl", l: "Long-term borrowings", note: "ncl" },
@@ -3122,16 +3214,16 @@ const BS_LINES = [
 const isDisp = (L, r) => r ? (L.t === "exp" ? -r[L.k] : r[L.k]) : null;
 const atLabel = l => { const t = String(l || "").replace(/^opening(\s+balances?)?\s+(at\s+)?/i, "").trim(); return t || String(l || ""); };
 /* Statement of changes in equity, from the opening balance sheet */
-function socRows(cur, open) {
-  if (!open) return null;
-  const o = open.r, rows = [];
-  rows.push({ l: `Balance at ${atLabel(open.label)}`, a: o.eq, b: o.np, c: o.teq, b1: true });
-  if (Math.abs(o.np) >= 1) rows.push({ l: "Prior period profit transferred to reserves", a: o.np, b: -o.np, c: 0 });
-  rows.push({ l: "Profit for the period", a: 0, b: cur.np, c: cur.np });
-  rows.push({ l: "Capital introduced less dividends and drawings", a: cur.eq - o.eq - o.np, b: 0, c: cur.eq - o.eq - o.np });
-  rows.push({ l: `Balance at ${S.cur}`, a: cur.eq, b: cur.np, c: cur.teq, total: true });
-  return rows;
-}
+
+
+
+
+
+
+
+
+
+
 /* one column grid for every statement on screen: label, note, then figures */
 const FS_COL = { lab: 360, note: 56, n: 120, v: 100, p: 76 };
 function fsCols(kinds) {
@@ -3203,7 +3295,7 @@ function renderBS(cur, cmp, open, noteOf) {
   $("bs").setAttribute("style", F.attr.slice(7, -1));
   let h = F.cg + `<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th><th class="n">${esc(S.cur)}</th>${showC ? `<th class="n">${esc(S.cmp)}</th>` : ""}${showO ? `<th class="n">${esc(open.label)}</th>` : ""}</tr></thead><tbody>`;
   const span = 3 + (showC ? 1 : 0) + (showO ? 1 : 0);
-  for (const L of BS_LINES) {
+  for (const L of balanceRows(cur,showC?cmp:showO?open.r:null)) {
     if (L.h) { h += `<tr class="sec"><td colspan="${span}">${esc(L.h)}</td></tr>`; continue; }
     if (L.g) { h += `<tr class="grp"><td class="lbl" colspan="${span}">${esc(L.g)}</td></tr>`; continue; }
     h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(L.l)}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(cur[L.k])}</td>`;
@@ -3217,10 +3309,10 @@ function renderSOCE(cur, open, noteOf) {
   const box = $("soce-box"), rows = socRows(cur, open);
   if (!rows) { $("soce-sub").textContent = ""; box.innerHTML = `<div class="empty"><span>The statement of changes in equity needs an opening balance sheet. Add an opening-balance column, enter last year's figures in Import, or tick the first-period option there.</span><button class="btn small" type="button" data-goto="data">Add opening balances</button></div>`; return; }
   $("soce-sub").textContent = `For ${S.cur}, ${unitText()}`;
-  const F = fsCols(["n", "n", "n"]);
-  let h = `<div class="table-box"><table class="st fs" ${F.attr}>${F.cg}<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th><th class="n">Share capital and reserves</th><th class="n">Profit for the period</th><th class="n">Total equity</th></tr></thead><tbody>`;
-  for (const r of rows) h += `<tr class="${r.total ? "total" : r.b1 ? "sub" : ""}"><td class="lbl">${esc(r.l)}</td><td class="note">${r.b1 && noteOf.eq ? noteOf.eq : ""}</td><td class="n">${amt(r.a)}</td><td class="n">${amt(r.b)}</td><td class="n">${amt(r.c)}</td></tr>`;
-  box.innerHTML = h + "</tbody></table></div>";
+  const F=fsCols(rows.cols.map(()=>"n"));
+  let h = `<div class="table-box"><table class="st fs" ${F.attr}>${F.cg}<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th>${rows.cols.map(([,l])=>'<th class="n" style="white-space:normal">'+esc(l)+"</th>").join("")}</tr></thead><tbody>`;
+  for (const r of rows) h += `<tr class="${r.total ? "total" : r.b1 ? "sub" : ""}"><td class="lbl">${esc(r.l)}</td><td class="note">${r.b1 && noteOf.eq ? noteOf.eq : ""}</td>${r.values.map(v=>'<td class="n">'+amt(v)+"</td>").join("")}</tr>`;
+  box.innerHTML = h + "</tbody></table></div>"; if(rows.warning)box.innerHTML+='<p class="help">'+esc(rows.warning)+"</p>";
 }
 function renderCF(cf) {
   const box = $("cf-box");
@@ -3274,6 +3366,11 @@ function renderNotes(built, cmp) {
 }
 function renderChecks(cur, cf) {
   const out = [];
+  if(cur.summaryOnly)out.push('<span class="chip plain">Total equity only · add closing components for a breakdown</span>');
+  if(cur.eq)out.push('<span class="chip warn">Review unclassified equity accounts</span>');
+  const opening=openingBS();
+  if(opening&&reserveChange(cur,opening.r))out.push('<span class="chip warn">Check the estimated non-cash revaluation against the fixed asset register</span>');
+  if(opening&&socRows(cur,opening)?.warning)out.push('<span class="chip warn">Review equity movements before issue</span>');
   if (!S.statement && signsReversed()) out.push(`<span class="chip bad">Revenue and expenses show as negative: your file has credits as positive <button class="linkish" type="button" data-flip-signs>Flip all signs</button></span>`);
   const allPos = A.length > 3 && A.every(a => (a.cur || 0) >= 0);
   out.push(Math.abs(cur.tb) < 1 ? `<span class="chip good">${S.statement?"Statement figures reconcile":"Trial balance balances"}</span>` : `<span class="chip bad">Trial balance out by ${S.currency} ${Math.round(Math.abs(cur.tb)).toLocaleString("en-US")}${allPos ? ": every balance is positive, so credits need a minus sign or their own Credit column" : ""} ${allPos ? `<button class="linkish" data-goto="data" type="button">Reload</button>` : ""}</span>`);
@@ -3669,7 +3766,7 @@ function renderSettings() {
 const pyFmt = v => v === undefined || v === null || v === "" || !isFinite(Number(v)) ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
 function pyRead() {
   const py = { scale: Number($("py-scale").value) || 1 };
-  for (const [k] of PY_PL.concat(PY_BS)) { const v = toNum($("py-" + k).value); if (v !== null && v !== 0) py[k] = v; }
+  for (const [k] of PY_PL.concat(PY_BS)) { const v = toNum($("py-" + k).value); if (v !== null && (v !== 0 || k==="teq"&&$("py-teq").value.trim())) py[k] = v; }
   return py;
 }
 function pyCheck() {
@@ -3679,7 +3776,7 @@ function pyCheck() {
   const n = v => (v / m).toLocaleString("en-US", { maximumFractionDigits: 2 });
   let t = `Net profit for last year: ${n(r.np)}.`;
   if (r.bsOk) { const d = r.ta - r.tel; t += ` Total assets ${n(r.ta)}; total equity and liabilities ${n(r.tel)}. ` + (Math.abs(d) < 0.5 * m ? "The balance sheet ties." : `They differ by ${n(Math.abs(d))}: check each line against the signed accounts.`); }
-  box.textContent = t;
+  box.textContent=r.eqMismatch?"Equity components must equal closing total equity.":t;
 }
 function renderPYState() {
   const off = $("py-off"), body = $("py-body");
@@ -3922,6 +4019,7 @@ function baseYear() {
   const b = {};
   for (const k of ["rev", "cos", "gp", "staff", "selling", "admin", "dep", "oi", "op", "fin", "pbt", "tax", "np"]) b[k] = cur[k] * ann;
   Object.assign(b, { nca: cur.nca, inv: cur.inv, rec: cur.rec, oca: cur.oca, cash: cur.cash, equity: cur.teq, debt: cur.ncl, pay: cur.pay, ocl: cur.ocl, ta: cur.ta, tel: cur.tel, diff: cur.ta - cur.tel });
+  for(const [k] of eqDisplay)b[k]=cur[k]||0;b.summaryOnly=cur.summaryOnly;
   return { b, cur, cmp, open, cf, ann };
 }
 function modelYears() {
@@ -3992,6 +4090,7 @@ function runForecast(m, sc) {
     y.repay = Math.min(Math.max(0, p.debt), m.repay);
     y.debt = p.debt - y.repay + m.newDebt;
     y.equity = p.equity + y.np - y.div;
+    y.summaryOnly=p.summaryOnly;for(const [k] of eqDisplay)y[k]=p[k]||0;y[p.summaryOnly?"unsplit":"retained"]+=y.np-y.div;
     y.cfo = y.np + y.dep - (y.rec - p.rec) - (y.inv - p.inv) - (y.oca - p.oca) + (y.pay - p.pay) + (y.ocl - p.ocl);
     y.cfi = -m.capex; y.cff = -y.repay + m.newDebt - y.div; y.netcash = y.cfo + y.cfi + y.cff;
     y.cash = p.cash + y.netcash;
@@ -4576,7 +4675,7 @@ function bpFinRows(N) {
   const bs = [["nca", "Property, plant and equipment"], ["inv", "Inventories"], ["rec", "Trade receivables"], ["oca", "Other current assets"], ["cash", "Cash and bank"], ["ta", "Total assets", 2], ["equity", "Total equity"], ["debt", "Borrowings"], ["pay", "Trade payables"], ["ocl", "Other current liabilities"], ["tel", "Total equity and liabilities", 2]];
   const cfr = [["cfo", "Net cash from operating activities"], ["cfi", "Net cash used in investing"], ["cff", "Net cash from financing"], ["netcash", "Net change in cash", 1], ["cash", "Closing cash", 2]];
   const ratio = [["gmP", "Gross margin", "pct"], ["nmP", "Net margin", "pct"], ["icov", "Interest cover", "x"], ["de", "Debt to equity", "x"]];
-  return { pl: pl.map(([k, l, lvl]) => ({ k, l, lvl, v: yrs.map(y => sg(k, y[k])) })), bs: bs.map(([k, l, lvl]) => ({ k, l, lvl, v: yrs.map(y => y[k]) })), cf: cfr.map(([k, l, lvl]) => ({ k, l, lvl, v: yrs.map((y, i) => i === 0 && k !== "cash" ? null : y[k]) })), ratio: ratio.map(([k, l, f]) => ({ k, l, f, v: yrs.map(y => y[k]) })) };
+  return { pl: pl.map(([k, l, lvl]) => ({ k, l, lvl, v: yrs.map(y => sg(k, y[k])) })), bs: forecastLines(bs,yrs).map(([k, l, lvl]) => ({ k, l, lvl, v: yrs.map(y => y[k]) })), cf: cfr.map(([k, l, lvl]) => ({ k, l, lvl, v: yrs.map((y, i) => i === 0 && k !== "cash" ? null : y[k]) })), ratio: ratio.map(([k, l, f]) => ({ k, l, f, v: yrs.map(y => y[k]) })) };
 }
 function renderBplanNumbers() {
   if (!$("bp-doc") || !$("bp-high")) return;
@@ -4737,7 +4836,7 @@ function renderModelResults() {
   // forecast
   $("fc-title").textContent = `Forecast statements, ${scen.toLowerCase()} case`;
   let h = `<thead><tr><th></th><th class="n dim">${esc(labels[0])} actual, annualised</th>${labels.slice(1).map(l => `<th class="n">${esc(l)}</th>`).join("")}</tr></thead><tbody>`;
-  for (const r of FC_ROWS) {
+  for (const r of forecastLines(FC_ROWS,years)) {
     if (r.h) { h += `<tr class="sec"><td colspan="${years.length + 1}">${esc(r.h)}</td></tr>`; continue; }
     const [k, l, lvl, f] = r;
     h += `<tr class="${lvl === 2 ? "total" : lvl === 1 ? "sub" : ""}"><td class="lbl">${esc(l)}</td>${years.map((y, i) => `<td class="n ${i === 0 ? "dim" : ""} ${k === "cash" && y.cash < 0 ? "adv" : ""}">${fmtRow(y[k], f)}</td>`).join("")}</tr>`;
@@ -5297,7 +5396,7 @@ async function exportPDF(only) {
   const bsCols = gl().concat([gn(S.cur)]);
   if (showC) bsCols.push(gn(S.cmp));
   if (showO) bsCols.push(gn(open.label));
-  table(bsCols, BS_LINES.map(L => {
+  table(bsCols, balanceRows(cur,showC?cmp:showO?open.r:null).map(L => {
     if (L.h) return { cells: [L.h.toUpperCase()], b: true, span: true };
     if (L.g) return { cells: [L.g], i: true, span: true };
     const cells = [L.l, L.note && noteOf[L.note] ? String(noteOf[L.note]) : "", amt(cur[L.k])];
@@ -5309,8 +5408,8 @@ async function exportPDF(only) {
   { const sr = socRows(cur, open);
     if (sr) {
       font("normal", 8.5); doc.text(plain(`For ${S.cur}`), M, y); y += 5;
-      table(gl().concat([gn("Share capital and reserves"), gn("Profit for the period"), gn("Total equity")]),
-        sr.map(r => ({ cells: [r.l, r.b1 && noteOf.eq ? String(noteOf.eq) : "", amt(r.a), amt(r.b), amt(r.c)], b: !!(r.total || r.b1), top: !!r.total, dbl: !!r.total })));
+      table(gl().concat(sr.cols.map(([,label])=>({...gn(label),w:Math.min(32,102/sr.cols.length)}))),
+        sr.map(r => ({ cells: [r.l, r.b1 && noteOf.eq ? String(noteOf.eq) : "", ...r.values.map(v=>amt(v))], b: !!(r.total || r.b1), top: !!r.total, dbl: !!r.total }))); if(sr.warning)para(sr.warning,8);
     } else { para("Not prepared: no opening balance sheet was supplied. Add the trial balance at the start of the year to produce this statement."); y += 4; } }
   heading("Statement of cash flows", true);
   if (cf) {
@@ -5443,7 +5542,7 @@ async function exportPDF(only) {
     subheading(`${NY_WORD}-year forecast, ${scen.toLowerCase()} case`);
     const yc = [{ t: unitShort(), w: 56 }].concat(labels.map((l, i) => ({ t: i === 0 ? l + " (ann.)" : l, w: 114 / labels.length, a: "r" })));
     const fcRows = [];
-    for (const r of FC_ROWS) {
+    for (const r of forecastLines(FC_ROWS,years)) {
       if (r.h) { fcRows.push({ cells: [r.h.toUpperCase()], b: true, span: true }); continue; }
       const [k, l, lvl, f] = r;
       fcRows.push({ cells: [l].concat(years.map(yy => fmtRow(yy[k], f))), b: lvl > 0, top: lvl > 0, dbl: lvl === 2 });
@@ -5685,11 +5784,11 @@ async function exportXLSX(only) {
       X.sheet(rows, "Profit or loss", [36, 6, 16, 16], { title: "Statement of profit or loss", desc: "Statement of profit or loss" }); }
     { const showC = cmp && cmp.bsOk, showO = !showC && open && open.src === "opn";
       const rows = [["", "Note", S.cur].concat(showC ? [S.cmp] : []).concat(showO ? [open.label] : [])];
-      for (const L of BS_LINES) rows.push(L.h ? xr("sec", [L.h]) : L.g ? xr("grp", [L.g]) : xr(L.total ? "total" : L.sub ? "sub" : "", [L.l, L.note && built.noteOf[L.note] ? String(built.noteOf[L.note]) : "", R0(cur[L.k])].concat(showC ? [R0(cmp[L.k])] : []).concat(showO ? [R0(open.r[L.k])] : [])));
+      for (const L of balanceRows(cur,showC?cmp:showO?open.r:null)) rows.push(L.h ? xr("sec", [L.h]) : L.g ? xr("grp", [L.g]) : xr(L.total ? "total" : L.sub ? "sub" : "", [L.l, L.note && built.noteOf[L.note] ? String(built.noteOf[L.note]) : "", R0(cur[L.k])].concat(showC ? [R0(cmp[L.k])] : []).concat(showO ? [R0(open.r[L.k])] : [])));
       X.sheet(rows, "Financial position", [36, 6, 16, 16, 16], { title: "Statement of financial position", period: `As at ${S.cur}`, desc: "Statement of financial position" }); }
-    { const sr = socRows(cur, open), rows = [["", "Share capital and reserves", "Profit for the period", "Total equity"]];
-      if (sr) for (const r of sr) rows.push(xr(r.total ? "total" : r.b1 ? "b" : "", [r.l, R0(r.a), R0(r.b), R0(r.c)])); else rows.push(xr("note", ["Not prepared: no opening balance sheet was supplied."]));
-      X.sheet(rows, "Changes in equity", [40, 18, 18, 16], { title: "Statement of changes in equity", desc: "Statement of changes in equity" }); }
+    { const sr=socRows(cur,open),rows=[["",...(sr?.cols||[]).map(([,l])=>l)]];
+      if (sr) for (const r of sr) rows.push(xr(r.total ? "total" : r.b1 ? "b" : "", [r.l, ...r.values.map(R0)])); else rows.push(xr("note", ["Not prepared: no opening balance sheet was supplied."])); if(sr?.warning)rows.push(xr("note",[sr.warning]));
+      X.sheet(rows, "Changes in equity", [42,...(sr?.cols||[]).map(()=>24)], { title: "Statement of changes in equity", desc: "Statement of changes in equity" }); }
     { const rows = [["", S.cur]];
       if (cf) {
         for (const x of cf.sections) { rows.push(xr("sec", [x.h])); for (const l of x.lines) rows.push([l.l, R0(l.v)]); rows.push(xr("sub", [x.total.l, R0(x.total.v)])); rows.push([]); }
@@ -5752,7 +5851,7 @@ async function exportXLSX(only) {
     const scen = SCEN_LABEL[modelScen];
     const xv = (v, f) => v === null || v === undefined || !isFinite(v) ? "" : f === "pct" ? { v, z: XL.pct } : f === "x" ? { v, z: XL.x } : Math.round(v);
     const fRows = [["", labels[0] + " annualised"].concat(labels.slice(1))];
-    for (const r of FC_ROWS) { if (r.h) { fRows.push(xr("sec", [r.h])); continue; } const [k, l, , f] = r; fRows.push([l].concat(years.map(yy => xv(yy[k], f)))); }
+    for (const r of forecastLines(FC_ROWS,years)) { if (r.h) { fRows.push(xr("sec", [r.h])); continue; } const [k, l, , f] = r; fRows.push([l].concat(years.map(yy => xv(yy[k], f)))); }
     if (want("forecast")) X.sheet(fRows, "Forecast", [36, 18].concat(Array(NY).fill(16)), { title: `${NY_WORD}-year forecast, ${scen} case`, desc: `Profit, balance sheet and cash flow, ${scen} case` });
     const sRows = [[""].concat(labels)];
     for (const sc of ["down", "base", "up"]) { sRows.push(xr("sec", [SCEN_LABEL[sc] + " case"])); for (const [k, l, f] of SCEN_ROWS.concat([["debt", "Borrowings"]])) sRows.push([l].concat(runs[sc].map(yy => xv(yy[k], f)))); }
@@ -5933,14 +6032,14 @@ const VAT_OPTS = [["S", "18%"], ["Z", "Zero-rated"], ["E", "Exempt"], ["N", "No 
 const KIND_LABEL = { invoice: "Sales invoice", bill: "Supplier bill", receipt: "Payment received", billpay: "Bill paid", moneyin: "Money in", moneyout: "Money out", transfer: "Transfer", journal: "Journal", opening: "Opening balances" };
 const FORM_TITLE = { invoice: "sales invoice", bill: "supplier bill", receipt: "payment received", billpay: "bill payment", moneyin: "money in", moneyout: "money out", transfer: "transfer", journal: "journal entry", opening: "opening balances" };
 const PL_TYPES = new Set(["income", "expense"]);
-const typeOf = cat => ["rev", "oi"].includes(cat) ? "income" : ["cos", "staff", "selling", "admin", "dep", "fin", "tax"].includes(cat) ? "expense" : ["nca", "inv", "rec", "oca", "cash"].includes(cat) ? "asset" : cat === "eq" ? "equity" : "liability";
+const typeOf = cat => ["rev", "oi"].includes(cat) ? "income" : ["cos", "staff", "selling", "admin", "dep", "fin", "tax"].includes(cat) ? "expense" : ["nca", "inv", "rec", "oca", "cash"].includes(cat) ? "asset" : eqCats.includes(cat) ? "equity" : "liability";
 const TYPE_GROUP = { income: "Income", expense: "Expenses", asset: "Assets", liability: "Liabilities", equity: "Equity" };
 const DEFAULT_COA = [
   ["1000", "Cash at bank", "cash"], ["1010", "Mobile money (MoMo)", "cash"], ["1020", "Petty cash", "cash"],
   ["1100", "Trade receivables", "rec", "ar"], ["1200", "Inventory", "inv"], ["1300", "Prepayments and deposits", "oca"],
   ["1500", "Property, plant and equipment", "nca"], ["1590", "Accumulated depreciation", "nca"],
   ["2000", "Trade payables", "pay", "ap"], ["2100", "VAT payable (RRA)", "ocl", "vat"], ["2150", "PAYE and RSSB payable", "ocl"], ["2200", "Income tax payable", "ocl", "cit"], ["2300", "Accrued expenses", "ocl"], ["2500", "Bank loans", "ncl"],
-  ["3000", "Share capital", "eq"], ["3100", "Retained earnings", "eq", "re"], ["3900", "Opening balance equity", "eq", "obe"],
+  ["3000","Share capital","shareCap"],["3010","Share premium","premium"],["3020","Revaluation reserve","reval"],["3030","Other reserves","otherRes"],["3100","Retained earnings","retained","re"],["3200","Dividends and drawings","dividends"],["3900","Opening balance equity","eq","obe"],
   ["4000", "Sales", "rev"], ["4100", "Service income", "rev"], ["4900", "Other income", "oi"],
   ["5000", "Purchases and cost of sales", "cos"], ["5100", "Direct labour", "cos"],
   ["6000", "Salaries and wages", "staff"], ["6010", "RSSB contributions", "staff"], ["6100", "Transport and delivery", "selling"], ["6110", "Marketing and promotion", "selling"],
@@ -6077,6 +6176,7 @@ function txnTotals(t, b) {
 // Old documents retain their original VAT control postings until reviewed and saved.
 const bkVatAccounts = [["1310","Input VAT recoverable","oca","vatIn"],["1320","VAT credit carried forward","oca","vatCredit"],["1330","Input VAT pending verification","oca","vatPending"],["2110","Output VAT","ocl","vatOut"]];
 function ensureVatAccounts(b) {
+  if(!b.equityVersion){b.accounts.forEach(classifyOld);for(const ac of DEFAULT_COA.filter(x=>eqCats.includes(x.cat)&&x.cat!=="eq"&&x.role!=="obe")){if(!b.accounts.some(x=>x.cat===ac.cat)&&!acctOf(b,ac.code))b.accounts.push({...ac});}b.equityVersion=1;}
   for (const [base,name,cat,role] of bkVatAccounts) {
     if (roleCode(b,role)) continue;
     let code = base;
@@ -6178,7 +6278,7 @@ function fyStartFor(b, d) { const y = +d.slice(0, 4), m = +d.slice(5, 7), fy = m
 /* Balances at date d. Income and expense before the year start (or closeBefore) are closed into retained earnings. */
 function tbAt(b, d, closeBefore) {
   const fs = closeBefore || fyStartFor(b, d), re = roleCode(b, "re"), bal = {}, pl = {};
-  for (const a of b.accounts) { bal[a.code] = 0; pl[a.code] = PL_TYPES.has(typeOf(a.cat)); }
+  for (const a of b.accounts) { bal[a.code] = 0; pl[a.code] = a.cat==="dividends"||PL_TYPES.has(typeOf(a.cat)); }
   for (const t of b.txns) {
     if (t.date > d) continue;
     for (const p of postings(t, b)) { if (!(p.code in bal)) continue; if (pl[p.code] && t.date < fs) bal[re] += p.v; else bal[p.code] += p.v; }
@@ -6419,10 +6519,10 @@ function bkCashFlows(b, D, d) {
     const core = rest.filter(p => !["vat","vatIn","vatOut","vatPending"].includes(acctOf(b,p.code)?.role) && p.code !== citC), tot = core.reduce((x, p) => x + Math.abs(p.v), 0);
     if (net > 0) {
       if (!tot) { F[i].cust += net; continue; }
-      for (const p of core) F[i][["ncl", "eq"].includes(cat[p.code]) ? "fund" : "cust"] += net * Math.abs(p.v) / tot;
+      for (const p of core) F[i][["ncl", ...eqCats].includes(cat[p.code]) ? "fund" : "cust"] += net * Math.abs(p.v) / tot;
     } else {
       if (!tot) { F[i].other -= net; continue; }
-      for (const p of core) F[i][["ncl", "eq", "fin", "tax", "nca"].includes(cat[p.code]) ? "other" : "ops"] += -net * Math.abs(p.v) / tot;
+      for (const p of core) F[i][["ncl", ...eqCats, "fin", "tax", "nca"].includes(cat[p.code]) ? "other" : "ops"] += -net * Math.abs(p.v) / tot;
     }
   }
   return F;
@@ -7809,6 +7909,7 @@ function reviewChecks() {
   const cs = v => S.currency + " " + Math.round(Math.abs(v)).toLocaleString("en-US");
   const discBlank = FS_DISC.filter(([k]) => !String(d[k] || "").trim()).map(x => x[1].toLowerCase());
   const auto = [
+    {k:"equity",l:"Equity breakdown and movements",ok:!cur||cur.summaryOnly||!cf?null:!cur.eq&&!socRows(cur,openingBS())?.warning,why:!cur?"":cur.summaryOnly?"Only total equity is available.":cur.eq?"Classify the remaining equity accounts.":!cf?"Opening balances are needed to reconcile movements.":socRows(cur,openingBS())?.warning||"Check changes against share records, distributions and reserves."},
     { k: "tb", l: S.statement?"Statement figures reconcile":"Trial balance balances", ok: !!cur && Math.abs(cur.tb) < 1, why: !cur ? "No trial balance imported yet." : Math.abs(cur.tb) < 1 ? "Debits equal credits after adjustments." : `Out by ${cs(cur.tb)}.`, go: cur && Math.abs(cur.tb) >= 1 ? "data" : "" },
     { k: "mapped", l: "Every account is on a line of the reports", ok: !!A.length && un === 0, why: !A.length ? "" : un ? `${un} account${un > 1 ? "s" : ""} not mapped.` : `All ${A.length} accounts mapped.`, go: un ? "map" : "" },
     { k: "bs", l: "Balance sheet ties", ok: !!cur && Math.abs(cur.ta - cur.tel) < 1, why: !cur ? "" : Math.abs(cur.ta - cur.tel) < 1 ? "Total assets equal equity and liabilities." : `Differs by ${cs(cur.ta - cur.tel)}.` },
@@ -8097,7 +8198,7 @@ function deckBuild(kind) {
     s = slide(`Appendix: projected profit or loss, ${scen.toLowerCase()} case`, null);
     fcTable(s, FC_ROWS.slice(1, 14).map(r => [r[0], r[1], r[2] || 0, r[3]]), { y: 1.45, fs: 10.5, rowH: 0.34 });
     s = slide(`Appendix: projected financial position and cash flows`, null);
-    fcTable(s, FC_ROWS.slice(15, 26).concat(FC_ROWS.slice(27, 31)).map(r => [r[0], r[1], r[2] || 0, r[3]]), { y: 1.45, fs: 10, rowH: 0.3 });
+    fcTable(s, forecastLines(FC_ROWS.slice(15,26),years).concat(FC_ROWS.slice(27, 31)).map(r => [r[0], r[1], r[2] || 0, r[3]]), { y: 1.45, fs: 9, rowH: 0.245 });
   } else {
     /* Internal presentation: introduction, body, conclusion */
     cover("Management review", `${S.cur} · ${S.months} month${Number(S.months) === 1 ? "" : "s"} · amounts in ${unitText()}`);
@@ -8153,8 +8254,8 @@ function deckBuild(kind) {
     s = slide("Appendix: statement of profit or loss", null);
     isTable(s, { x: 0.6, y: 1.45, w: 12.13, fs: 11, rowH: 0.34 });
     s = slide("Appendix: statement of financial position", null);
-    const bsl = [["nca", "Non-current assets"], ["inv", "Inventories"], ["rec", "Trade receivables"], ["oca", "Other current assets"], ["cash", "Cash and bank"], ["ta", "Total assets", 1], ["teq", "Total equity", 1], ["ncl", "Non-current liabilities"], ["pay", "Trade payables"], ["ocl", "Other current liabilities"], ["tl", "Total liabilities", 1], ["tel", "Total equity and liabilities", 1]];
-    table(s, [u, S.cur].concat(cmp && cmp.bsOk ? [S.cmp] : []), bsl.map(([k, l, t]) => ({ cells: [l, amt(cur[k])].concat(cmp && cmp.bsOk ? [amt(cmp[k])] : []), b: !!t })), { x: 0.6, y: 1.45, w: 8.0, colW: cmp && cmp.bsOk ? [4.8, 1.6, 1.6] : [6.4, 1.6], fs: 11, rowH: 0.36 });
+    const bsl = [["nca", "Non-current assets"], ["inv", "Inventories"], ["rec", "Trade receivables"], ["oca", "Other current assets"], ["cash", "Cash and bank"], ["ta", "Total assets", 1], ...equityColumns(cur,cmp),["teq", "Total equity", 1], ["ncl", "Non-current liabilities"], ["pay", "Trade payables"], ["ocl", "Other current liabilities"], ["tl", "Total liabilities", 1], ["tel", "Total equity and liabilities", 1]];
+    table(s, [u, S.cur].concat(cmp && cmp.bsOk ? [S.cmp] : []), bsl.map(([k, l, t]) => ({ cells: [l, amt(cur[k])].concat(cmp && cmp.bsOk ? [amt(cmp[k])] : []), b: !!t })), { x: 0.6, y: 1.45, w: 8.0, colW: cmp && cmp.bsOk ? [4.8, 1.6, 1.6] : [6.4, 1.6], fs: 10, rowH: 0.275 });
   }
   return pptx;
 }
@@ -8310,13 +8411,13 @@ $("atb-only").addEventListener("change", renderAdjust);
 function cfWorkings(cur, open) {
   if (!open) return null;
   const o = open.r, lab = atLabel(open.label), sec = [];
-  const add = cur.nca - o.nca + cur.dep;
-  sec.push({ h: "Property, plant and equipment", rows: [["Carrying amount at " + lab, o.nca], ["Depreciation for the period", -cur.dep], ["Additions less disposals (balancing figure)", add], ["Carrying amount at " + S.cur, cur.nca, 1]], note: add < 0 ? "The balancing figure is negative: disposals exceeded additions, or an account is on the wrong line. Check it against the fixed asset register." : "Shown in investing activities. Check it against the fixed asset register: additions, disposals and any revaluation." });
+  const rv=reserveChange(cur,o),add=cur.nca-o.nca+cur.dep-rv;
+  sec.push({ h: "Property, plant and equipment", rows: [["Carrying amount at " + lab, o.nca], ["Depreciation for the period", -cur.dep], ...(rv?[["Estimated revaluation movement",rv]]:[]),["Additions less disposals (balancing figure)", add], ["Carrying amount at " + S.cur, cur.nca, 1]], note: add < 0 ? "The balancing figure is negative: disposals exceeded additions, or an account is on the wrong line. Check it against the fixed asset register." : "Shown in investing activities. Check it against the fixed asset register: additions, disposals and any revaluation." });
   const wc = [["inv", "Inventory", 1], ["rec", "Trade receivables", 1], ["oca", "Other current assets", 1], ["pay", "Trade payables", -1], ["ocl", "Other current liabilities", -1]].map(([k, l, sg]) => ({ l, open: o[k], close: cur[k], move: cur[k] - o[k], cash: sg > 0 ? -(cur[k] - o[k]) : cur[k] - o[k] }));
   sec.push({ h: "Working capital", wc, note: "An increase in an asset uses cash; an increase in a liability provides it. Income tax and VAT payable sit in other current liabilities." });
   sec.push({ h: "Borrowings", rows: [["Long-term borrowings at " + lab, o.ncl], ["Drawn less repaid (balancing figure)", cur.ncl - o.ncl], ["Long-term borrowings at " + S.cur, cur.ncl, 1]], note: "Agree the movement to the lender's statements. Interest is charged in profit or loss and treated as paid." });
-  const eqb = cur.eq - o.teq;
-  sec.push({ h: "Equity", rows: [["Equity at " + lab, o.teq], ["Profit for the period", cur.np], ["Capital introduced less dividends and drawings (balancing figure)", eqb], ["Equity at " + S.cur, cur.teq, 1]], note: Math.abs(eqb) >= 1 ? "Agree the balancing figure to shares issued and dividends declared or paid in the period." : "No capital movements or dividends in the period." });
+  const sr=socRows(cur,open);
+  sec.push({h:"Equity",rows:sr.map(r=>[r.l,r.values[r.values.length-1],r.total?1:0]),note:sr.warning||"Agree each component to supporting records and check non-cash changes."});
   const cf = cashFlow(cur, open);
   sec.push({ h: "Cash and bank", rows: [["Cash and bank at " + lab, o.cash], ["Net increase/(decrease) per the statement of cash flows", cf.net], ["Cash and bank, calculated", cf.closeCalc, 1], ["Cash and bank per the balance sheet", cur.cash], ["Difference", cf.diff, 1]], note: Math.abs(cf.diff) < 1 ? "The statement of cash flows reconciles to the balance sheet." : "A difference usually means an account is on the wrong line, or the opening balances are not the closing balances of the prior year." });
   return sec;
@@ -8499,6 +8600,7 @@ const stAlias={
  oi:["other operating income"],fin:["interest expense","interest expenses","finance cost"],tax:["income tax expense","tax expense","corporate income tax"],
  nca:["ppe","property plant equipment","fixed assets","net fixed assets"],inv:["inventory","stock"],rec:["accounts receivable","trade debtors"],oca:["prepayments","other receivables"],
  cash:["cash and cash equivalents","cash at bank","bank and cash"],teq:["equity","shareholders equity","total shareholders equity","owners equity","total capital and reserves"],
+ shareCap:["issued share capital","ordinary share capital","paid up capital","issued capital","share capital at par"],premium:["share premium account","additional paid in capital"],reval:["revaluation surplus","asset revaluation reserve"],otherRes:["reserves","general reserve","statutory reserve","legal reserve","other equity reserves"],retained:["retained profits","retained earnings at year end","accumulated losses","accumulated deficit","accumulated profits","closing retained earnings"],
  ncl:["long term debt","long term loans","non current borrowings"],pay:["accounts payable","trade creditors"],ocl:["other payables","accrued expenses"]
 };
 const stNorm=s=>String(s).toLowerCase().replace(/['’]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
@@ -8540,19 +8642,21 @@ function stValues(t){
  let missing=0;
  for(const [k] of stFields){
    const el=$("st-"+t+"-"+k), n=stNumber(el.value);
+   if(!el.value.trim()&&eqFields.some(([key])=>key===k)){data[k]=0;continue;}
    const bad=n===null || Math.abs(n*data.scale)>Number.MAX_SAFE_INTEGER/20;
    el.setAttribute("aria-invalid",bad&&!!el.value.trim()?"true":"false");
    if(bad) missing++; else data[k]=n;
  }
  if(missing) return {error:missing+" missing or invalid amounts"};
  const r=pyCompute(data);
+ if(r.eqMismatch)return {error:"Closing equity components must add to total equity. Include profit once in closing retained earnings."};
  if(!r.bsOk) return {error:"Enter a balance sheet with financial position figures."};
  const diff=r.ta-r.tel;
  return {data,r,error:Math.abs(diff)>0.00001?"Balance sheet difference "+diff.toLocaleString("en-US",{maximumFractionDigits:6}):""};
 }
 function stCheck(){
  const sets=[stValues("c")]; if(stPrev()) sets.push(stValues("p"));
- $("st-checks").innerHTML=sets.map(({data,r,error},i)=>'<p class="chip '+(error?"warn":"good")+'">'+(i?"Previous":"Current")+' · '+(r?'Profit '+rwf(r.np)+' · Assets '+rwf(r.ta)+' · ':'')+esc(error||"Balanced")+'</p>').join(" ");
+ $("st-checks").innerHTML=sets.map(({data,r,error},i)=>'<p class="chip '+(error?"warn":"good")+'">'+(i?"Previous":"Current")+' · '+(r?'Profit '+rwf(r.np)+' · Assets '+rwf(r.ta)+(r.summaryOnly?' · Total equity only':' · Equity '+rwf(r.teq))+' · ':'')+esc(error||"Balanced")+'</p>').join(" ");
  $("st-result").textContent=""; return sets;
 }
 function stWorkbook(sheets){
@@ -8601,8 +8705,8 @@ function stApply(){
 }
 
 function stLines(sets){
- const signed=(r,k)=> k==="teq"?-r.eq:["rev","oi","ncl","pay","ocl"].includes(k)?-r[k]:r[k];
- return stFields.map(([k,l])=>({code:"",name:k==="teq"?"Equity excluding period profit":l,cat:k==="teq"?"eq":k,cur:signed(sets[0].r,k),cmp:sets[1]?signed(sets[1].r,k):null,bud:null,opn:null,src:"statement"}));
+ const signed=(r,k)=>k==="teq"?(r.summaryOnly?r.np-r.teq:0):k==="retained"?(r.summaryOnly?0:r.np-r.retained):CREDIT_CATS.has(k)?-r[k]:r[k];
+ return stFields.filter(([k])=>k==="teq"?sets.some(s=>s.r.summaryOnly):!eqFields.some(([key])=>key===k)||sets.some(s=>!s.r.summaryOnly)).map(([k,l])=>({code:"",name:k==="teq"?"Equity excluding period profit":l,cat:k==="teq"?"eq":k,cur:signed(sets[0].r,k),cmp:sets[1]?signed(sets[1].r,k):null,bud:null,opn:null,src:"statement"}));
 }
 function stSave(){
  const sets=stCheck(), label=$("st-date").value, name=$("st-name").value.trim(), currency=$("st-cur").value.trim().toUpperCase(), months=Number($("st-months").value);
@@ -8637,7 +8741,7 @@ function stLoadSaved(){
  $("st-name").value=S.company; $("st-date").value=S.cur; $("st-unit").value=S.unit;
  $("st-type").value=data.type; $("st-cur").value=S.currency; $("st-months").value=S.months;
  $("st-prev").checked=data.sets.length===2;
- data.sets.forEach((v,i)=>stFields.forEach(([k])=>$("st-"+(i?"p":"c")+"-"+k).value=String(v[k]*v.scale/UNIT[S.unit].div)));
+ data.sets.forEach((v,i)=>stFields.forEach(([k])=>$("st-"+(i?"p":"c")+"-"+k).value=eqFields.some(([key])=>key===k)&&!v[k]?"":String((v[k]||0)*v.scale/UNIT[S.unit].div)));
  stLayout();$("st-msg").textContent="Loaded the reviewed figures. Saving creates a separate draft.";
 }
 $("src-fs").onclick=()=>stToggle(true);
@@ -8646,7 +8750,7 @@ $("st-reset").onclick=stReset;
 $("st-prev").onchange=stLayout;
 $("st-unit").onchange=stCheck;
 $("st-lines").oninput=stCheck;
-$("st-zero").onclick=()=>{for(const t of stPrev()?["c","p"]:["c"])for(const [k] of stFields){const el=$("st-"+t+"-"+k);if(!el.value.trim())el.value="0";}stCheck();};
+$("st-zero").onclick=()=>{for(const t of stPrev()?["c","p"]:["c"])for(const [k] of stFields){const el=$("st-"+t+"-"+k);if(!el.value.trim()&&!eqFields.some(([key])=>key===k))el.value="0";}stCheck();};
 $("st-apply").onclick=stApply;
 $("st-save").onclick=stSave;
 $("st-paste-btn").onclick=()=>{$("st-clip").hidden=false;$("st-paste").focus();};
@@ -8967,7 +9071,7 @@ for (const id of ["s-company", "s-period", "s-cur", "s-cmp", "s-bud", "s-opn", "
 $("py-body").addEventListener("input", e => { if (e.target.matches("input")) pyCheck(); });
 $("py-scale").addEventListener("change", pyCheck);
 $("py-save").onclick = () => {
-  const py = pyRead();
+  const py = pyRead(); if(pyCompute(py).eqMismatch)return toast("Reconcile comparative equity components first.");
   S.py = pyHas(py, PY_PL) || pyHas(py, PY_BS) ? py : null;
   const ok = persist(); renderPY(); renderPack();
   $("py-status").textContent = !S.py ? "Nothing to save: every line is blank." : ok === false ? "Not saved on this device: back up now." : `Saved. Shown as ${S.cmp} in the reports.`;
@@ -8990,7 +9094,7 @@ document.addEventListener("click", e => {
 });
 $("map").addEventListener("change", e => {
   const s = e.target.closest("select[data-i]"); if (!s) return;
-  const a = A[+s.dataset.i]; a.cat = s.value; a.src = "edited";
+  const a = A[+s.dataset.i]; a.cat = s.value; a.src = "edited"; a.eqManual=a.cat==="eq";
   saveMapping(); persist(); renderMapping();
 });
 $("only-unmapped").addEventListener("change", renderMapping);
