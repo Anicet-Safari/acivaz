@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Turn your trial balance into a professional financial reporting pack: IFRS for SMEs statements, notes, management reports, five-year forecasts, valuation and PowerPoint pitchbooks, with built-in bookkeeping and VAT under RRA rules. Built in Kigali for accountants, business owners and lenders.">
 <meta property="og:type" content="website">
@@ -10303,6 +10304,8 @@ function fiscalAction(b,a,act){
 /* Interface strings are captured from the static template before client data loads.
    Imported descriptions, entered values and report commentary are never translated. */
 const frenchLabels=Object.freeze({
+ "Use interface language": "Suivre l’interface",
+ "Language for reports": "Langue des rapports",
  "Home": "Accueil",
  "Acivaz home": "Accueil Acivaz",
  "Switch workspace": "Changer d’espace",
@@ -10621,6 +10624,8 @@ function frFixed(t){
  if(frTerms.has(k))return frTerms.get(k);
  const m=t.match(/^(.+?)(\s*(?:[:·→✓]|\s+\d+%?))$/);
  if(m&&frTerms.has(m[1].toLowerCase()))return frTerms.get(m[1].toLowerCase())+m[2];
+ if(t==="management report, unaudited")return "rapport de gestion non audité";
+ if(t==="financial statements")return "états financiers";
  const y=t.match(/^(Year|Month|Page) (\d+)(?: of (\d+))?$/);
  if(y)return ({Year:"Année",Month:"Mois",Page:"Page"})[y[1]]+" "+y[2]+(y[3]?" sur "+y[3]:"");
  if(/^Amounts in [A-Z]{3}/.test(t))return t.replace("Amounts in","Montants en").replace("thousands","milliers").replace("unless stated","sauf indication contraire");
@@ -10699,7 +10704,7 @@ function frWalk(){
  try{
   for(let n=walk.nextNode();n;n=walk.nextNode()){
    const e=n.parentElement;
-   if(!e||!n.data.trim()||e.closest("script,style,textarea,[contenteditable],#brief-content,#ui-language,#brief-language,#out-locale,#fr-info,#brand-co,#period-tab,#pack-company,#fs-company,#preview,#tb-head,#tb-sheet,#colpick select,[translate=no],.code,pre"))continue;
+   if(!e||!n.data.trim()||e.closest("script,style,textarea,[contenteditable],#brief-content,#ui-language,#brief-language,#out-locale,#fr-info,#brand-co,#period-tab,#pack-company,#fs-company,#preview,#tb-head,#tb-sheet,#colpick select,body [translate=no],.code,pre"))continue;
    if(fr&&e.closest('[hidden],dialog:not([open])'))continue;
    if(fr&&e.closest('#map tbody td:nth-child(-n+2),#hub-recent [data-period] b,#menu-period [data-period] b,#tb-check details td:nth-child(-n+2)'))continue;
    if(e.tagName==="OPTION"&&!e.hasAttribute("value"))e.value=e.value;
@@ -10746,6 +10751,7 @@ function outputFrench(){
   if(!fr||typeof v!=="string")return v;
   const t=v.trim();
   if(!t||guard.has(t)||done.has(t))return v;
+  if(t.includes(" - ")&&t.includes(S.company))return t.split(" - ").map(part=>part===t?part:tr(part)).join(" - ");
   if(t.includes(" · ")){const p=t.split(" · ");if(p.some(q=>guard.has(q)))return p.map(tr).join(" · ")}
   const s=memo.get(t)||frFixed(t);
   if(s){done.add(s);return v.replace(t,()=>s)}
