@@ -783,6 +783,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #v-dialog [hidden]{display:none!important}
 #v-items{max-height:165px;overflow:auto}
 #v-top{white-space:nowrap}
+#v-dialog #v-protect{display:inline-block;width:auto;margin:0 6px 0 0;vertical-align:middle}
+#v-dialog #v-warning{background:#fff4d8;color:#724400;padding:10px;border-radius:5px}
 
 </style>
 </head>
@@ -1539,7 +1541,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <h3 id="m-wf-export">Export and versions</h3>
             <p><strong>Export</strong> downloads the financial statements, the management report, or the full pack, as PDF or Excel. Each download is recorded as a numbered version with the period's status at the time and who downloaded it. Once a period is finalised, the PDF cover and the Excel cover sheet say so, with the date and the reviewer's name.</p>
             <h3 id="m-wf-backup">Full backup and restore</h3>
-            <p>Saved on this device means your current browser holds a copy. Use <strong>Backup &amp; recovery</strong> to download an encrypted file and keep the password separately. Choose a single company or all companies. Example data, device-wide tools and local snapshots are excluded. Verify the file after saving it.</p>
+            <p>Saved on this device means your current browser holds a copy. Use <strong>Backup &amp; recovery</strong> to download one or all companies. Password protection is optional for one company and required for multiple companies. Store your file privately and keep any password separately. Example data, device-wide tools and local snapshots are excluded. Verify the file after saving it.</p>
           </section>
 
           <section id="m-books">
@@ -1649,7 +1651,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
             <ol>
               <li>Select <strong>Backup &amp; recovery</strong>. Check the selected company or choose all companies, which includes archived records and unlinked ledgers.</li>
               <li>Keep the backup in private storage. Share individual reports with the intended recipient only.</li>
-              <li>Select <strong>Verify or restore</strong>, choose the saved file and enter the password. Review the companies, reporting periods and entries. Choose a separate copy or explicitly replace one matching company. Use only files from a trusted source.</li>
+              <li>Select <strong>Verify or restore</strong>, choose the saved file and enter a password if prompted. Review the companies, reporting periods and entries. Choose a separate copy or explicitly replace one matching company. Use only files from a trusted source.</li>
             </ol>
             <p>Backups are free. Use the same steps to move your books to another computer.</p>
 
@@ -1974,15 +1976,18 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
  <section id="v-save">
  <label>Records to protect<select id="v-which"></select></label>
  <p id="v-count" class="help"></p>
- <div class="v-two"><label>New password<input type="password" id="v-pass" autocomplete="new-password"></label><label>Confirm password<input type="password" id="v-repeat" autocomplete="new-password"></label></div>
- <p class="help">Use at least 12 characters. Keep the password separately. ACIVAZ cannot recover a forgotten password.</p>
- <button class="btn primary" id="v-download">Download encrypted backup</button>
+ <label id="v-choice"><input id="v-protect" type="checkbox">Protect this backup with a password (recommended)</label>
+ <p class="help" id="v-required" hidden>Backups with multiple companies or ledgers require a password.</p>
+ <p class="help" id="v-warning">Anyone with this file can read your financial records. Store it privately.</p>
+ <div id="v-fields" hidden><div class="v-two"><label>New password<input type="password" id="v-pass" autocomplete="new-password"></label><label>Confirm password<input type="password" id="v-repeat" autocomplete="new-password"></label></div>
+ <p class="help">Use at least 12 characters. Keep the password separately. ACIVAZ cannot recover a forgotten password.</p></div>
+ <button class="btn primary" id="v-download">Download backup</button>
  <p class="help">Keep a copy off this device. Reopen the downloaded file under Verify or restore to confirm that it matches your records.</p>
  </section>
  <section id="v-open" hidden>
  <label>ACIVAZ backup file<input type="file" accept=".json,.acv" id="v-file"></label>
- <label>Backup password<input type="password" id="v-unlock" autocomplete="off"></label>
- <p class="help">Leave blank for older JSON backups. Only open files you trust. Verification does not change company records.</p>
+ <label id="v-unlock-box" hidden>Backup password<input type="password" id="v-unlock" autocomplete="off"></label>
+ <p class="help">A password is requested only for encrypted files. Only open files you trust. Verification does not change company records.</p>
  <button class="btn primary" id="v-read">Verify file</button>
  </section>
  <section id="v-history" hidden>
@@ -8698,7 +8703,16 @@ async function vKey(pass,salt){
  const raw=await crypto.subtle.importKey("raw",vBytes(pass),"PBKDF2",false,["deriveKey"]);
  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",iterations:600000,salt},raw,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
+async function vChecksum(created,rows){
+ return b64enc(new Uint8Array(await crypto.subtle.digest("SHA-256",vBytes(JSON.stringify({created,rows})))));
+}
 async function vEncode(rows,pass){
+ if(pass===null){
+  vValidate(rows);
+  vCheck(rows.length===1,"Multiple companies require password protection.");
+  const created=vDate();
+  return JSON.stringify({app:"Acivaz",kind:"company-backup",v:3,created,rows,checksum:await vChecksum(created,rows)});
+ }
  vCheck(pass.trim().length>=12,"Use a passphrase of at least 12 characters.");
  vValidate(rows);
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
@@ -8709,6 +8723,11 @@ async function vEncode(rows,pass){
 }
 async function vDecode(text,pass){
  const j=vRead(text);vCheck(j?.app==="Acivaz");
+ if(j.kind==="company-backup"){
+  vCheck(j.v===3&&Array.isArray(j.rows)&&j.rows.length===1&&Number.isFinite(Date.parse(j.created)));
+  vCheck(j.checksum===await vChecksum(j.created,j.rows),"This file has changed or is damaged. No records were restored.");
+  return {created:j.created,rows:vValidate(j.rows),plain:true};
+ }
  if(j.kind==="protected-backup"){
   vCheck(j.v===3&&pass,"Choose a supported backup and enter its password.");
   let result;
@@ -8803,7 +8822,7 @@ async function vRefresh(rows){
  vDirty=false;vStatus();
 }
 async function vVerify(v){
- if(!v.protected)return "";
+ if(!v.protected&&!v.plain)return "";
  const local=await vCapture(),meta=store.get(vMeta)||{};
  let count=0;
  for(const u of v.rows){
@@ -8908,6 +8927,7 @@ function vMessage(msg,error=false){
 }
 function vClear(){
  vaultPreview=null;$("v-preview").hidden=true;
+ $("v-unlock-box").hidden=true;
  for(const k of ["pass","repeat","unlock","confirm","file"])$("v-"+k).value="";
  $("v-items").innerHTML="";$("v-pick").innerHTML="";vMessage("");
 }
@@ -8925,17 +8945,26 @@ function vTab(section){
  document.querySelectorAll("[data-v]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.v===section)));
  if(section==="history")vTask("Reading local history…",vList);
 }
+function vProtection(required=!$("v-required").hidden){
+ const protect=required||$("v-protect").checked;
+ $("v-choice").hidden=required;$("v-required").hidden=!required;
+ $("v-fields").hidden=!protect;$("v-warning").hidden=protect;
+ $("v-download").textContent=protect?"Download encrypted backup":"Download backup";
+ if(!protect)$("v-pass").value=$("v-repeat").value="";
+}
+$("v-protect").onchange=()=>vProtection();
 function vCounts(){
  const id=$("v-which").value;
  const companies=WS.clients.filter(c=>!c.demoLedger&&(!id||c.id===id));
- const unlinked=(BK?.books||[]).filter(b=>!b.example&&!ownerOf(b));
+ const unlinked=(BK?.books||store.get(BK_KEY)?.books||[]).filter(b=>!b.example&&!ownerOf(b));
+ vProtection(!id&&companies.length+unlinked.length>1);
  $("v-count").textContent=companies.length+(companies.length===1?" registered company":" registered companies")+(id?"":" including archived records, plus "+unlinked.length+" unlinked ledgers")+". Includes periods, books, tax, plans and attached reports. Excludes examples, local history and device-wide calculations.";
 }
 function vOpen(all=false){
  if(vaultBusy)return;
  const companies=WS.clients.filter(c=>!c.demoLedger);
  $("v-which").innerHTML='<option value="">All companies including archived</option>'+companies.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+(c.archived?" (archived)":"")+'</option>').join("");
- $("v-which").value=all?"":curClient()?.id||"";vCounts();vTab("save");
+ $("v-protect").checked=false;$("v-which").value=all?"":curClient()?.id||"";vCounts();vTab("save");
  $("v-dialog").showModal();vStatus();
 }
 async function vList(){
@@ -8978,14 +9007,23 @@ $("v-dialog").addEventListener("click",e=>{
  });
 });
 $("v-which").onchange=vCounts;
-$("v-file").onchange=()=>{vaultPreview=null;$("v-preview").hidden=true;vMessage("");};
-$("v-download").onclick=()=>vTask("Collecting records and encrypting…",async()=>{
- const pass=$("v-pass").value;vCheck(pass.trim().length>=12,"Use at least 12 characters.");vCheck(pass===$("v-repeat").value,"Passwords do not match.");
+$("v-file").onchange=()=>vTask("Identifying backup…",async()=>{
+ vaultPreview=null;$("v-preview").hidden=true;$("v-unlock-box").hidden=true;$("v-unlock").value="";
+ const file=$("v-file").files[0];if(!file)return vMessage("");
+ const j=vRead(await file.text());
+ vCheck(j?.app==="Acivaz"&&["protected-backup","company-backup","books-backup","workspace-backup"].includes(j.kind),"Choose a valid ACIVAZ backup.");
+ const locked=j.kind==="protected-backup";
+ $("v-unlock-box").hidden=!locked;
+ vMessage(locked?"Enter the password to verify this backup.":"No password needed. Select Verify file to check the contents.");
+});
+$("v-download").onclick=()=>vTask("Preparing backup…",async()=>{
+ const pass=$("v-fields").hidden?null:$("v-pass").value;
+ if(pass!==null){vCheck(pass.trim().length>=12,"Use at least 12 characters.");vCheck(pass===$("v-repeat").value,"Passwords do not match.");}
  const rows=await vCapture($("v-which").value);
  vCheck(rows.length,"No real company selected. Example data is excluded.");
  const data=await vEncode(rows,pass);
  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
- link.href=url;link.download="ACIVAZ-"+(rows.length===1?"company":"portfolio")+"-"+vDate().slice(0,19).replace(/:/g,"-")+".acv";
+ link.href=url;link.download=(pass===null?"ACIVAZ-unencrypted-":"ACIVAZ-")+(rows.length===1?"company":"portfolio")+"-"+vDate().slice(0,19).replace(/:/g,"-")+".acv";
  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  vTab("open");vMessage("Download requested. Check that the file was saved, then select it here to verify it."+(saveFailed?" Some changes did not save on this device. Check all records.":""));
 });
@@ -8995,8 +9033,8 @@ $("v-read").onclick=()=>vTask("Checking file and attachments…",async()=>{
  const v=await vDecode(await f.text(),$("v-unlock").value);
  $("v-unlock").value="";
  let msg="Legacy file · structure checked only. Restore as a copy.";
- if(v.protected&&saveFailed)msg="File readable. Unsaved changes prevent verification.";
- else if(v.protected){msg="Encrypted file verified. ";try{msg+=await vVerify(v);}catch{msg+="Local comparison unavailable.";}}
+ if((v.protected||v.plain)&&saveFailed)msg="File readable. Unsaved changes prevent verification.";
+ else if(v.protected||v.plain){msg=v.protected?"Encrypted file verified. ":"Unencrypted file checksum verified. ";try{msg+=await vVerify(v);}catch{msg+="Local comparison unavailable.";}}
  vPreview(v,msg);
 });
 $("v-now").onclick=()=>vTask("Saving snapshot…",async()=>{
