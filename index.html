@@ -809,9 +809,28 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #v-dialog #v-protect{display:inline-block;width:auto;margin:0 6px 0 0;vertical-align:middle}
 #v-dialog #v-warning{background:#fff4d8;color:#724400;padding:10px;border-radius:5px}
 
+#ui-language{background:#263740;color:white;border:1px solid #76868d;border-radius:5px;padding:6px 9px;font:inherit;font-size:14px;max-width:118px;width:auto}
+#brief-modal{border:0;border-radius:10px;color:#24313a;width:min(800px,96vw);padding:22px;max-height:90vh;overflow:auto;margin:auto}
+#brief-modal::backdrop{background:#15202b99}
+#brief-modal table{width:100%}#brief-modal :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#brief-content .table-box{margin:16px 0;overflow:auto}
+#brief-modal .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#brief-modal [hidden]{display:none!important}
+#brief-modal select{width:auto}
+#brief-modal th{background:#24313a;color:white;padding:9px}
+#brief-modal td{padding:7px}
+#brief-modal tr:nth-child(even){background:#f4f6f7}
+#lang-beta{font-size:13px;color:#576570;margin-top:10px}
+html[lang=fr] .hub-card{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+<dialog id="brief-modal" aria-labelledby="brief-title">
+<div class="actions"><h2 id="brief-title" style="margin-right:auto">Financial summary</h2><button class="btn" type="button" id="brief-close">Close</button></div>
+<div class="actions"><label for="brief-language">Summary language</label><select id="brief-language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select>
+<div id="brief-actions"><button class="btn primary" id="brief-pdf">PDF</button> <button class="btn" id="brief-xlsx">Excel</button> <button class="btn" id="brief-pptx">PowerPoint</button></div></div>
+<p class="help" style="margin:12px 0">The summary uses the selected language. Full packs, standard decks and some tools remain in English.</p>
+<div id="brief-content"></div></dialog>
 <header class="band">
   <div class="band-top gutter">
     <div class="wrap band-top-in">
@@ -836,6 +855,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
     <nav class="tabs" aria-label="Workflow">
       <button class="tab" type="button" id="tab-home" data-view="home">Home</button>
       <select id="hub-switch" aria-label="Switch workspace"><option value="" disabled>Choose workspace</option><option value="accounting">Accounting</option><option value="business">Business</option><option value="appraisal">Appraisal</option></select>
+      <select id="ui-language" aria-label="Interface language" title="Interface language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select>
+      <button class="tab" type="button" id="brief-open" aria-haspopup="dialog">Financial summary</button>
       <button class="tab" id="tab-clients" data-view="clients">Companies &amp; projects</button>
       <button class="tab" id="tab-quick" data-view="quick">Quick tools</button>
       <button type="button" class="tab" id="v-top" aria-label="Backup &amp; recovery" aria-haspopup="dialog">Backup &amp; recovery</button>
@@ -876,7 +897,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
       <div class="hub-head"><div class="eyebrow">Acivaz · Financial workspace</div>
       <h1>What would you like to do today?</h1>
       <p class="sub">Choose a workspace. You can switch at any time and keep the same reporting period.</p></div>
-      <div class="hub-grid">
+      <p id="lang-beta" hidden>Français en version bêta · Certains outils restent en anglais. Pour exporter en français, choisissez « Synthèse financière ».</p><div class="hub-grid">
         <button class="hub-card" data-space="accounting"><svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="4" width="38" height="31" rx="3"/><path d="M4 13h38M19 13v22M10 20h4m-4 7h4m11-7h11m-11 7h11"/></svg><small>Accounting</small><strong>Manage accounts</strong><span>Record transactions, reconcile VAT and prepare financial statements.</span><b>Open Accounting →</b></button>
         <button class="hub-card" data-space="business"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 4v31h39M10 27l10-11 8 5L42 6M32 6h10v10"/></svg><small>Business</small><strong>Plan a business</strong><span>Review performance, forecast cash flow and prepare a budget or business plan.</span><b>Open Business →</b></button>
         <button class="hub-card" data-space="appraisal"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="20" cy="17" r="14"/><path d="M31 27l11 10M14 22v-5m6 5V11m6 11v-8"/></svg><small>Appraisal</small><strong>Assess an opportunity</strong><span>Compare loan payments, estimate project returns and value a business.</span><b>Open Appraisal →</b></button>
@@ -2684,7 +2705,7 @@ function tbPreview(){
  delete $("btn-usecols").dataset.replace;
  const c=tbSelected(),r=tbScan(grid.body,c,$("s-flip").checked,grid.start);
  $("btn-usecols").disabled=!!r.errors.length;
- $("col-status").textContent=r.errors.join(" ")||"Check the selected columns and signs before importing.";
+ $("col-status").textContent=r.errors.join(" ")||wording("Check the selected columns and signs before importing.");
  const table=rows=>'<table>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</table>';
  const map=isSample?{}:savedMap();
  const cat=a=>map[acctKey(a)]||a.sageCat||guessCat(a.code,a.name,a.cur);
@@ -2702,7 +2723,7 @@ function tbPreview(){
   }
   $("sage-results").innerHTML=grid.loading?"Reading statements…":(flags?"<p><strong>Review "+flags+" statement check(s) before importing.</strong></p>":"")+result.join("");
  }
- $("tb-check").innerHTML='<p><strong>'+r.out.length+' accounts</strong> · '+r.skipped.length+' total rows excluded</p>'+table([["Period","Debit","Credit","Difference"],...r.totals.map(t=>[t.label,fullAmt(t.dr),fullAmt(t.cr),Math.abs(t.dr-t.cr)<.005?"0":fullAmt(t.dr-t.cr)])])+'<p>'+esc(r.warnings.slice(0,4).join(" "))+'</p>'+(r.skipped.length?'<details><summary>Excluded totals</summary>'+esc(r.skipped.join(" · "))+'</details>':'')+'<details><summary>Review accounts and suggested classifications</summary>'+table([["Code","Account",...(sg?["Sage type"]:[]),"Signed closing","Classification"],...r.out.map(a=>[a.code,a.name,...(sg?[a.sageType]:[]),fullAmt(plus?-a.cur:a.cur),catLabel(cat(a))||"Review"])])+'</details>';
+ $("tb-check").innerHTML='<p><strong>'+r.out.length+(interfaceLang==='fr'?' comptes':' accounts')+'</strong> · '+r.skipped.length+(interfaceLang==='fr'?' lignes de total exclues</p>':' total rows excluded</p>')+table([["Period","Debit","Credit","Difference"].map(x=>wording(x)),...r.totals.map(t=>[wording(t.label),fullAmt(t.dr),fullAmt(t.cr),Math.abs(t.dr-t.cr)<.005?"0":fullAmt(t.dr-t.cr)])])+'<p>'+esc(r.warnings.slice(0,4).join(" "))+'</p>'+(r.skipped.length?'<details><summary>Excluded totals</summary>'+esc(r.skipped.join(" · "))+'</details>':'')+'<details><summary>Review accounts and suggested classifications</summary>'+table([["Code","Account",...(sg?["Sage type"]:[]),"Signed closing","Classification"].map(x=>wording(x)),...r.out.map(a=>[a.code,a.name,...(sg?[a.sageType]:[]),fullAmt(plus?-a.cur:a.cur),wording(catLabel(cat(a))||"Review")])])+'</details>';
 }
 function tbPick(){
  const rows=grid.raw,hi=+$("tb-head").value;
@@ -3551,7 +3572,7 @@ function renderIS(cur, cmp, bud, noteOf) {
   $("is").setAttribute("style", F.attr.slice(7, -1));
   let h = F.cg + `<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th><th class="n">${esc(S.cur)}</th>${cmp ? `<th class="n">${esc(S.cmp)}</th>` : ""}</tr></thead><tbody>`;
   for (const L of IS_LINES) {
-    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(L.l)}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(isDisp(L, cur))}</td>${cmp ? `<td class="n">${amt(isDisp(L, cmp))}</td>` : ""}</tr>`;
+    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(wording(L.l))}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(isDisp(L, cur))}</td>${cmp ? `<td class="n">${amt(isDisp(L, cmp))}</td>` : ""}</tr>`;
   }
   $("is").innerHTML = h + "</tbody>";
   renderResultsTable(cur, cmp, bud);
@@ -3567,7 +3588,7 @@ function renderResultsTable(cur, cmp, bud) {
   let h = `<colgroup><col style="width:${FS_COL.lab}px">${kinds.map(k => `<col style="width:${w[k]}px">`).join("")}</colgroup><thead><tr><th>${esc(unitShort())}</th><th class="n">${esc(S.cur)}</th>${bud ? `<th class="n">${esc(S.bud || "Budget")}</th><th class="n v">Variance</th><th class="n v">%</th>` : ""}${cmp ? `<th class="n">${esc(S.cmp)}</th><th class="n v">Change</th><th class="n v">%</th>` : ""}</tr></thead><tbody>`;
   for (const L of IS_LINES) {
     const c = isDisp(L, cur);
-    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(L.l)}</td><td class="n">${amt(c)}</td>`;
+    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(wording(L.l))}</td><td class="n">${amt(c)}</td>`;
     if (bud) h += `<td class="n">${amt(isDisp(L, bud))}</td>` + varCell(c, isDisp(L, bud));
     if (cmp) h += `<td class="n">${amt(isDisp(L, cmp))}</td>` + varCell(c, isDisp(L, cmp));
     h += "</tr>";
@@ -3601,9 +3622,9 @@ function renderBS(cur, cmp, open, noteOf) {
   let h = F.cg + `<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th><th class="n">${esc(S.cur)}</th>${showC ? `<th class="n">${esc(S.cmp)}</th>` : ""}${showO ? `<th class="n">${esc(open.label)}</th>` : ""}</tr></thead><tbody>`;
   const span = 3 + (showC ? 1 : 0) + (showO ? 1 : 0);
   for (const L of balanceRows(cur,showC?cmp:showO?open.r:null)) {
-    if (L.h) { h += `<tr class="sec"><td colspan="${span}">${esc(L.h)}</td></tr>`; continue; }
-    if (L.g) { h += `<tr class="grp"><td class="lbl" colspan="${span}">${esc(L.g)}</td></tr>`; continue; }
-    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(L.l)}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(cur[L.k])}</td>`;
+    if (L.h) { h += `<tr class="sec"><td colspan="${span}">${esc(wording(L.h))}</td></tr>`; continue; }
+    if (L.g) { h += `<tr class="grp"><td class="lbl" colspan="${span}">${esc(wording(L.g))}</td></tr>`; continue; }
+    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(wording(L.l))}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(cur[L.k])}</td>`;
     if (showC) h += `<td class="n">${amt(cmp[L.k])}</td>`;
     if (showO) h += `<td class="n">${amt(open.r[L.k])}</td>`;
     h += "</tr>";
@@ -4047,14 +4068,14 @@ function renderMapping() {
   const un = A.filter(a => !a.cat).length;
   $("unmapped-count").hidden = un === 0;
   $("unmapped-count").textContent = un;
-  $("map-summary").textContent = `${A.length} accounts · ${un === 0 ? "all mapped" : un + " need a line"}`;
+  $("map-summary").textContent = interfaceLang==="fr"?`${A.length} comptes · ${un===0?"tous classés":un+" à classer"}`:`${A.length} accounts · ${un === 0 ? "all mapped" : un + " need a line"}`;
   const groups = {};
   for (const c of CATS) (groups[c.g] = groups[c.g] || []).push(c);
-  const optHtml = sel => `<option value="" ${!sel ? "selected" : ""}>Choose a line…</option>` + Object.entries(groups).map(([g, cs]) => `<optgroup label="${esc(g)}">${cs.map(c => `<option value="${c.k}" ${c.k === sel ? "selected" : ""}>${esc(c.l)}</option>`).join("")}</optgroup>`).join("");
-  let h = `<thead><tr><th>Code</th><th>Account</th><th class="n" style="text-align:right">${esc(S.cur)} (${esc(unitShort())})</th><th>Pack line</th><th>Source</th></tr></thead><tbody>`;
+  const optHtml = sel => `<option value="" ${!sel ? "selected" : ""}>${wording("Choose a line…")}</option>` + Object.entries(groups).map(([g, cs]) => `<optgroup label="${esc(wording(g))}">${cs.map(c => `<option value="${c.k}" ${c.k === sel ? "selected" : ""}>${esc(wording(c.l))}</option>`).join("")}</optgroup>`).join("");
+  let h = `<thead><tr><th>Code</th><th>${wording("Account")}</th><th class="n" style="text-align:right">${esc(S.cur)} (${esc(unitShort())})</th><th>${wording("Pack line")}</th><th>Source</th></tr></thead><tbody>`;
   A.forEach((a, i) => {
     if (only && a.cat) return;
-    const src = !a.cat ? `<span class="chip bad">Needs a line</span>` : a.src === "books" ? `<span class="chip good">From your books</span>` : a.src === "edited" ? `<span class="chip plain">Your choice</span>` : a.src === "saved" ? `<span class="chip plain">Remembered</span>` : `<span class="chip good">Automatic</span>`;
+    const src = !a.cat ? `<span class="chip bad">${wording("Needs a line")}</span>` : a.src === "books" ? `<span class="chip good">${wording("From your books")}</span>` : a.src === "edited" ? `<span class="chip plain">${wording("Your choice")}</span>` : a.src === "saved" ? `<span class="chip plain">${wording("Remembered")}</span>` : `<span class="chip good">${wording("Automatic")}</span>`;
     h += `<tr class="${a.cat ? "" : "unmapped"}"><td class="code">${esc(a.code)}</td><td>${esc(a.name)}</td><td class="n">${amt(a.cur)}</td><td><select ${isSample?"disabled":""} data-i="${i}" id="map-${i}" class="${a.cat ? "" : "unset"}" aria-label="Pack line for ${esc(a.name)}">${optHtml(a.cat)}</select></td><td>${src}</td></tr>`;
   });
   $("map").innerHTML = h + "</tbody>";
@@ -9004,10 +9025,10 @@ function renderNav() {
 function renderImportHead() {
   // Distinguish a summary source from account-level imports.
   const p = curPeriod(), c = curClient();
-  $("imp-title").textContent = p ? "Financial data · " + p.label : "Import financial data";
-  $("imp-sub").textContent = p ? `${c.name}. ${A.length ? `${A.length} accounts loaded. A new file replaces them; this period's adjustments, mappings and disclosures are kept.` : "No trial balance for this period yet."}` : "Example data is open.";
+  $("imp-title").textContent = p ? wording("Financial data")+" · " + p.label : wording("Import financial data");
+  $("imp-sub").textContent = p ? `${c.name}. ${A.length ? `${A.length} accounts loaded. A new file replaces them; this period's adjustments, mappings and disclosures are kept.` : "No trial balance for this period yet."}` : wording("Example data")+".";
   $("imp-sample").hidden = !isSample;
-  $("map-title").textContent = p ? "Map · " + p.label : "Account mapping";
+  $("map-title").textContent = p ? wording("Map")+" · " + p.label : wording("Account mapping");
   stUpdate();
 }
 
@@ -9754,12 +9775,12 @@ function spaceMenu(view){
  $("st-alert").hidden=home||quick||view==="clients"||view==="books"||$("st-alert").hidden;
 
  if(view!=="guide")return;
- $("space-name").textContent=cfg.name+" workspace";
- $("space-title").textContent=cfg.title;
- $("space-context").textContent=isSample?"Inzozi Bakery Ltd (example) is open. Choose Companies & projects to use your own records.":S.company+" · "+curPeriod()?.label+(S.standalone?" · Standalone project":A.length?" · Reporting figures loaded":" · Add financial data to start reporting.");
+ $("space-name").textContent=wording(cfg.name+" workspace");
+ $("space-title").textContent=wording(cfg.title);
+ $("space-context").textContent=isSample?wording("Inzozi Bakery Ltd (example) is open. Choose Companies & projects to use your own records."):S.company+" · "+curPeriod()?.label+(S.standalone?" · Standalone project":A.length?" · Reporting figures loaded":" · Add financial data to start reporting.");
  $("space-actions").innerHTML=cfg.tasks.map(([v,title,note,cta],i)=>{
   const needs=NEEDS_TB.includes(v)&&!A.length;
-  return '<button class="hub-card" '+(["loan","project"].includes(v)?'data-calc="'+v+'"':'data-view="'+(needs?"data":v)+'"')+'><small>0'+(i+1)+'</small><strong>'+title+'</strong><span>'+note+'</span><b>'+(needs?"Add financial data":cta)+' →</b></button>';
+  return '<button class="hub-card" '+(["loan","project"].includes(v)?'data-calc="'+v+'"':'data-view="'+(needs?"data":v)+'"')+'><small>0'+(i+1)+'</small><strong>'+wording(title)+'</strong><span>'+wording(note)+'</span><b>'+wording(needs?"Add financial data":cta)+' →</b></button>';
  }).join("");
  $("solo-area").hidden=activeSpace!=="appraisal";
  $("hub-trial").hidden=!!S.statement||!!S.standalone;
@@ -10031,7 +10052,7 @@ $("btn-remap").onclick = () => { autoMap(false); persist(); renderMapping(); toa
 
 /* ---------- Welcome page ---------- */
 function renderHome() {
-  $("hm-open").textContent=WS.clients.length?"Companies & projects":"Add your first company"; recentPeriods();
+  $("hm-open").textContent=wording(WS.clients.length?"Companies & projects":"Add your first company"); recentPeriods();
   $("hm-install").hidden = !installEvt;
 }
 // The register owns the company ID. Only unlinked legacy records use names for initial matching.
@@ -10265,6 +10286,431 @@ function fiscalAction(b,a,act){
 }
 
 /* ---------- Start ---------- */
+/* Interface strings are captured from the static template before client data loads.
+   Imported descriptions, entered values and report commentary are never translated. */
+const frenchLabels=Object.freeze({
+ "Home": "Accueil",
+ "Acivaz home": "Accueil Acivaz",
+ "Switch workspace": "Changer d’espace",
+ "Choose workspace": "Choisir un espace",
+ "Accounting": "Comptabilité",
+ "Business": "Gestion",
+ "Appraisal": "Évaluation",
+ "Companies & projects": "Entreprises et projets",
+ "Quick tools": "Outils rapides",
+ "Backup & recovery": "Sauvegarde et restauration",
+ "Help": "Aide",
+ "Overview": "Vue d’ensemble",
+ "Books": "Livre comptable",
+ "Tax & Compliance": "Fiscalité et conformité",
+ "Add financial data": "Ajouter des données financières",
+ "Classify accounts": "Classer les comptes",
+ "Adjustments": "Ajustements",
+ "Review": "Vérification",
+ "Financial statements": "États financiers",
+ "Management report": "Rapport de gestion",
+ "Export": "Exporter",
+ "Presentations": "Présentations",
+ "Forecast": "Prévisions",
+ "Business plan": "Plan d’affaires",
+ "Valuation": "Valorisation",
+ "Loan calculator": "Simulateur de prêt",
+ "Project returns": "Rentabilité du projet",
+ "Loan and project model": "Modèle de prêt et de projet",
+ "Acivaz · Financial workspace": "Acivaz · Espace financier",
+ "What would you like to do today?": "Que souhaitez-vous faire aujourd’hui ?",
+ "Choose a workspace. You can switch at any time and keep the same reporting period.": "Choisissez un espace. Vous pouvez en changer à tout moment en conservant la même période.",
+ "Manage accounts": "Tenir la comptabilité",
+ "Record transactions, reconcile VAT and prepare financial statements.": "Enregistrez les opérations, rapprochez la TVA et préparez les états financiers.",
+ "Open Accounting →": "Ouvrir la comptabilité →",
+ "Plan a business": "Planifier l’activité",
+ "Review performance, forecast cash flow and prepare a budget or business plan.": "Analysez les résultats, prévoyez les flux de trésorerie et préparez un budget ou un plan d’affaires.",
+ "Open Business →": "Ouvrir la gestion →",
+ "Assess an opportunity": "Évaluer une opportunité",
+ "Compare loan payments, estimate project returns and value a business.": "Comparez les échéances de prêt, estimez la rentabilité d’un projet et évaluez une entreprise.",
+ "Open Appraisal →": "Ouvrir l’évaluation →",
+ "Calculate without a company or financial statements.": "Effectuez des calculs sans entreprise ni états financiers.",
+ "Loan payments": "Échéances de prêt",
+ "NPV and IRR": "VAN et TRI",
+ "All calculators →": "Tous les simulateurs →",
+ "Continue working": "Reprendre le travail",
+ "Explore example data": "Explorer les données fictives",
+ "How to use Acivaz": "Utiliser Acivaz",
+ "WhatsApp support": "Assistance WhatsApp",
+ "Figures are read and kept on your device. Nothing is uploaded. Works offline once installed.": "Les données restent sur votre appareil, sans envoi en ligne. L’application fonctionne hors connexion après installation.",
+ "Read the manual": "Lire le guide",
+ "Install Acivaz as an app": "Installer Acivaz",
+ "Install app": "Installer l’application",
+ "Add your first company": "Ajouter votre première entreprise",
+ "Accounting workspace": "Espace comptabilité",
+ "Business workspace": "Espace gestion",
+ "Appraisal workspace": "Espace évaluation",
+ "Inzozi Bakery Ltd (example) is open. Choose Companies & projects to use your own records.": "Les données fictives d’Inzozi Bakery Ltd sont ouvertes. Sélectionnez Entreprises et projets pour accéder à vos dossiers.",
+ "Keep the books": "Tenir les livres",
+ "Record sales, purchases and payments. Review transaction history.": "Enregistrez les ventes, les achats et les paiements. Consultez l’historique des opérations.",
+ "Open Books": "Ouvrir le livre comptable",
+ "Review obligations, VAT, income tax, withholding and payroll.": "Vérifiez les obligations fiscales, la TVA, l’impôt sur le revenu, les retenues et la paie.",
+ "Review taxes": "Vérifier les impôts",
+ "Prepare reports": "Préparer les rapports",
+ "Bring in a trial balance or enter financial statements for a new draft.": "Importez une balance générale ou saisissez les états financiers pour créer un brouillon.",
+ "Review a period": "Vérifier une période",
+ "Check balances and disclosures, then export the reports.": "Vérifiez les soldes et les informations à fournir, puis exportez les rapports.",
+ "Open checklist": "Ouvrir la liste de contrôle",
+ "Understand performance": "Comprendre les résultats",
+ "See results, margins, ratios and commentary for a reporting period.": "Consultez les résultats, les marges, les ratios et les commentaires de la période.",
+ "Build a forecast": "Établir des prévisions",
+ "Test five years of assumptions across three scenarios, then plan the first year by month.": "Testez trois scénarios sur cinq ans et planifiez la première année mois par mois.",
+ "Forecast and budget": "Prévisions et budget",
+ "Prepare a business plan": "Préparer un plan d’affaires",
+ "Combine your figures with a funding request, business activities and risks.": "Présentez vos chiffres, vos besoins de financement, vos activités et vos risques.",
+ "Open business plan": "Ouvrir le plan d’affaires",
+ "Check a loan": "Simuler un prêt",
+ "Estimate monthly instalments and interest without a borrower record.": "Estimez les mensualités et les intérêts sans dossier emprunteur.",
+ "Appraise a project": "Évaluer un projet",
+ "Enter the investment and expected cash flows to calculate NPV, IRR and payback.": "Saisissez l’investissement et les flux prévus pour calculer la VAN, le TRI et le délai de récupération.",
+ "Project calculator": "Simulateur de projet",
+ "Value a business": "Évaluer une entreprise",
+ "Use a company forecast for discounted cash flow and sensitivity analysis.": "Utilisez les prévisions pour actualiser les flux de trésorerie et analyser la sensibilité.",
+ "Open valuation": "Ouvrir la valorisation",
+ "Financial data": "Données financières",
+ "Use a saved period, bring in new figures or try the example.": "Ouvrez une période, importez des chiffres ou essayez l’exemple.",
+ "Use financial statements": "Utiliser les états financiers",
+ "Import trial balance": "Importer la balance générale",
+ "Start a separate appraisal": "Créer une évaluation distincte",
+ "Separate appraisal": "Évaluation distincte",
+ "Create appraisal": "Créer l’évaluation",
+ "Run a calculation": "Faire un calcul",
+ "Calculator": "Simulateur",
+ "Results": "Résultats",
+ "Reset example": "Réinitialiser l’exemple",
+ "Save calculation": "Enregistrer le calcul",
+ "Calculation name": "Nom du calcul",
+ "Save on this device": "Enregistrer sur cet appareil",
+ "Company": "Entreprise",
+ "Project name": "Nom du projet",
+ "Currency": "Devise",
+ "Amounts in": "Montants en",
+ "Units": "Unités",
+ "Thousands": "Milliers",
+ "Millions": "Millions",
+ "Import financial data": "Importer des données financières",
+ "Trial balance": "Balance générale",
+ "Load saved figures": "Charger les chiffres enregistrés",
+ "Loans and projects": "Prêts et projets",
+ "Start from financial statements": "Utiliser les états financiers",
+ "Clear form": "Effacer le formulaire",
+ "Period end": "Fin de période",
+ "Months covered": "Nombre de mois",
+ "Figures in": "Montants en",
+ "Draft statements": "États provisoires",
+ "Signed statements": "États signés",
+ "Choose Excel or CSV": "Choisir un fichier Excel ou CSV",
+ "Paste rows": "Coller les lignes",
+ "Download statement template": "Télécharger le modèle d’états financiers",
+ "Read pasted rows": "Lire les lignes collées",
+ "Worksheet": "Feuille de calcul",
+ "Line description": "Libellé",
+ "Current amounts": "Montants de la période",
+ "Previous amounts": "Montants antérieurs",
+ "Apply selected lines": "Appliquer les lignes choisies",
+ "Close worksheet": "Fermer la feuille",
+ "Review statement figures": "Vérifier les chiffres",
+ "Confirm remaining blanks are zero": "Confirmer que les cases vides valent zéro",
+ "Open after saving": "Ouvrir après enregistrement",
+ "Save new draft and open": "Enregistrer et ouvrir le brouillon",
+ "You are looking at example data.": "Vous consultez des données fictives.",
+ "Loading a trial balance here starts a new client, named in Pack settings. To add it to an existing client, open that client's period first.": "L’import crée un client dont le nom est défini dans les paramètres du rapport. Pour un client existant, ouvrez d’abord sa période.",
+ "Load a trial balance": "Charger une balance générale",
+ "Keeping your books in Acivaz? Open": "Vous tenez vos comptes dans Acivaz ? Ouvrez",
+ "and choose Generate financial reports. There is nothing to upload.": "et choisissez la génération de rapports financiers. Aucun fichier n’est requis.",
+ "Drop an Excel or CSV export here": "Déposez votre fichier Excel ou CSV ici",
+ "From Tally, Odoo, QuickBooks, Sage or your own workbook.": "Depuis Tally, Odoo, QuickBooks, Sage ou votre propre classeur.",
+ "Choose file": "Choisir un fichier",
+ "Download template": "Télécharger le modèle",
+ "or paste from Excel": "ou collez les données depuis Excel",
+ "Select the rows in Excel, copy, and paste here (include the header row)": "Copiez les lignes depuis Excel et collez-les ici, en incluant les en-têtes",
+ "Load example data": "Charger les données fictives",
+ "Trial balance worksheet": "Feuille de la balance",
+ "Review trial balance": "Vérifier la balance générale",
+ "Choose the row containing the headings. Check that the current columns are closing balances. Source presets suggest a layout and can be overridden. Confirm all classifications after import.": "Choisissez la ligne des en-têtes et vérifiez les soldes de clôture. Vous pouvez modifier les colonnes proposées. Vérifiez le classement des comptes après importation.",
+ "Heading row (non-empty rows)": "Ligne des en-têtes (hors lignes vides)",
+ "Source hint (optional)": "Source (facultatif)",
+ "Auto-detect layout": "Détection automatique",
+ "Other or custom layout": "Autre format",
+ "Balance format": "Format des soldes",
+ "Detect from headings": "Détecter les en-têtes",
+ "Debit and credit columns": "Colonnes débit et crédit",
+ "Single balance or Dr/Cr text": "Solde unique ou texte Dr/Cr",
+ "Account code": "Numéro de compte",
+ "Account name": "Libellé du compte",
+ "This period balance, or debit": "Solde ou débit de la période",
+ "This period credit (if in its own column)": "Crédit de la période (colonne distincte)",
+ "Comparative balance, or debit": "Solde ou débit comparatif",
+ "Comparative credit (if in its own column)": "Crédit comparatif (colonne distincte)",
+ "Budget (optional)": "Budget (facultatif)",
+ "Budget credit (optional)": "Crédit budgété (facultatif)",
+ "Opening balances (optional)": "Soldes d’ouverture (facultatif)",
+ "Opening credit (optional)": "Crédit d’ouverture (facultatif)",
+ "Sage 200 Evolution layout detected": "Format Sage 200 Evolution détecté",
+ "Compare Sage statements (optional)": "Comparer les états Sage (facultatif)",
+ "Use these columns": "Utiliser ces colonnes",
+ "Pack settings": "Paramètres du rapport",
+ "Client (company name)": "Client (raison sociale)",
+ "Reporting period": "Période comptable",
+ "This period label": "Libellé de la période",
+ "Comparative label": "Libellé du comparatif",
+ "Budget label": "Libellé du budget",
+ "Opening balances label": "Libellé des soldes d’ouverture",
+ "Show amounts in": "Afficher les montants en",
+ "Currency code": "Code de la devise",
+ "Income tax rate (%)": "Taux d’imposition (%)",
+ "Date of incorporation": "Date de constitution",
+ "Add a client": "Ajouter un client",
+ "Client or company name": "Client ou raison sociale",
+ "First reporting period": "Première période comptable",
+ "Add client": "Ajouter le client",
+ "A client is one company. Its first reporting period is created with it.": "Un client correspond à une entreprise. Sa première période est créée en même temps.",
+ "Each client keeps its own reporting periods, saved mappings, adjustments, disclosures and report versions, in this browser on this device.": "Les périodes, classements, ajustements, notes et versions des rapports de chaque client sont conservés dans ce navigateur sur cet appareil.",
+ "Choose your audience": "Choisir le public",
+ "Management review": "Revue de gestion",
+ "Board presentation": "Présentation au conseil",
+ "Credit appraisal": "Analyse de crédit",
+ "Investment pitchbook": "Dossier d’investissement",
+ "Forecast scenario": "Scénario prévisionnel",
+ "Base": "Central",
+ "Downside": "Pessimiste",
+ "Upside": "Optimiste",
+ "Prepared for (optional)": "Destinataire (facultatif)",
+ "Purpose of the meeting (optional)": "Objet de la réunion (facultatif)",
+ "Download PDF pack": "Télécharger le dossier PDF",
+ "Report versions": "Versions du rapport",
+ "Income statement": "Compte de résultat",
+ "Statement of comprehensive income": "État du résultat global",
+ "Balance sheet": "Bilan",
+ "Statement of financial position": "État de la situation financière",
+ "Statement of cash flows": "Tableau des flux de trésorerie",
+ "Statement of changes in equity": "État des variations des capitaux propres",
+ "Cash flow": "Flux de trésorerie",
+ "Revenue": "Chiffre d’affaires",
+ "Cost of sales": "Coût des ventes",
+ "Gross profit": "Marge brute",
+ "Staff costs": "Charges de personnel",
+ "Selling and distribution": "Frais commerciaux et de distribution",
+ "Administration and other": "Frais administratifs et autres charges",
+ "Depreciation": "Amortissements",
+ "Other income": "Autres produits",
+ "Operating profit": "Résultat d’exploitation",
+ "Finance costs": "Charges financières",
+ "Profit before tax": "Résultat avant impôt",
+ "Income tax": "Impôt sur le résultat",
+ "Net profit for the period": "Résultat net de la période",
+ "Assets": "Actif",
+ "Non-current assets": "Actifs non courants",
+ "Property, plant and equipment": "Immobilisations corporelles",
+ "Current assets": "Actifs courants",
+ "Inventories": "Stocks",
+ "Inventory": "Stocks",
+ "Trade receivables": "Créances clients",
+ "Other current assets": "Autres actifs courants",
+ "Cash and bank": "Caisse et banque",
+ "Total current assets": "Total des actifs courants",
+ "Total assets": "Total de l’actif",
+ "Equity and liabilities": "Capitaux propres et passifs",
+ "Equity": "Capitaux propres",
+ "Share capital": "Capital social",
+ "Share premium": "Prime d’émission",
+ "Revaluation reserve": "Écart de réévaluation",
+ "Other reserves": "Autres réserves",
+ "Retained earnings": "Résultats non distribués",
+ "Equity awaiting classification": "Capitaux propres à classer",
+ "Equity without breakdown": "Capitaux propres non ventilés",
+ "Dividends and drawings": "Dividendes et prélèvements",
+ "Total equity": "Total des capitaux propres",
+ "Non-current liabilities": "Passifs non courants",
+ "Long-term borrowings": "Emprunts à long terme",
+ "Current liabilities": "Passifs courants",
+ "Trade payables": "Dettes fournisseurs",
+ "Other current liabilities": "Autres passifs courants",
+ "Total current liabilities": "Total des passifs courants",
+ "Total liabilities": "Total des passifs",
+ "Total equity and liabilities": "Total des capitaux propres et des passifs",
+ "Net cash from operating activities": "Flux nets de trésorerie liés à l’exploitation",
+ "Investing activities": "Activités d’investissement",
+ "Financing activities": "Activités de financement",
+ "Opening cash": "Trésorerie initiale",
+ "Closing cash": "Trésorerie finale",
+ "Net change in cash": "Variation nette de trésorerie",
+ "Financial summary": "Synthèse financière",
+ "Summary language": "Langue de la synthèse",
+ "Interface language": "Langue de l’interface",
+ "Close": "Fermer",
+ "Example data": "Données fictives",
+ "Unaudited summary": "Synthèse non auditée",
+ "Check account classifications and balances before use.": "Vérifiez les classements et les soldes avant utilisation.",
+ "Load financial data for this period first.": "Chargez les données financières de cette période.",
+ "The summary uses the selected language. Full packs, standard decks and some tools remain in English.": "La langue choisie s’applique à la synthèse. Les dossiers complets, les diaporamas standard et certains outils restent en anglais.",
+ "Download failed. Check the available tools and try again.": "Échec du téléchargement. Vérifiez les outils disponibles et réessayez.",
+ "Save": "Enregistrer",
+ "Cancel": "Annuler",
+ "Delete": "Supprimer",
+ "Edit": "Modifier",
+ "Account mapping": "Classement des comptes",
+ "Map": "Classement",
+ "Account": "Compte",
+ "Pack line": "Rubrique du rapport",
+ "Needs a line": "À classer",
+ "From your books": "Livre comptable",
+ "Your choice": "Choix manuel",
+ "Remembered": "Mémorisé",
+ "Automatic": "Automatique",
+ "Choose a line…": "Choisir une rubrique…",
+ "Leave out of the pack": "Exclure du rapport",
+ "Other": "Autre",
+ "This period": "Période en cours",
+ "Comparative": "Période précédente",
+ "Period": "Période",
+ "Debit": "Débit",
+ "Credit": "Crédit",
+ "Difference": "Écart",
+ "Current": "Période en cours",
+ "Prior": "Période précédente",
+ "Opening": "Ouverture",
+ "Signed closing": "Solde de clôture signé",
+ "Sage type": "Type Sage",
+ "Review accounts and suggested classifications": "Vérifier les comptes et les classements proposés",
+ "Excluded totals": "Totaux exclus",
+ "Check the selected columns and signs before importing.": "Vérifiez les colonnes et les signes avant l’importation.",
+ "Check the suggested account types, including accumulated profit and tax balances. Saved mappings take priority. Some Sage descriptions may be shortened.": "Vérifiez les types proposés, notamment les bénéfices accumulés et les soldes fiscaux. Les classements enregistrés sont prioritaires. Certains libellés Sage sont abrégés.",
+ "Select the income statement and financial position exports together. Differences show the trial balance minus the statement. Checks use unadjusted figures and do not change your accounts.": "Sélectionnez ensemble le compte de résultat et le bilan. Les écarts correspondent aux montants de la balance moins ceux des états. Le contrôle utilise les données avant ajustements et ne modifie aucun compte.",
+ "My export shows credits as positive numbers (flip all signs)": "Mon export présente les crédits en positif (inverser les signes)",
+ "My comparative column is last year's closing balance. Use it as the opening balance sheet for the cash flow statement.": "La colonne comparative correspond à la clôture précédente. L’utiliser comme bilan d’ouverture du tableau des flux de trésorerie.",
+ "This is the company's first period since incorporation. There are no comparative figures and the opening balances are zero, so the statement of changes in equity and the cash flow statement start from nil.": "Il s’agit du premier exercice de l’entreprise. En l’absence de comparatifs, les soldes initiaux des tableaux des variations des capitaux propres et des flux de trésorerie sont nuls."
+});
+let interfaceLang=store.get("acv:language")==="fr"?"fr":"en",exampleLang=null;
+const wording=(s,l=interfaceLang)=>l==="fr"&&Object.hasOwn(frenchLabels,s)?frenchLabels[s]:s;
+const languageNodes=[];
+function captureLanguage(){
+ if(!document.createTreeWalker)return;
+ const walk=document.createTreeWalker(document.body,4);
+ for(let n=walk.nextNode();n;n=walk.nextNode()){
+  const e=n.parentElement,s=n.data.trim();
+  if(!e||!Object.hasOwn(frenchLabels,s)||e.closest("script,style,textarea,svg,[contenteditable],#brand-co,#period-tab"))continue;
+  if(e.tagName==="OPTION"&&!e.hasAttribute("value"))e.value=e.value;
+  languageNodes.push([n,n.data,s]);
+ }
+ for(const e of document.querySelectorAll("[aria-label],[placeholder],[title]")){
+  for(const k of ["aria-label","placeholder","title"]){
+   const s=e.getAttribute(k);if(s&&Object.hasOwn(frenchLabels,s))languageNodes.push([e,s,s,k]);
+  }
+ }
+}
+function applyLanguage(){
+ document.documentElement.lang=interfaceLang;
+ $("ui-language").value=interfaceLang;
+ for(const [n,original,s,k] of languageNodes){
+  if(!n.isConnected)continue;
+  if(k)n.setAttribute(k,wording(s));else n.data=original.replace(s,()=>wording(s));
+ }
+ $("lang-beta").hidden=interfaceLang!=="fr";
+}
+$("ui-language").onchange=e=>{
+ interfaceLang=e.target.value==="fr"?"fr":"en";
+ try{localStorage.setItem("acv:language",JSON.stringify(interfaceLang))}catch{toast("Language preference not saved.")}
+ applyLanguage();
+ if(show.cur==="guide")spaceMenu("guide");if(show.cur==="map")renderMapping();if(show.cur==="data"&&grid)tbPreview();
+ if(show.cur==="home")renderHome();
+ if(show.cur==="data"||show.cur==="map")renderImportHead();
+ if(show.cur==="fs"&&A.length){const x=snapshot();renderIS(x.cur,x.cmp,x.bud,x.built.noteOf);renderBS(x.cur,x.cmp,x.open,x.built.noteOf)}
+};
+function briefData(lang){
+ const tr=s=>wording(s,lang),cur=compute("cur"),cmp=compute("cmp"),cf=cashFlow(cur,openingBS());
+ const sections=[];
+ function add(title,lines,other){
+  const cols=[tr(title),S.cur==="This period"?tr(S.cur):S.cur];if(other)cols.push(S.cmp==="Comparative"?tr(S.cmp):S.cmp);
+  sections.push([cols,...lines.map(([label,a,b])=>[tr(label),a,...(other?[b]:[])])]);
+ }
+ add("Income statement",IS_LINES.map(l=>[l.l,isDisp(l,cur),isDisp(l,cmp)]),cmp);
+ const prior=cmp?.bsOk?cmp:null;
+ if(cur.bsOk)add("Balance sheet",balanceRows(cur,prior).filter(l=>l.k).map(l=>[l.l,cur[l.k],prior?.[l.k]]),prior);
+ if(cf)add("Cash flow",[["Opening cash",cf.openCash],["Net cash from operating activities",cf.op],["Investing activities",cf.iv],["Financing activities",cf.fi],["Net change in cash",cf.net],["Closing cash",cf.closeBS]]);
+ const bad=A.some(a=>!a.cat)||[cur,cmp].some(r=>r&&(Math.abs(r.tb||0)>.005||r.bsOk&&Math.abs(r.ta-r.tel)>.005))||Math.abs(cf?.diff||0)>.005;
+ const status=(isSample?tr("Example data")+" / ":"")+tr("Unaudited summary")+(bad?" / "+tr("Check account classifications and balances before use."):"");
+ return {lang,sections,status,company:S.company,title:tr("Financial summary")+" · "+S.currency,fmt:v=>typeof v==="number"?v.toLocaleString(lang==="fr"?"fr-FR":"en-US",{maximumFractionDigits:2}):String(v??"")};
+}
+function briefRender(){
+ const lang=$("brief-language").value;
+ const ready=A.length>0&&!S.standalone;
+ $("brief-actions").hidden=!ready;
+ const box=$("brief-content");box.lang=lang;
+ if(!ready){box.textContent=wording("Load financial data for this period first.");return}
+ const d=briefData(lang);
+ box.innerHTML="<h3>"+esc(d.company)+" · "+esc(d.title)+"</h3><p>"+esc(d.status)+"</p>"+d.sections.map(rows=>'<div class="table-box"><table>'+rows.map((r,i)=>"<tr>"+r.map(v=>i?"<td>"+esc(d.fmt(v))+"</td>":"<th>"+esc(v)+"</th>").join("")+"</tr>").join("")+"</table></div>").join("");
+}
+$("brief-open").onclick=()=>{
+ $("brief-language").value=(isSample?exampleLang:curClient()?.briefLang)||interfaceLang;
+ briefRender();$("brief-modal").showModal();
+};
+$("brief-close").onclick=()=>$("brief-modal").close();
+$("brief-language").onchange=e=>{
+ const c=curClient();
+ if(isSample)exampleLang=e.target.value;
+ else if(c){c.briefLang=e.target.value;wsSave()}
+ briefRender();
+};
+async function downloadBrief(ext){
+ if(!A.length||S.standalone)return;
+ const scope=scopeVersion,d=briefData($("brief-language").value),name="Acivaz - "+d.company.replace(/[\\/:*?"<>|]/g,"_")+" - "+d.title+" - "+d.lang+"."+ext;
+ let blob;
+ try{
+  if(ext==="xlsx"){
+   const wb=XLSX.utils.book_new();
+   for(const rows of d.sections){
+    const tab=XLSX.utils.aoa_to_sheet([[d.company],[d.title],[d.status],[],...rows]);
+    tab["!cols"]=[{wch:54},{wch:26},{wch:26}];
+    for(const key in tab)if(tab[key].t==="n")tab[key].z="#,##0.00;[Red](#,##0.00);0.00";
+    XLSX.utils.book_append_sheet(wb,tab,rows[0][0]);
+   }
+   blob=new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})]);
+  }else if(ext==="pdf"){
+   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+   const clean=s=>d.fmt(s).replace(/[\u202f\u00a0]/g," ");
+   const draw=(s,x,y,w,right=false)=>{const t=clean(s),size=doc.getFontSize();doc.setFontSize(Math.min(size,size*w/(doc.getTextWidth(t)||1)));doc.text(t,x,y,{align:right?"right":"left"});doc.setFontSize(size)};
+   d.sections.forEach((rows,p)=>{
+    if(p)doc.addPage();
+    doc.setFillColor("#24313A").rect(0,0,210,39,"F");doc.setTextColor("#FFFFFF").setFontSize(17);draw(d.company,15,18,178);
+    doc.setFontSize(11);draw(d.title,15,29,175);
+    doc.setTextColor("#A94320").setFontSize(9);draw(d.status,15,49,180);
+    rows.forEach((row,j)=>{
+     const y=62+9.5*j;
+     if(j%2===0)doc.setFillColor("#EFF3F5").rect(14,y-6.3,182,9.4,"F");
+     doc.setTextColor("#24313A").setFont("helvetica",j?"normal":"bold").setFontSize(10);
+     row.forEach((v,i)=>draw(v,i?193-(row.length-1-i)*46:17,y,i?43:84,i>0));
+    });
+    doc.setFontSize(9);draw("ACIVAZ   /   "+(p+1),15,285,175);
+   });
+   blob=doc.output("blob");
+  }else{
+   await loadPptx();if(scope!==scopeVersion)return;
+   const deck=new PptxGenJS();deck.layout="LAYOUT_WIDE";deck.author="Acivaz";
+   for(const rows of d.sections){
+    const pages=Math.ceil((rows.length-1)/10);
+    for(let p=0;p<pages;p++){
+     const s=deck.addSlide(),put=(text,x,y,w,h,size,opts={})=>s.addText(d.fmt(text),{x,y,w,h,fontFace:"Arial",fontSize:size,color:"24313A",margin:0,fit:"shrink",...opts});
+     put(d.company+"   /   "+d.title,0.65,.26,12,.35,14,{color:"994320",bold:true});
+     put(rows[0][0]+(pages>1?"   "+(p+1)+"/"+pages:""),.65,.75,12,.56,29,{bold:true});
+     const data=[rows[0],...rows.slice(1+10*p,11+10*p)];
+     data.forEach((row,j)=>row.forEach((v,i)=>put(!j&&!i?"":v,i?12.6-(row.length-i)*3:.65,1.45+.45*j,i?2.94:5.85,.39,16,{align:i?"right":"left",bold:!j,color:j?"24313A":"994320"})));
+     put(d.status,.65,6.88,12,.34,12,{color:"556570"});
+    }
+   }
+   blob=new Blob([await deck.write({outputType:"arraybuffer"})]);
+  }
+  if(scope===scopeVersion)await saveFile(name,blob);
+ }catch{toast(wording("Download failed. Check the available tools and try again."))}
+}
+for(const f of ["pdf","xlsx","pptx"])$("brief-"+f).onclick=()=>downloadBrief(f);
+captureLanguage();applyLanguage();
+
 function vStart(){
 wsInit(); migrateCompanyStorage();
 if (!(WS.cur && loadPeriodData(WS.cur))) { WS.cur = null; loadSample(); }
