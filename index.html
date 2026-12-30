@@ -806,7 +806,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #ebm-dialog{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#ebm-dialog select{max-width:220px}#ebm-dialog td{vertical-align:top}#ebm-dialog th{position:sticky;top:0;background:white}#ebm-dialog input[type=checkbox]{width:auto}#ebm-dialog::backdrop,#v-dialog::backdrop{background:#12233370}
 #stmt-dialog{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#stmt-dialog select{max-width:min(360px,70vw)}#stmt-dialog td{vertical-align:top}#stmt-dialog th{position:sticky;top:0;background:white}#stmt-dialog input[type=checkbox]{width:auto}#stmt-dialog::backdrop{background:#12233370}
 #vat-batch{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#vat-batch select{max-width:min(360px,70vw)}#vat-batch td{vertical-align:top}#vat-batch th{position:sticky;top:0;background:white}#vat-batch input[type=checkbox]{width:auto}#vat-batch::backdrop{background:#12233370}
-#vat-batch [hidden],#ebm-dialog .vat-part[hidden]{display:none!important}#vat-batch input,#vat-batch select,#ebm-dialog .vat-rate{padding:6px;border:1px solid #a7b3bd;border-radius:4px;color:inherit;background:white}#vat-batch td.lbl{min-width:190px;white-space:normal}#vat-batch input[type=checkbox]{width:17px;height:17px}#vat-batch .actions{flex-wrap:wrap;gap:12px}
+#vat-batch [hidden],#ebm-dialog .vat-art20[hidden],#bk-modal [data-art20][hidden],#ebm-dialog .vat-part[hidden]{display:none!important}#vat-batch input,#vat-batch select,#ebm-dialog .vat-rate{padding:6px;border:1px solid #a7b3bd;border-radius:4px;color:inherit;background:white}#vat-batch td.lbl{min-width:190px;white-space:normal}#vat-batch input[type=checkbox]{width:17px;height:17px}#vat-batch .actions{flex-wrap:wrap;gap:12px}
 .v-head,.v-tabs,.v-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .v-head small{letter-spacing:1.6px;font-size:10px;font-weight:700;color:var(--muted)}
 #v-dialog h2{font:600 27px Georgia,serif;margin:6px 0}
@@ -6702,10 +6702,13 @@ function bkVatPosition(b,bal) {
   return -["vat","vatOut","vatIn","vatCredit"].reduce((sum,r)=>sum+(bal[roleCode(b,r)]||0),0);
 }
 const vatBuy = k => k === "bill" || k === "moneyout";
-const vatModes = {full:"Fully recoverable",partial:"Partially recoverable",none:"Non-recoverable",pending:"Pending documentation"};
+const art20Rate=60;
+const art20Label=()=>plain("Art. 20(d) · Mixed use (60%)","Art. 20(d) · Usage mixte (60 %)");
+const art20Note=()=>plain("Only when business and personal use cannot be separated. Recover 60% of VAT and add 40% to cost.","Uniquement si les usages professionnel et privé sont indissociables. Récupérez 60 % de la TVA et imputez 40 % au coût.");
+const vatModes = {full:"Fully recoverable",get article20d(){return art20Label()},partial:"Partially recoverable",none:"Non-recoverable",pending:"Pending documentation"};
 function vatParts(t,l,s) {
   const mode = !t.splitVAT ? "full" : l.recovery || "full";
-  const pct = mode === "partial" ? Number(l.percent) : mode === "full" ? 100 : 0;
+  const pct = mode === "article20d" ? art20Rate : mode === "partial" ? Number(l.percent) : mode === "full" ? 100 : 0;
   const claim = Math.round(s.vat * pct / 100), pending = mode === "pending" ? s.vat : 0;
   return {claim,pending,cost:s.vat-claim-pending,mode};
 }
@@ -6734,7 +6737,7 @@ function vatCheckDoc(b,t) {
     if (l.vat!=="S" || !vatBuy(t.kind)) continue;
     if (!Object.hasOwn(vatModes,l.recovery)) return "Choose the VAT treatment.";
     if (l.recovery==="partial" && !(l.percent>0 && l.percent<100)) return "Enter a recoverable percentage between 0 and 100 (exclusive).";
-    if (["full","partial"].includes(l.recovery) && !t.ebm) return "Enter the supplier EBM or supporting document reference, or choose Pending documentation.";
+    if (["full","partial","article20d"].includes(l.recovery) && !t.ebm) return "Enter the supplier EBM or supporting document reference, or choose Pending documentation.";
   }
   return "";
 }
@@ -7332,7 +7335,7 @@ function ebmImport(b,kind){
         const [account,rest]=tr.querySelectorAll("select"),acct=account.value||q("#ebm-account").value;
         const t=Number.isInteger(days)&&days>=0&&days<=3650&&ebmDocument(b,kind,a,acct,days,rest?.value,ebmCents(tr.querySelector("[inputmode]")?.value?.replace(",",".")));
         if(t&&Number.isFinite(rate))for(const l of t.lines)if(l.vat==="S"){
-          l.recovery=rate===100?"full":rate===0?"none":"partial";l.percent=rate;
+          l.recovery=view.querySelector(".vat-mode").value;l.percent=rate;
           const parts=vatParts(t,l,lineSplit(l,t.incl,b));claim+=parts.claim;cost+=parts.cost;
         }
         if(t&&!vatCheckDoc(b,t))docs.push(t);else warn.textContent=T(" Check account, VAT and terms"," Vérifiez le compte, la TVA et le délai");
@@ -7827,14 +7830,18 @@ function vatChoice(importing){
   return `<label>${T("VAT recovery","Récupération de TVA")} <select class="vat-mode">
     <option value="">${importing?T("Review later","À vérifier plus tard"):T("Choose…","Choisir…")}</option>
     <option value="full">${T("Full (100%)","Totale (100 %)")}</option>
-    <option value="partial">${T("Partial","Partielle")}</option>
+    <option value="article20d">${art20Label()}</option>
+    <option value="partial">${T("Custom percentage","Pourcentage personnalisé")}</option>
     <option value="none">${T("None (0%)","Aucune (0 %)")}</option>
   </select></label>
+  <span class="help vat-art20" hidden>${art20Note()}</span>
   <label hidden class="vat-part">${T("Recoverable %","% récupérable")} <input class="vat-rate" type="number" step="any" min="0" max="100" style="width:90px" placeholder="60"></label>`;
 }
 function vatChoiceRate(root){
   const mode=root.querySelector(".vat-mode").value;
   root.querySelector(".vat-part").hidden=mode!=="partial";
+  root.querySelector(".vat-art20").hidden=mode!=="article20d";
+  if(mode==="article20d")return art20Rate;
   const pct=root.querySelector(".vat-rate").valueAsNumber;
   return mode==="full"?100:mode==="none"?0:!mode?null:pct>0&&pct<100?pct:NaN;
 }
@@ -7869,6 +7876,7 @@ function vatBatch(b,p){
   let reviewing=false,confirmed="";
   function update(target){
     const filter=ebmKey(q("#vb-find").value),rate=vatChoiceRate(d),date=q("#vb-date").value;
+    const fixed=q(".vat-mode").value==="article20d";
     const choices=[],visible=[];
     let eligible=0,cost=0,invalid=false;
     trs.forEach((tr,k)=>{
@@ -7879,11 +7887,12 @@ function vatBatch(b,p){
       if(target===all&&show)box.checked=all.checked;
       if(target===box||target===all&&show)pct.value="";
       box.disabled=proof.disabled=reviewing;
-      pct.disabled=reviewing||!box.checked;
+      if(fixed)pct.value="";
+      pct.disabled=reviewing||!box.checked||fixed;
       pct.placeholder=box.checked&&Number.isFinite(rate)?String(rate):"–";
-      const n=pct.value===""?rate:pct.valueAsNumber;
+      const n=fixed||pct.value===""?rate:pct.valueAsNumber;
       const ok=box.checked&&Number.isFinite(n)&&n>=0&&n<=100&&!pct.validity.badInput;
-      const claim=ok?bookRound(b,amount*n/100):0,rest=bookRound(b,amount-claim);
+      const claim=ok?(fixed?Math.round(amount*art20Rate/100):bookRound(b,amount*n/100)):0,rest=bookRound(b,amount-claim);
       tr.cells[5].textContent=ok?rwf(claim):"–";tr.cells[6].textContent=ok?rwf(rest):"–";
       const bad=box.checked&&(!ok||!proof.value.trim()||date<t.date);
       tr.style.background=bad?"#fff4d8":"";
@@ -7900,7 +7909,7 @@ function vatBatch(b,p){
     q("#vb-tools").hidden=reviewing;back.hidden=!reviewing;
     btn.disabled=!count||!!msg.textContent;
     btn.textContent=reviewing?T("Confirm and post","Confirmer et comptabiliser")+" ("+count+")":T("Review selected","Vérifier la sélection");
-    return {date,choices};
+    return {date,choices,fixed};
   }
   d.oninput=e=>update(e.target);
   back.onclick=()=>{reviewing=false;update()};
@@ -7912,8 +7921,8 @@ function vatBatch(b,p){
       msg.textContent=T("Books changed. Reopen the review.","Les comptes ont changé. Rouvrez la vérification.");return;
     }
     const journals=data.choices.map(({source,index,ref,pct,claim,rest,amount,acct})=>({
-      id:uid(),kind:"journal",date:data.date,ref,memo:"Input VAT · "+pct+"%",
-      vatRelease:{source,index,amount:claim,cost:rest,percent:pct},
+      id:uid(),kind:"journal",date:data.date,ref,memo:(data.fixed?"Art. 20(d) · ":"")+"Input VAT · "+pct+"%",
+      vatRelease:{source,index,amount:claim,cost:rest,percent:pct,...(data.fixed?{recovery:"article20d"}:{})},
       lines:[{acct:roleCode(b,"vatIn"),dr:claim,cr:0},{acct,dr:rest,cr:0},{acct:roleCode(b,"vatPending"),dr:0,cr:amount}].filter(x=>x.dr||x.cr)
     }));
     if(journals.some(t=>t.lines.some(l=>!acctOf(b,l.acct))||bookRound(b,postings(t,b).reduce((s,p)=>s+p.v,0))!==0)){
@@ -7943,7 +7952,7 @@ function vatReviewPanel(b,p,v,r) {
     (!r.reason?action("vat-confirm","Confirm VAT return"):"")+(r.due?action("vat-pay","Record VAT payment"):"")+action("vat-export","Export VAT working papers")+'</div>';
   const review=v.rows.filter(x=>!x.sale && x.s.vat && !x.t.ebm);
   if(review.length) html+='<details class="sched"><summary>Missing purchase references ('+review.length+')</summary>'+review.map(x=>'<p>'+esc(niceISO(x.t.date)+" · "+(x.t.contact||"")+" · "+(x.t.ref||"")+" · "+vatModes[x.mode])+'</p>').join("")+'</details>';
-  if(v.releases.length) html+='<details class="sched"><summary>Pending VAT decisions</summary>'+v.releases.map(x=>'<p>'+esc(niceISO(x.date)+" · "+x.ref+" · eligible "+rwf(x.vatRelease.amount)+" · cost "+rwf(x.vatRelease.cost||0))+'</p>').join("")+'</details>';
+  if(v.releases.length) html+='<details class="sched"><summary>Pending VAT decisions</summary>'+v.releases.map(x=>'<p>'+esc(niceISO(x.date)+" · "+x.ref+(x.vatRelease.recovery==="article20d"?" · "+art20Label():"")+" · eligible "+rwf(x.vatRelease.amount)+" · cost "+rwf(x.vatRelease.cost||0))+'</p>').join("")+'</details>';
   const pending=vatPendingRows(b,p);
   if(pending.length) html+=`<div class="actions" style="margin:16px 0"><strong>${plain("Pending input VAT","TVA en amont en attente")} · ${pending.length} · ${rwf(pending.reduce((n,x)=>n+x.amount,0))} ${esc(b.currency)}</strong><button type="button" class="btn primary small" data-act="vat-batch">${plain("Review input VAT","Vérifier la TVA en amont")}</button></div>`;
   return html;
@@ -8090,7 +8099,7 @@ function linesHTML(b, F) {
     h += `<td><button class="btn tiny" type="button" data-act="rm-line" data-i="${i}" aria-label="Remove line ${i + 1}" ${F.lines.length <= 1 ? "disabled" : ""}>×</button></td></tr>`;
     if (vat && vatBuy(F.kind)) {
       const mode=l.recovery||"full";
-      h+='<tr data-recovery="'+i+'" '+(l.vat==="S"?"":"hidden")+'><td colspan="5"><div class="actions"><label>Input VAT · line '+(i+1)+' <select data-l="'+i+'" data-lf="recovery">'+Object.entries(vatModes).map(([k,n])=>'<option value="'+k+'" '+(mode===k?"selected":"")+'>'+n+'</option>').join("")+'</select></label><label data-pct '+(mode==="partial"?"":"hidden")+'>Recoverable % <input type="number" min="0" max="100" step="any" style="max-width:110px" data-l="'+i+'" data-lf="percent" value="'+esc(l.percent??"")+'"></label></div></td></tr>';
+      h+='<tr data-recovery="'+i+'" '+(l.vat==="S"?"":"hidden")+'><td colspan="5"><div class="actions"><label>Input VAT · line '+(i+1)+' <select data-l="'+i+'" data-lf="recovery">'+Object.entries(vatModes).map(([k,n])=>'<option value="'+k+'" '+(mode===k?"selected":"")+'>'+n+'</option>').join("")+'</select></label><label data-pct '+(mode==="partial"?"":"hidden")+'>Recoverable % <input type="number" min="0" max="100" step="any" style="max-width:110px" data-l="'+i+'" data-lf="percent" value="'+esc(l.percent??"")+'"></label><span class="help" data-art20 hidden></span></div></td></tr>';
     }
   });
   return h + `</tbody></table></div><div class="actions" style="margin-top:8px"><button class="btn small" type="button" data-act="add-line">Add a line</button></div>`;
@@ -8150,6 +8159,15 @@ function updateFormTotals() {
   const b = book(), F = bkF, el = $("bk-m-totals");
   if (!el || !F) return;
   if (["invoice", "bill", "moneyin", "moneyout"].includes(F.kind) && !F.opening) {
+    if(vatBuy(F.kind))F.lines.forEach((l,i)=>{
+      const note=$("bk-modal").querySelector('[data-recovery="'+i+'"] [data-art20]');
+      if(!note)return;
+      note.hidden=l.vat!=="S"||l.recovery!=="article20d";
+      if(note.hidden)return;
+      const split=lineSplit({...l,amt:toNum(l.amt)||0},F.incl,b);
+      const a=vatParts({splitVAT:true},l,split);
+      note.textContent=art20Note()+" "+plain("Recoverable ","Récupérable ")+rwf(a.claim)+plain(" · Cost "," · Coût ")+rwf(a.cost);
+    });
     const t = txnTotals({ ...F, lines: F.lines.map(l => ({ ...l, amt: toNum(l.amt) || 0 })) }, b);
     el.innerHTML = `<span>Net <strong>${rwf(t.net)}</strong></span>${b.vatReg ? `<span>VAT <strong>${rwf(t.vat)}</strong></span>` : ""}<span>Total <strong>${rwf(t.gross)}</strong></span>`;
   } else if (F.kind === "journal" || F.kind === "opening") {
@@ -8191,7 +8209,7 @@ function saveForm() {
   if (openItem && F.date >= b.start) return err(`Unpaid items at the start must be dated before ${niceISO(b.start)}.`);
   const t = { id: F.id || uid(), kind: k, date: F.date, ref: String(F.ref || "").trim(), memo: String(F.memo || "").trim() };
   if (["invoice", "bill", "moneyin", "moneyout"].includes(k) && !openItem && String(F.ebm || "").trim()) t.ebm = String(F.ebm).trim();
-  const clean = () => F.lines.filter(l => l.acct || num(l.amt)).map(l => ({ acct: l.acct, desc: String(l.desc || "").trim(), amt: num(l.amt), ...(vatBuy(k) && l.vat==="S"?{recovery:l.recovery||"full",percent:Number(l.percent)||0}:{}), vat: b.vatReg ? (l.vat || "N") : "N" }));
+  const clean = () => F.lines.filter(l => l.acct || num(l.amt)).map(l => ({ acct: l.acct, desc: String(l.desc || "").trim(), amt: num(l.amt), ...(vatBuy(k) && l.vat==="S"?{recovery:l.recovery||"full",percent:l.recovery==="article20d"?art20Rate:Number(l.percent)||0}:{}), vat: b.vatReg ? (l.vat || "N") : "N" }));
   const checkLines = ls => !ls.length ? "Add at least one line." : ls.some(l => !acctOf(b, l.acct)) ? "Choose an account on every line." : ls.some(l => l.amt <= 0) ? "Amounts must be more than zero." : "";
   if (k === "invoice" || k === "bill") {
     t.contact = String(F.contact || "").trim();
