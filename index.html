@@ -803,7 +803,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 @media(max-width:800px){.hub-grid{grid-template-columns:1fr;gap:12px}.hub-card{gap:7px}.hub-card svg{width:30px;margin:0}.hub-head{margin:14px 0}.hub-card span{margin:0}.band-nav .tabs{align-items:center}#space-nav{flex-wrap:nowrap;overflow:auto}#space-nav .tab{flex-shrink:0}}
 @media(max-width:480px){#view-quick .fgrid{grid-template-columns:1fr}.band-nav .tab{font-size:13px;padding:8px 6px}}
 #v-dialog{box-sizing:border-box;width:min(650px,96vw);max-height:90dvh;overflow:auto;color:var(--ink);background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);box-shadow:0 22px 90px #10202d38;margin:auto;font:inherit}
-#v-dialog::backdrop{background:#12233370}
+#ebm-dialog{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#ebm-dialog select{max-width:220px}#ebm-dialog td{vertical-align:top}#ebm-dialog th{position:sticky;top:0;background:white}#ebm-dialog input[type=checkbox]{width:auto}#ebm-dialog::backdrop,#v-dialog::backdrop{background:#12233370}
 .v-head,.v-tabs,.v-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .v-head small{letter-spacing:1.6px;font-size:10px;font-weight:700;color:var(--muted)}
 #v-dialog h2{font:600 27px Georgia,serif;margin:6px 0}
@@ -6664,6 +6664,7 @@ const acctName = (b, code) => { const a = acctOf(b, code); return a ? a.name : c
 function lineSplit(l, incl, b) {
   const a = Math.round(Number(l.amt) || 0), code = b.vatReg ? (l.vat || "N") : "N";
   if (code !== "S") return { net: a, vat: 0, code };
+  if (!incl && Number.isSafeInteger(l.rraVAT) && l.rraVAT>=0 && Math.abs(l.rraVAT-a*VAT_RATE)<=1) return {net:a,vat:l.rraVAT,code};
   if (incl) { const v = Math.round(a * 18 / 118); return { net: a - v, vat: v, code }; }
   return { net: a, vat: Math.round(a * VAT_RATE), code };
 }
@@ -7179,12 +7180,177 @@ function ageingTable(items, who) {
     rows.map(r => `<tr><td class="lbl">${esc(r.name)}</td>${r.b.map((v, i) => `<td class="n ${i >= 2 && v ? "adv" : ""}">${v ? rwf(v) : "–"}</td>`).join("")}<td class="n">${rwf(r.tot)}</td></tr>`).join("") +
     `<tr class="total"><td class="lbl">Total</td>${tot.map(v => `<td class="n">${v ? rwf(v) : "–"}</td>`).join("")}<td class="n">${rwf(tot.reduce((s, v) => s + v, 0))}</td></tr></tbody></table></div>`;
 }
+// RRA EBM exports. Keep the original cent amounts in the audit trail.
+// Books uses whole francs, so round gross and VAT once per document.
+const ebmKey = v => String(v||"").toUpperCase().replace(/\s/g,"");
+function ebmCents(v){
+  const s=String(v??"").trim();
+  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s))return NaN;
+  const n=Math.round(Number(s.replace(/,/g,""))*100);
+  return Number.isSafeInteger(n)?n:NaN;
+}
+function ebmRead(wb,b,kind){
+  const sale=kind==="invoice", T=plain, headers=sale?
+    ["buyertin","buyername","natureofgoods","invoiceno","invoicedate","totalamountofsales(vatexclusive)","exemptedsalesamount","zeroratedsalesamount","exportsamount","taxablesales","vat/"]:
+    ["suppliertin","suppliername","natureofgoods","invoiceno","invoicedate","amountwithoutvat","vat/"];
+  const matches=[];
+  for(const name of wb.SheetNames){
+    const ws=wb.Sheets[name]; if(!ws["!ref"])continue;
+    const end=XLSX.utils.decode_range(ws["!ref"]).e;
+    if(end.r>50000)throw Error(T("Split the report into smaller periods.","Divisez le rapport en périodes plus courtes."));
+    const data=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,blankrows:true,range:{s:{r:0,c:0},e:{r:end.r,c:headers.length-1}}});
+    const i=data.slice(0,15).findIndex(r=>headers.every((h,j)=>String(r[j]||"").toLowerCase().replace(/\s/g,"").startsWith(h)));
+    if(i>=0)matches.push({data,i});
+  }
+  if(matches.length!==1)throw Error(sale?T("Choose one RRA SalesReport sheet.","Sélectionnez une feuille SalesReport de la RRA."):T("Choose one RRA PurchaseReport sheet.","Sélectionnez une feuille PurchaseReport de la RRA."));
+  const {data,i}=matches[0],rows=[],known=new Set(),similar=new Set(),seen=new Map();
+  for(const t of b.txns){
+    if(!(sale?["invoice","moneyin"]:["bill","moneyout"]).includes(t.kind))continue;
+    for(const v of [t.ebm,t.ref,t.rra?.ref])if(v)known.add(ebmKey(v));
+    similar.add(t.date+"|"+txnTotals(t,b).gross);
+  }
+  for(let j=i+1;j<data.length;j++){
+    const r=data[j],str=k=>String(r[k]??"").trim();
+    if(!r.some(v=>String(v??"").trim()))continue;
+    const ref=ebmKey(r[3]),tin=str(0),contact=str(1)||(tin?"TIN "+tin:T("Walk-in customer","Client de passage"));
+    let date=str(4), m=date.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(m)date=m[3]+"-"+pad2(+m[2])+"-"+pad2(+m[1]);
+    if(typeof r[4]==="number"){
+      const d=XLSX.SSF.parse_date_code(r[4],{date1904:!!wb.Workbook?.WBProps?.date1904});
+      date=d?d.y+"-"+pad2(d.m)+"-"+pad2(d.d):"";
+    }
+    const net=ebmCents(r[5]),vat=ebmCents(r[sale?10:6]),gross=Math.round((net+vat)/100);
+    const [exempt,zero,exports,taxable]=sale?[6,7,8,9].map(k=>ebmCents(str(k)||0)):[0,0,0,net];
+    const a={row:j+1,ref,date,contact,tin,desc:str(2),net,vat,gross,exempt,zero,exports,taxable};
+    rows.push(a);
+    if(!/^SDC\d+\/\d+$/.test(ref)||(!sale&&!str(1)&&!tin)||Object.hasOwn(Object.prototype,contact)||
+       !isISO(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||
+       !Number.isSafeInteger(net+vat)||net<=0||gross<=0||vat>net*.18+2||
+       (sale&&(exempt+zero+exports+taxable!==net||Math.abs(taxable*.18-vat)>2)))
+      a.error=T("Check receipt, date and amounts","Vérifiez le reçu, la date et les montants");
+    else if(known.has(ref))a.error=T("Already in Books","Déjà comptabilisé");
+    else if(date<b.start)a.error=T("Before books start","Avant le début des comptes");
+    else if(b.txns.some(t=>t.vatClose&&date<=t.date))a.error=T("VAT period closed","Période de TVA clôturée");
+    else if(sale&&!b.vatReg&&vat)a.error=T("Check VAT registration","Vérifiez le statut TVA");
+    if(a.error)continue;
+    if(seen.has(ref)){
+      const prev=seen.get(ref);
+      a.error=T("Repeated receipt","Reçu répété");
+      if(prev.net!==net||prev.vat!==vat||prev.date!==date||prev.tin!==tin||prev.contact!==contact)
+        prev.error=a.error=T("Conflicting receipt","Reçu contradictoire");
+      continue;
+    }
+    seen.set(ref,a);
+    a.similar=similar.has(date+"|"+gross);
+    a.mixed=b.vatReg&&!sale&&vat>0&&Math.abs(net*.18-vat)>2;
+    a.classify=a.mixed||(!sale&&b.vatReg&&!vat);
+  }
+  if(!rows.length)throw Error(T("No receipts found.","Aucun reçu trouvé."));
+  return rows;
+}
+function ebmDocument(b,kind,a,acct,days,rest,base){
+  const sale=kind==="invoice",lines=[],v=b.vatReg?Math.round(a.vat/100):0;
+  let remaining=a.gross-v;
+  function line(amt,vat){
+    if(amt>0)lines.push({acct,desc:a.desc,amt,vat,...(vat==="S"?{rraVAT:v,...(!sale?{recovery:"pending"}:{})}:{})});
+    remaining-=amt;
+  }
+  if(!b.vatReg)line(remaining,"N");
+  else if(sale){
+    line(Math.round(a.exempt/100),"E");
+    line(Math.round((a.zero+a.exports)/100),"Z");
+    if(a.taxable)line(remaining,"S");
+  }else if(a.classify){
+    if(!["E","Z","N"].includes(rest))return null;
+    if(a.mixed){
+      if(!(base>0&&base<a.net&&Math.abs(base*.18-a.vat)<=2))return null;
+      line(Math.round(base/100),"S");
+    }
+    if(remaining<=0)return null;
+    line(remaining,rest);
+  }else line(remaining,"S");
+  if(remaining||!lines.length||!acctOf(b,acct))return null;
+  const t={id:uid(),kind,date:a.date,due:addDays(a.date,days),ref:a.ref,ebm:a.ref,contact:a.contact,memo:a.tin?"TIN "+a.tin:"",incl:false,lines,rra:{...a}};
+  if(vatCheckDoc(b,t)||txnTotals(t,b).gross!==a.gross||postings(t,b).some(p=>!acctOf(b,p.code))||postings(t,b).reduce((s,p)=>s+p.v,0))return null;
+  return t;
+}
+function ebmImport(b,kind){
+  const sale=kind==="invoice",T=plain,d=document.createElement("dialog");
+  if(b.currency!=="RWF"||b.needsSetup)return toast(T("Confirm RWF and tax settings in Setup first.","Confirmez le RWF et les paramètres fiscaux dans Configuration."));
+  d.id="ebm-dialog";d.setAttribute("aria-labelledby","ebm-title");
+  const opts=booksAcctOptions(b,kind,""),q=s=>d.querySelector(s);
+  d.innerHTML=`<div class="panel-head"><h3 id="ebm-title">RRA EBM · ${sale?T("Sales","Ventes"):T("Purchases","Achats")} · ${esc(b.name)}</h3><button class="btn small" id="ebm-close">${T("Cancel","Annuler")}</button></div>
+  <p>${T("Check that the report belongs to this company. Nothing is saved until you import.","Vérifiez que le rapport concerne cette entreprise. Rien ne sera enregistré avant l’importation.")}</p>
+  <input aria-label="RRA Excel" type="file" accept=".xls,.xlsx" id="ebm-file">
+  <p role="alert"></p><div id="ebm-review"></div>`;
+  document.body.append(d);d.onclose=()=>d.remove();q("#ebm-close").onclick=()=>d.close();d.showModal();
+  let ticket=0;
+  q("#ebm-file").onchange=async e=>{
+    const file=e.target.files[0], job=++ticket,view=q("#ebm-review"),msg=q("[role=alert]");
+    view.innerHTML="";msg.textContent="";if(!file)return;
+    let rows, snapshot=JSON.stringify(b);
+    try{
+      const bytes=await file.arrayBuffer();if(ticket!==job||!d.open)return;
+      rows=ebmRead(XLSX.read(bytes,{type:"array"}),b,kind);
+    }catch(err){msg.textContent=err.message;return}
+    const money=c=>Number.isFinite(c)?(c/100).toLocaleString(interfaceLang==="fr"?"fr-FR":"en-US",{maximumFractionDigits:2}):"–";
+    const label=T("Account","Compte"),ready=rows.filter(a=>!a.error);
+    view.innerHTML=`<p class="help">${T("Imported as unpaid. Record actual payments separately. Books rounds each receipt to whole RWF.","Importation comme impayés. Enregistrez les paiements séparément. Chaque reçu est arrondi au franc.")} ${sale?"":b.vatReg?T("Input VAT stays pending review. For mixed receipts, enter the taxable net from the invoice and classify the rest.","La TVA en amont reste en attente. Pour les reçus mixtes, saisissez la base imposable de la facture et classez le solde."):T("VAT is included in the cost.","La TVA est incluse dans le coût.")}</p>
+    <div class="actions"><label>${T("Default account","Compte par défaut")} <select id="ebm-account">${opts}</select></label>
+    <label>${T("Days until due","Délai en jours")} <input id="ebm-days" type="number" min="0" max="3650" value="30" style="width:80px"></label>
+    <label><input type="checkbox" id="ebm-all"> ${T("Select standard rows","Sélectionner les lignes standard")}</label></div>
+    <div class="table-box" style="max-height:43vh;overflow:auto;margin:12px 0"><table class="st"><thead><tr><th>#</th><th>${T("Receipt","Reçu")}</th><th>${sale?T("Customer","Client"):T("Supplier","Fournisseur")}</th><th>Net</th><th>${T("VAT","TVA")}</th><th>${label}</th></tr></thead><tbody>
+    ${rows.map(a=>`<tr><td>${a.error?"":'<input type="checkbox" aria-label="'+a.row+'">'}${a.row}</td><td>${esc(a.ref)}<br>${esc(a.date)}</td><td>${esc(a.contact)}<br>${esc(a.tin)} ${esc(a.desc)}</td><td>${money(a.net)}</td><td>${money(a.vat)}</td><td>${a.error||`
+    ${a.similar?'<strong>'+T("Check same date and total","Vérifiez la date et le total identiques")+'</strong><br>':""}
+    <select aria-label="${label} ${a.row}"><option value="">${T("Use default","Par défaut")}</option>${opts.slice(opts.indexOf("<optgroup"))}</select>
+    ${a.mixed?'<br><label>'+T("Taxable net","Base imposable")+' <input inputmode="decimal" style="width:100px"></label>':""}
+    ${a.classify?'<br><select aria-label="TVA"><option value="">'+T("Classify non-taxed amount","Classer le montant non taxé")+'</option><option value="E">'+T("Exempt","Exonéré")+'</option><option value="Z">'+T("Zero-rated","Taux zéro")+'</option><option value="N">'+T("No VAT","Sans TVA")+'</option></select>':""}
+    <span class="warn"></span>`}</td></tr>`).join("")}</tbody></table></div>
+    <div class="actions"><strong role="status"></strong><button class="btn primary" id="ebm-post" disabled>${T("Import selected","Importer la sélection")}</button></div>`;
+    const trs=[...view.querySelectorAll("tbody tr")],all=q("#ebm-all"),btn=q("#ebm-post");
+    const standard=rows.flatMap((a,i)=>!a.error&&!a.classify&&!a.similar?[trs[i].querySelector("input")]:[]);
+    all.disabled=!standard.length;
+    function review(){
+      const docs=[],days=q("#ebm-days").valueAsNumber;
+      let count=0,total=0;
+      rows.forEach((a,i)=>{
+        if(a.error)return;
+        const tr=trs[i],warn=tr.querySelector("span.warn");
+        warn.textContent="";
+        if(!tr.querySelector("input").checked)return;
+        count++;total+=a.gross;
+        const [account,rest]=tr.querySelectorAll("select"),acct=account.value||q("#ebm-account").value;
+        const t=Number.isInteger(days)&&days>=0&&days<=3650&&ebmDocument(b,kind,a,acct,days,rest?.value,ebmCents(tr.querySelector("[inputmode]")?.value?.replace(",",".")));
+        if(t)docs.push(t);else warn.textContent=T(" Check account, VAT and terms"," Vérifiez le compte, la TVA et le délai");
+      });
+      all.checked=!!standard.length&&standard.every(c=>c.checked);
+      all.indeterminate=!all.checked&&standard.some(c=>c.checked);
+      btn.disabled=!count||docs.length!==count;
+      q("[role=status]").textContent=count+"/"+rows.length+" "+T("selected","sélectionnés")+" · RWF "+rwf(total)+" · "+(rows.length-ready.length)+" "+T("blocked","bloqués");
+      return docs;
+    }
+    view.oninput=e=>{if(e.target===all)standard.forEach(c=>c.checked=all.checked);review()};
+    btn.onclick=()=>{
+      if(book()!==b||JSON.stringify(b)!==snapshot||vaultStale||localStorage.getItem(BK_KEY)!==stored){
+        msg.textContent=T("Books changed. Reopen the report.","Les comptes ont changé. Rouvrez le rapport.");btn.disabled=true;return;
+      }
+      const docs=review();if(btn.disabled)return;
+      for(const t of docs){txAudit(b,"RRA EBM",null,t);b.txns.push(t)}
+      b.txns.sort(byDate);b.changedAt=nowISO();
+      if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(snapshot);d.close();renderBooks();return}
+      d.close();renderBooks();toast(docs.length+T(" imported · RRA EBM"," importés · RRA EBM"));
+    };
+    const stored=localStorage.getItem(BK_KEY);
+    review();
+  };
+}
+
 function bkDocs(b, kind) {
   const isInv = kind === "invoice", who = isInv ? "Customer" : "Supplier";
   const list = openItems(b, kind, "9999-12-31", todayISO()).sort((x, y) => byDate(y.t, x.t));
   const cls = { Paid: "good", "Part paid": "warn", Unpaid: "plain", Overdue: "bad" };
   const outT = list.reduce((s, o) => s + Math.max(0, o.out), 0);
-  let h = `<div class="panel"><div class="panel-head"><h3>${isInv ? "Sales invoices" : "Supplier bills"}</h3><div class="actions"><button class="btn small primary" type="button" data-act="new" data-kind="${kind}">${isInv ? "New sales invoice" : "New supplier bill"}</button><button class="btn small" type="button" data-act="new" data-kind="${isInv ? "receipt" : "billpay"}">${isInv ? "Payment received" : "Pay a bill"}</button></div></div>`;
+  let h = `<div class="panel"><div class="panel-head"><h3>${isInv ? "Sales invoices" : "Supplier bills"}</h3><div class="actions"><button class="btn small primary" type="button" data-act="new" data-kind="${kind}">${isInv ? "New sales invoice" : "New supplier bill"}</button><button class="btn small" type="button" data-act="ebm-import" data-kind="${kind}">${plain("Import RRA EBM","Importer RRA EBM")}</button><button class="btn small" type="button" data-act="new" data-kind="${isInv ? "receipt" : "billpay"}">${isInv ? "Payment received" : "Pay a bill"}</button></div></div>`;
   h += `<div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Number</th><th>${who}</th><th>Due</th><th class="n">Total</th><th class="n">Outstanding</th><th>Status</th><th></th></tr></thead><tbody>` +
     (list.map(o => `<tr><td>${niceISO(o.t.date)}</td><td>${esc(o.t.ref || "")}${o.t.opening ? ` <span class="muted">(at start)</span>` : ""}</td><td class="lbl">${esc(o.t.contact || "")}</td><td>${niceISO(o.t.due)}</td><td class="n">${rwf(o.gross)}</td><td class="n">${o.out > 0 ? rwf(o.out) : "–"}</td><td><span class="chip ${cls[o.status]}">${o.status}</span></td><td><div class="row-actions">${o.out > 0 ? `<button class="btn tiny" type="button" data-act="pay" data-id="${o.t.id}">${isInv ? "Receive" : "Pay"}</button>` : ""}<button class="btn tiny" type="button" data-act="edit" data-id="${o.t.id}">Edit</button><button class="btn tiny" type="button" data-act="del" data-id="${o.t.id}">Void</button>${b.txns.filter(x=>x.inv===o.t.id).map(x=>`<button class="btn tiny" data-act="del" data-id="${esc(x.id)}">Undo payment · ${niceISO(x.date)} · ${rwf(x.amount)}</button>`).join("")}</div></td></tr>`).join("") || `<tr><td colspan="8" class="muted">None yet.</td></tr>`) +
     `<tr class="total"><td colspan="5" class="lbl">Total outstanding</td><td class="n">${rwf(outT)}</td><td colspan="2"></td></tr></tbody></table></div></div>`;
@@ -7551,6 +7717,14 @@ function saveForm() {
     t.lines = ls;
   }
   if(F.id&&protectedEntry(b,b.txns.find(x=>x.id===F.id)))return err("Protected entry. Review History.");
+  const original=F.id&&b.txns.find(x=>x.id===F.id);
+  if(original?.rra){
+    t.rra=original.rra;
+    t.lines.forEach((l,i)=>{
+      const old=original.lines[i];
+      if(old?.rraVAT!=null&&l.amt===old.amt&&l.vat===old.vat&&!t.incl)l.rraVAT=old.rraVAT;
+    });
+  }
   const vatError=vatCheckDoc(b,t);
   if(vatError) return err(vatError);
   if(F.vatPayment){
@@ -7653,6 +7827,7 @@ $("view-books").addEventListener("click", e => {
   const a = e.target.closest("[data-act]");
   if (!a || a.disabled) return;
   const b = book(), act = a.dataset.act, id = a.dataset.id;
+  if(act==="ebm-import")return ebmImport(b,a.dataset.kind);
   if (act === "bk-tab") { bkView = a.dataset.bk; bkJAll = false; renderBooks(); window.scrollTo({ top: 0 }); }
   else if(act?.startsWith("fiscal-"))fiscalAction(b,a,act);
   else if (act === "record") openForm("choose");
@@ -10979,6 +11154,7 @@ function frWalk(){
  const fr=interfaceLang==="fr",id=++frPass,ctx=frEpoch,protect=fr?frProtected():null;
  const walk=document.createTreeWalker(document.body,4),list=new Map();
  function item(n,key,v,mem){
+  if((key?n:n.parentElement)?.closest("#ebm-dialog"))return;
   if(!v)return;
   const last=mem.get(n);
   const raw=last?.to===v?last.from:v;
