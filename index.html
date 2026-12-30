@@ -6634,7 +6634,12 @@ const parseISO = s => { const [y, m, d] = String(s).split("-").map(Number); retu
 const addDays = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return isoOf(d); };
 const monthEnd = (y, m) => isoOf(new Date(y, m, 0));
 const niceISO = s => s ? parseISO(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-const rwf = v => { if (v === null || v === undefined || !isFinite(v)) return "–"; const r = Math.round(v), t = Math.abs(r).toLocaleString("en-US"); return r < 0 ? `(${t})` : t; };
+const bookRound=(b,n)=>b.currency==="USD"?Math.round(n*100)/100:Math.round(n);
+function usdInput(s){
+  const n=toNum(s);
+  return n!==null&&Number.isSafeInteger(Math.round(n*100))&&Math.abs(n*100-Math.round(n*100))<0.00001?Math.round(n*100)/100:NaN;
+}
+const rwf = v => { if (v === null || v === undefined || !isFinite(v)) return "–"; const r = Math.round(v*100)/100, t = Math.abs(r).toLocaleString("en-US",{maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(r)?0:2}); return r < 0 ? `(${t})` : t; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
 const byDate = (x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0;
@@ -6663,7 +6668,7 @@ const acctName = (b, code) => { const a = acctOf(b, code); return a ? a.name : c
 
 /* VAT and postings */
 function lineSplit(l, incl, b) {
-  const a = Math.round(Number(l.amt) || 0), code = b.vatReg ? (l.vat || "N") : "N";
+  const a = bookRound(b,Number(l.amt) || 0), code = b.vatReg ? (l.vat || "N") : "N";
   if (code !== "S") return { net: a, vat: 0, code };
   if (!incl && Number.isSafeInteger(l.rraVAT) && l.rraVAT>=0 && Math.abs(l.rraVAT-a*VAT_RATE)<=1) return {net:a,vat:l.rraVAT,code};
   if (incl) { const v = Math.round(a * 18 / 118); return { net: a - v, vat: v, code }; }
@@ -6673,7 +6678,7 @@ function txnTotals(t, b) {
   if (["invoice", "bill", "moneyin", "moneyout"].includes(t.kind)) {
     let net = 0, vat = 0;
     for (const l of t.lines || []) { const s = lineSplit(l, t.incl, b); net += s.net; vat += s.vat; }
-    return { net, vat, gross: net + vat };
+    return { net:bookRound(b,net), vat, gross:bookRound(b,net+vat) };
   }
   if (["receipt", "billpay", "transfer"].includes(t.kind)) { const a = Number(t.amount) || 0; return { net: a, vat: 0, gross: a }; }
   const dr = (t.lines || []).reduce((s, l) => s + (Number(l.dr) || 0), 0), cr = (t.lines || []).reduce((s, l) => s + (Number(l.cr) || 0), 0);
@@ -6764,7 +6769,7 @@ function vatSaveJournal(b,t) {
   renderBooks(); toast("VAT journal recorded in Books.");
 }
 function postings(t, b) {
-  const P = [], add = (code, v) => { v = Math.round(v); if (code && v) P.push({ code, v }); }, k = t.kind;
+  const P = [], add = (code, v) => { v = bookRound(b,v); if (code && v) P.push({ code, v }); }, k = t.kind;
   if (["invoice", "bill", "moneyin", "moneyout"].includes(k)) {
     const sign = (k === "invoice" || k === "moneyin") ? -1 : 1;
     let gross = 0;
@@ -6789,6 +6794,7 @@ function tbAt(b, d, closeBefore) {
     if (t.date > d) continue;
     for (const p of postings(t, b)) { if (!(p.code in bal)) continue; if (pl[p.code] && t.date < fs) bal[re] += p.v; else bal[p.code] += p.v; }
   }
+  if(b.currency==="USD")for(const k in bal)bal[k]=bookRound(b,bal[k]);
   return bal;
 }
 const sumWhere = (b, bal, pred) => b.accounts.filter(pred).reduce((s, a) => s + (bal[a.code] || 0), 0);
@@ -6802,18 +6808,18 @@ function openItems(b, kind, d, ageAt = d) {
   const pk = kind === "invoice" ? "receipt" : "billpay", paid = {};
   for (const t of b.txns) if (t.kind === pk && t.inv && t.date <= d) paid[t.inv] = (paid[t.inv] || 0) + (Number(t.amount) || 0);
   return b.txns.filter(t => t.kind === kind && t.date <= d).map(t => {
-    const gross = txnTotals(t, b).gross, p = paid[t.id] || 0, out = gross - p, over = Math.round((parseISO(ageAt) - parseISO(t.due || t.date)) / 864e5);
+    const gross = txnTotals(t, b).gross, p = paid[t.id] || 0, out = bookRound(b,gross - p), over = Math.round((parseISO(ageAt) - parseISO(t.due || t.date)) / 864e5);
     return { t, gross, paid: p, out, over, status: out <= 0 ? "Paid" : over > 0 ? "Overdue" : p > 0 ? "Part paid" : "Unpaid" };
   });
 }
-const paidAgainst = (b, id, exceptId) => b.txns.filter(x => x.inv === id && x.id !== exceptId).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+const paidAgainst = (b, id, exceptId) => bookRound(b,b.txns.filter(x => x.inv === id && x.id !== exceptId).reduce((s, x) => s + (Number(x.amount) || 0), 0));
 const AGE_BANDS = ["Not yet due", "1–30 days", "31–60 days", "61–90 days", "Over 90 days"];
 const ageBand = over => over <= 0 ? 0 : over <= 30 ? 1 : over <= 60 ? 2 : over <= 90 ? 3 : 4;
 function bankLines(b, code) {
   const rows = [];
   for (const t of b.txns) { let v = 0; for (const p of postings(t, b)) if (p.code === code) v += p.v; if (v) rows.push({ t, v, key: t.id + "|" + code }); }
   rows.sort((x, y) => byDate(x.t, y.t) || ((y.t.kind === "opening") - (x.t.kind === "opening")));
-  let run = 0; for (const r of rows) { run += r.v; r.bal = run; }
+  let run = 0; for (const r of rows) { run = bookRound(b,run+r.v); r.bal = run; }
   return rows;
 }
 function txnDesc(t, b) {
@@ -7359,6 +7365,67 @@ function bkDocs(b, kind) {
   return h;
 }
 // Bank statements are evidence, never instructions to move funds.
+// BPR statements: validate every balance in integer cents before preview.
+function bprRead(sheets,b,bank,date1904){
+  const T=plain,first=sheets[0]?.data||[],str=v=>String(v??"").trim();
+  if(!/^BPR Bank Rwanda/i.test(str(first[0]?.[0])))return null;
+  const head=first.findIndex(r=>tbNorm(r[0])==="book date"&&tbNorm(r[1])==="reference");
+  if(head<0)return null;
+  const meta=first.slice(0,head);
+  if(str(meta.find(r=>tbNorm(r[0])==="account currency")?.[2]).toUpperCase()!=="USD")return null;
+  if(b.currency!=="USD"||isMomoAccount(acctOf(b,bank)))throw Error(T("Select a USD bank account in USD books. No currency conversion.","Choisissez un compte bancaire dans des livres en USD. Aucune conversion."));
+  const fail=()=>{throw Error(T("Check BPR dates, amounts, running balances and totals.","Vérifiez les dates, montants, soldes et totaux BPR."))};
+  const cents=v=>{
+    if(typeof v!=="number"||!Number.isSafeInteger(Math.round(v*100))||Math.abs(v*100-Math.round(v*100))>0.00001)fail();
+    return Math.round(v*100);
+  };
+  function parseDate(v){
+    const m=str(v).toUpperCase().match(/^(\d\d?) ([A-Z]{3}) (\d\d(?:\d\d)?)$/);
+    if(!m)return stmtDate(v,date1904,false);
+    const month="JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ").indexOf(m[2])+1;
+    return stmtDate((m[3].length===2?"20":"")+m[3]+"-"+pad2(month)+"-"+pad2(+m[1]),false,false);
+  }
+  let opening,endDate;
+  for(const r of meta)r.forEach((v,i)=>{
+    if(tbNorm(v).startsWith("opening balance"))opening=cents(r.slice(i+1).find(n=>typeof n==="number"));
+    if(tbNorm(v)==="end date")endDate=parseDate(r[i+1]);
+    if(tbNorm(v)==="statement period")endDate=parseDate(str(r[2]).split(/\s+to\s+/i).at(-1));
+  });
+  const rows=[],ids=new Set();
+  let running=opening,credits=0,debits=0,expectedIn,expectedOut,closing;
+  for(const [i,sheet] of sheets.entries()){
+    for(const r of sheet.data.slice(i?0:head+1)){
+      const label=tbNorm(r[0]),tail=r.filter(v=>typeof v==="number");
+      if(!r.some(v=>str(v)))continue;
+      if(label==="total credits"){expectedIn=cents(tail[0]);continue}
+      if(label==="total debits"){expectedOut=cents(tail[0]);continue}
+      if(tbNorm(r[3])==="totals"){expectedOut=cents(r[4]);expectedIn=cents(r[5]);closing=cents(r[6]);continue}
+      if(tbNorm(r[0]||r[1]).startsWith("balance at period")){
+        const v=cents(tail.at(-1));if(closing!=null&&closing!==v)fail();closing=v;continue;
+      }
+      const prev=rows.at(-1);
+      if(!str(r[0])&&prev&&!tail.length&&!r.slice(3).some(v=>str(v))){
+        prev.ref+=ebmKey(r[1]);prev.detail=(prev.detail+" "+str(r[2])).trim();continue;
+      }
+      const date=parseDate(r[0]),ref=ebmKey(r[1]),j=r.findLastIndex(v=>str(v)!=="");
+      if(!date||!ref||j<5||j>7||prev&&prev.date>date)fail();
+      const debit=str(r[j-2])?cents(r[j-2]):0,credit=str(r[j-1])?cents(r[j-1]):0;
+      const balance=cents(r[j]),delta=credit-debit;
+      if(!!debit===!!credit||debit<0||credit<0||running+delta!==balance)fail();
+      const key=date+"|"+balance+"|"+delta;
+      if(ids.has(key))fail();ids.add(key);
+      debits+=debit;credits+=credit;running=balance;
+      rows.push({date,ref,detail:str(r[2]).replace(/\s+/g," "),v:delta/100,balance:balance/100,bpr:true,
+        error:date<b.start?T("Before books start","Avant le début des comptes"):""});
+    }
+  }
+  if(!rows.length||rows.length>1000||credits!==expectedIn||debits!==expectedOut||running!==closing||endDate&&endDate<rows.at(-1).date)fail();
+  const fmt=n=>(n/100).toLocaleString(interfaceLang==="fr"?"fr-FR":"en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const summary=["BPR · USD",rows.length+" "+T("transactions","opérations"),T("Opening","Ouverture")+" "+fmt(opening),
+    T("Credits","Crédits")+" "+fmt(credits),T("Debits","Débits")+" "+fmt(debits),T("Closing","Clôture")+" "+fmt(closing)].join(" · ");
+  return {rows,summary,endDate};
+}
+
 function stmtNumber(value){
   if(typeof value==="number")return Number.isSafeInteger(value)?value:NaN;
   let s=String(value??"").trim().replace(/\u2212/g,"-").replace(/[\u00a0\u202f]/g," ");
@@ -7524,6 +7591,7 @@ function stmtReview(b,bank,rows){
     }
     const fee=acctOf(b,"7010");
     if(!incoming&&!x.momo&&fee?.cat==="fin")choices.push({fee:true,label:T("Bank charge · No VAT","Frais bancaires · Sans TVA")+" · "+fee.name});
+    if(x.bpr&&!same.length&&choices.at(-1)?.fee&&/^notification\s*charge\b/i.test(x.detail))row.suggest=choices.length;
     return row;
   });
 }
@@ -7536,7 +7604,7 @@ function stmtApply(b,bank,selected,clear){
       if(!t){
         t={id:uid(),date:x.date,bank,ref,memo};
         if(doc){
-          if(doc.date>x.date||txnTotals(doc,b).gross-paidAgainst(b,doc.id)<amt||
+          if(doc.date>x.date||bookRound(b,txnTotals(doc,b).gross-paidAgainst(b,doc.id))<amt||
              doc.kind!==(x.v>0?"invoice":"bill"))throw Error(T("Check the outstanding amount.","Vérifiez le solde restant."));
           Object.assign(t,{kind:x.v>0?"receipt":"billpay",inv:doc.id,amount:amt,contact:doc.contact});
         }else if(choice.source&&x.bankPush&&x.v>0&&choice.source!==bank){
@@ -7570,7 +7638,7 @@ function bankImport(b,bank){
   if(!account||b.needsSetup)return toast(T("Confirm company settings first.","Confirmez les paramètres de l’entreprise."));
   d.id="stmt-dialog";d.setAttribute("aria-labelledby","stmt-title");
   d.innerHTML=`<div class="panel-head"><h3 id="stmt-title">${isMomoAccount(account)?T("MoMo statement","Relevé MoMo"):T("Bank statement","Relevé bancaire")} · ${esc(b.name)} · ${esc(account.name)} (${esc(b.currency)})</h3><button class="btn small" id="stmt-close">${T("Cancel","Annuler")}</button></div>
-    <p>${T("Check the account and currency. Use whole amounts. Credits are money in and debits are money out. A signed amount must be negative for money out.","Vérifiez le compte et la devise. Utilisez des montants entiers. Les crédits sont des entrées et les débits des sorties. Les sorties ont un montant signé négatif.")}</p>
+    <p>${T("Check the account and currency. Use whole amounts except for BPR USD statements. Credits are money in and debits are money out. A signed amount must be negative for money out.","Vérifiez le compte et la devise. Utilisez des montants entiers sauf pour les relevés BPR en USD. Les crédits sont des entrées et les débits des sorties. Les sorties ont un montant signé négatif.")}</p>
     <div class="actions"><input type="file" id="stmt-file" aria-label="Excel / CSV" accept=".xlsx,.xls,.csv">
     <button class="btn small" id="stmt-template">${T("CSV template","Modèle CSV")}</button></div>
     <div id="stmt-map"></div><p role="alert" style="color:var(--accent)"></p><div id="stmt-preview"></div>`;
@@ -7597,6 +7665,8 @@ function bankImport(b,bank){
         });
       }
       if(seq!==job||!d.open)return;
+      const bpr=bprRead(sheets,b,bank,date1904);
+      if(bpr){display(stmtReview(b,bank,bpr.rows),bpr.summary,bpr.endDate);return}
       sheets=sheets.filter(s=>s.data.length>1);
       if(!sheets.length)throw Error(T("No transactions found.","Aucune opération trouvée."));
       map.innerHTML=`<div class="actions" style="margin:12px 0"><select aria-label="Sheet" id="stmt-sheet">${sheets.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+'</option>').join("")}</select>
@@ -7645,11 +7715,11 @@ function bankImport(b,bank){
       q("#stmt-review").onclick=preview;sheet();
     }catch(err){if(job===seq)msg.textContent=err.message}
   };
-  function display(items,summary=""){
+  function display(items,summary="",endDate=""){
     const latest=items.filter(i=>i.x.date&&!i.x.error).sort((a,b)=>b.x.date.localeCompare(a.x.date));
-    const last=summary?items.at(-1).x:latest[0]?.x,closing=last&&(summary||latest[1]?.x.date!==last.date)&&Number.isSafeInteger(last.balance)?last.balance:"";
+    const last=summary?items.at(-1).x:latest[0]?.x,closing=last&&(summary||latest[1]?.x.date!==last.date)&&Number.isFinite(last.balance)?last.balance:"";
     const hasSuggestions=items.some(i=>i.suggest);
-    const intro=summary?T("Check each payment against a bill before recording a separate expense. Choose an internal transfer only for money from your own bank. No funds are moved.","Vérifiez chaque paiement avec les factures avant de saisir une charge distincte. Choisissez un virement interne uniquement pour votre propre banque. Aucun fonds ne sera transféré."):T("Review each match. Choose an open invoice for a receipt or a bill for a payment. Skip transfers, split payments and unclear lines until recorded. No funds are moved.","Vérifiez chaque correspondance. Sélectionnez une facture client à encaisser ou fournisseur à régler. Ignorez les virements, paiements groupés et lignes incertaines jusqu’à leur saisie. Aucun fonds ne sera transféré.");
+    const intro=items[0]?.x.momo?T("Check each payment against a bill before recording a separate expense. Choose an internal transfer only for money from your own bank. No funds are moved.","Vérifiez chaque paiement avec les factures avant de saisir une charge distincte. Choisissez un virement interne uniquement pour votre propre banque. Aucun fonds ne sera transféré."):T("Review each match. Choose an open invoice for a receipt or a bill for a payment. Skip transfers, split payments and unclear lines until recorded. No funds are moved.","Vérifiez chaque correspondance. Sélectionnez une facture client à encaisser ou fournisseur à régler. Ignorez les virements, paiements groupés et lignes incertaines jusqu’à leur saisie. Aucun fonds ne sera transféré.");
     view.innerHTML=`<strong>${esc(summary)}</strong><p>${intro}</p>
       <div class="table-box" style="max-height:40vh;overflow:auto"><table class="st"><thead><tr><th>Date</th><th>${T("Details","Libellé")}</th><th>${T("In","Entrée")}</th><th>${T("Out","Sortie")}</th><th>${T("Action","Action")}</th></tr></thead><tbody>
       ${items.map(({x,error,notice,choices,suggest},i)=>`<tr><td>${esc(x.date||x.raw)}</td><td>${esc(x.detail)}<br>${esc(x.ref)}</td><td>${x.v>0?rwf(x.v):""}</td><td>${x.v<0?rwf(-x.v):""}</td>
@@ -7657,7 +7727,7 @@ function bankImport(b,bank){
       </tbody></table></div>
       <p class="help" ${hasSuggestions?"":"hidden"}><button class="btn small" id="stmt-suggest">${T("Use suggestions","Utiliser les suggestions")}</button> ★ ${T("Suggested match. Verify the reference before matching.","Correspondance suggérée. Vérifiez la référence avant le rapprochement.")}</p>
       <div class="actions"><label><input type="checkbox" id="stmt-tick" checked> ${T("Mark selected entries on statement","Pointer les écritures sélectionnées")}</label>
-      <label>${T("Statement date","Date du relevé")} <input type="date" id="stmt-end" value="${last?.date||""}"></label>
+      <label>${T("Statement date","Date du relevé")} <input type="date" id="stmt-end" value="${endDate||last?.date||""}"></label>
       <label>${T("Confirm closing balance (optional)","Confirmer le solde final (facultatif)")} <input id="stmt-balance" style="width:130px" value="${closing}"></label></div>
       <div class="actions" style="margin-top:12px"><strong role="status"></strong><button class="btn primary" id="stmt-apply" disabled>${T("Apply selected","Appliquer la sélection")}</button></div>`;
     const btn=q("#stmt-apply"),selects=[...view.querySelectorAll("[data-row]")];
@@ -7678,9 +7748,9 @@ function bankImport(b,bank){
     btn.onclick=()=>{
       try{
         if(b!==book()||bkBank!==bank||snapshot!==JSON.stringify(b)||stored!==localStorage.getItem(BK_KEY)||vaultStale)throw Error(T("Books changed. Reopen the statement.","Les comptes ont changé. Rouvrez le relevé."));
-        const picks=selected(),date=q("#stmt-end").value,s=q("#stmt-balance").value.trim(),balance=stmtNumber(s);
+        const picks=selected(),date=q("#stmt-end").value,s=q("#stmt-balance").value.trim(),balance=b.currency==="USD"?usdInput(s):stmtNumber(s);
         if(!picks.length)return;
-        if(!date||picks.some(o=>o.x.date>date)||s&&(!Number.isSafeInteger(balance)||s==="-"))throw Error(T("Check statement date and balance.","Vérifiez la date et le solde du relevé."));
+        if(!date||picks.some(o=>o.x.date>date)||s&&(!Number.isFinite(balance)||s==="-"))throw Error(T("Check statement date and balance.","Vérifiez la date et le solde du relevé."));
         stmtApply(b,bank,picks,q("#stmt-tick").checked);
         bkReconDate=date;bkReconBal=s?String(balance):"";
         d.close();renderBooks();$("bk-rec-date").scrollIntoView({block:"center"});
@@ -7702,8 +7772,8 @@ function bkBankView(b) {
   const sdt = bkReconDate || todayISO(), upto = rows.filter(r => r.t.date <= sdt), bookBal = upto.length ? upto[upto.length - 1].bal : 0;
   const ticked = r => b.recon[r.key] && (b.statementLinks?.[r.key]?.date || r.t.date) <= sdt;
   const cleared = upto.filter(ticked).reduce((s, r) => s + r.v, 0), unc = upto.filter(r => !ticked(r));
-  const stmt = bkReconBal === "" ? null : toNum(bkReconBal), diff = stmt === null ? null : stmt - cleared;
-  h += `<div class="panel"><div class="panel-head"><h3>Reconcile with the bank statement</h3>${diff === null ? "" : Math.abs(diff) < 1 ? `<span class="chip good">Reconciled</span>` : `<span class="chip bad">Difference of ${rwf(diff)}</span>`}</div>
+  const stmt = bkReconBal === "" ? null : toNum(bkReconBal), diff = stmt === null ? null : bookRound(b,stmt - cleared);
+  h += `<div class="panel"><div class="panel-head"><h3>Reconcile with the bank statement</h3>${diff === null ? "" : diff === 0 ? `<span class="chip good">Reconciled</span>` : `<span class="chip bad">Difference of ${rwf(diff)}</span>`}</div>
   <p class="help">Tick each entry that appears on the statement, then enter the statement's closing balance. When the difference is zero, the account is reconciled.</p>
   <div class="fgrid" style="max-width:520px;margin-top:10px"><div><label for="bk-rec-date">Statement date</label><input type="date" id="bk-rec-date" value="${sdt}"></div><div><label for="bk-rec-bal">Closing balance on the statement</label><input type="text" inputmode="decimal" id="bk-rec-bal" value="${esc(bkReconBal)}" placeholder="e.g. 12,450,000"></div></div>
   <div class="grid-2" style="margin-top:12px"><div><div class="table-box"><table class="st narrow"><tbody>
@@ -7711,11 +7781,11 @@ function bkBankView(b) {
    <tr><td class="lbl">Less entries not yet on the statement (${unc.length})</td><td class="n">${rwf(cleared - bookBal)}</td></tr>
    <tr class="sub"><td class="lbl">Balance of ticked entries</td><td class="n">${rwf(cleared)}</td></tr>
    <tr><td class="lbl">Closing balance on the statement</td><td class="n">${stmt === null ? "–" : rwf(stmt)}</td></tr>
-   <tr class="total"><td class="lbl">Difference to explain</td><td class="n ${diff !== null && Math.abs(diff) >= 1 ? "adv" : ""}">${diff === null ? "–" : rwf(diff)}</td></tr></tbody></table></div>
+   <tr class="total"><td class="lbl">Difference to explain</td><td class="n ${diff !== null && diff !== 0 ? "adv" : ""}">${diff === null ? "–" : rwf(diff)}</td></tr></tbody></table></div>
    <div class="actions" style="margin-top:10px"><button class="btn small primary" type="button" data-act="save-recon" ${diff === null ? "disabled" : ""}>Save reconciliation</button></div></div>
    <div><div class="eyebrow" style="margin-bottom:6px">Entries not yet ticked</div><div class="table-box"><table class="st narrow"><tbody>${unc.slice(-40).reverse().map(r => `<tr><td class="chk"><input type="checkbox" data-recon="${r.key}" aria-label="Tick as on the statement"></td><td>${niceISO(r.t.date)}</td><td class="lbl">${esc(KIND_LABEL[r.t.kind])} <span class="muted">${esc(txnDesc(r.t, b))}</span></td><td class="n">${rwf(r.v)}</td></tr>`).join("") || `<tr><td class="muted">Everything up to this date is ticked.</td></tr>`}</tbody></table></div></div></div>`;
   const hist = b.recons.filter(x => x.acct === bkBank).slice(-6).reverse();
-  if (hist.length) h += `<div class="eyebrow" style="margin:16px 0 6px">Saved reconciliations</div><div class="table-box"><table class="st narrow"><thead><tr><th>Statement date</th><th class="n">Statement balance</th><th class="n">Difference</th></tr></thead><tbody>${hist.map(x => `<tr><td>${niceISO(x.date)}</td><td class="n">${rwf(x.balance)}</td><td class="n ${Math.abs(x.diff) >= 1 ? "adv" : ""}">${rwf(x.diff)}</td></tr>`).join("")}</tbody></table></div>`;
+  if (hist.length) h += `<div class="eyebrow" style="margin:16px 0 6px">Saved reconciliations</div><div class="table-box"><table class="st narrow"><thead><tr><th>Statement date</th><th class="n">Statement balance</th><th class="n">Difference</th></tr></thead><tbody>${hist.map(x => `<tr><td>${niceISO(x.date)}</td><td class="n">${rwf(x.balance)}</td><td class="n ${x.diff !== 0 ? "adv" : ""}">${rwf(x.diff)}</td></tr>`).join("")}</tbody></table></div>`;
   return h + `</div>`;
 }
 function bkJournal(b) {
@@ -7979,7 +8049,7 @@ function updateFormTotals() {
 }
 function closeForm() { $("bk-modal").hidden = true; bkF = null; }
 function saveForm() {
-  const b = book(), F = bkF, k = F.kind, err = m => { $("bk-m-status").textContent = m; return false; }, num = v => Math.round(toNum(v) || 0);
+  const b = book(), F = bkF, k = F.kind, err = m => { $("bk-m-status").textContent = m; return false; }, num = v => bookRound(b,toNum(v) || 0);
   if (k === "company") {
     const name = String(F.name || "").trim();
     if (!name) return err("Give the company a name."); if(sameName(name,DEMO_NAME))return err("Use your own company name.");
@@ -8029,7 +8099,7 @@ function saveForm() {
   } else if (k === "receipt" || k === "billpay") {
     const doc = b.txns.find(x => x.id === F.inv);
     if (!doc) return err(`Choose the ${k === "receipt" ? "invoice" : "bill"}.`);
-    const a = num(F.amount), avail = txnTotals(doc, b).gross - paidAgainst(b, doc.id, t.id);
+    const a = num(F.amount), avail = bookRound(b,txnTotals(doc, b).gross - paidAgainst(b, doc.id, t.id));
     if (a <= 0) return err("Enter the amount.");
     if (a > avail) return err(`That is more than the ${rwf(avail)} outstanding.`);
     if (F.date < doc.date) return err(`The payment can't be dated before the ${k === "receipt" ? "invoice" : "bill"} (${niceISO(doc.date)}).`);
@@ -8046,7 +8116,7 @@ function saveForm() {
     if (ls.some(l => l.dr && l.cr)) return err("Put each amount in either Debit or Credit, not both.");
     if (ls.some(l => l.dr < 0 || l.cr < 0)) return err("Use positive amounts.");
     const dr = ls.reduce((s, l) => s + l.dr, 0), cr = ls.reduce((s, l) => s + l.cr, 0);
-    if (k === "journal") { if (ls.length < 2) return err("A journal needs at least two lines."); if (!dr) return err("Enter the amounts."); if (dr !== cr) return err(`Debits and credits differ by ${rwf(dr - cr)}.`); }
+    if (k === "journal") { if (ls.length < 2) return err("A journal needs at least two lines."); if (!dr) return err("Enter the amounts."); if (bookRound(b,dr-cr)!==0) return err(`Debits and credits differ by ${rwf(dr - cr)}.`); }
     else { if (!ls.length) return err("Enter at least one balance."); const ex = b.txns.find(x => x.kind === "opening" && x.id !== t.id); if (ex) t.id = ex.id; t.date = addDays(b.start, -1); }
     t.lines = ls;
   }
@@ -8065,7 +8135,7 @@ function saveForm() {
     const owed=-(tbAt(b,"9999-12-31")[roleCode(b,"vat")]||0);
     if(t.lines.length!==1 || t.lines[0].acct!==roleCode(b,"vat") || t.lines[0].vat!=="N" || t.lines[0].amt>owed) return err("Use VAT payable, No VAT and an amount up to the outstanding control balance.");
   }
-  if(postings(t,b).reduce((s,p)=>s+p.v,0)!==0) return err("Entry does not balance. Review accounts and amounts.");
+  if(bookRound(b,postings(t,b).reduce((s,p)=>s+p.v,0))!==0) return err("Entry does not balance. Review accounts and amounts.");
   if (k === "invoice" && !openItem && !F.id && t.ref === b.invPrefix + pad4(b.nextInv)) b.nextInv++;
   const i = b.txns.findIndex(x => x.id === t.id);
   const preSave=JSON.stringify(b);
@@ -8081,6 +8151,8 @@ function bkSaveSettings() {
   if (!isISO(start)) { toast("Choose the date the books start."); return; }
   if (b.txns.some(t => t.date < start && t.kind !== "opening" && !t.opening)) { toast(`Some entries are dated before ${niceISO(start)}. Move them first, or choose an earlier start date.`); return; }
   if(b.vatReg && !$("bk-s-vat").checked && b.txns.some(t=>t.vatClose || t.lines?.some(l=>l.vat==="S"))) return toast("Keep VAT enabled for historical VAT transactions.");
+  if(b.currency==="USD"&&$("bk-s-cur").value.trim().toUpperCase()!=="USD"&&b.txns.some(t=>postings(t,b).some(p=>!Number.isInteger(p.v))))
+    return toast(plain("Keep USD for books containing cents. Changing the currency does not convert balances.","Conservez les USD pour les écritures en centimes. Le changement de devise ne convertit pas les soldes."));
   if(!b.example && name!==b.name && !changeCompanyName(ownerOf(b),name))return toast("Choose a unique company name.");b.needsSetup=false; b.fyStart = +$("bk-s-fy").value || 1;
   if (start !== b.start) { b.start = start; const op = b.txns.find(t => t.kind === "opening"); if(op){const before={...op};op.date=addDays(start,-1);txAudit(b,"Move opening date",before,op);} }
   b.invPrefix = $("bk-s-prefix").value;
@@ -8109,7 +8181,7 @@ async function bkExportXLSX() {
   const add = (rows, name, w, opt) => X.sheet(rows, name, w, opt);
   const tb = [["Code", "Account", "Debit", "Credit"]];
   let dr = 0, cr = 0;
-  for (const a of b.accounts) { const v = Math.round(bal[a.code] || 0); if (!v) continue; tb.push([a.code, a.name, v > 0 ? v : "", v < 0 ? -v : ""]); if (v > 0) dr += v; else cr -= v; }
+  for (const a of b.accounts) { const v = bookRound(b,bal[a.code] || 0); if (!v) continue; tb.push([a.code, a.name, v > 0 ? v : "", v < 0 ? -v : ""]); if (v > 0) dr += v; else cr -= v; }
   tb.push(xr("total", ["", "Total", dr, cr]));
   add(tb, "Trial balance", [12, 40, 16, 16], { period: `At ${niceISO(d)}`, desc: "Balances on every account" });
   const db = [["Date", "Type", "Reference", "Contact", "Account code", "Account", "Debit", "Credit", "Details"]];
@@ -8183,9 +8255,9 @@ $("view-books").addEventListener("click", e => {
     const rows = bankLines(b, bkBank), sdt = bkReconDate || todayISO(), stmt = toNum(bkReconBal);
     if (stmt === null) return;
     const cleared = rows.filter(r => r.t.date <= sdt && b.recon[r.key] && (b.statementLinks?.[r.key]?.date || r.t.date) <= sdt).reduce((s, r) => s + r.v, 0);
-    b.recons.push({ acct: bkBank, date: sdt, balance: stmt, diff: stmt - cleared });
+    b.recons.push({ acct: bkBank, date: sdt, balance: stmt, diff: bookRound(b,stmt - cleared) });
     bkSave(); renderBooks();
-    toast(Math.abs(stmt - cleared) < 1 ? "Reconciliation saved." : "Saved, with a difference still to explain.");
+    toast(bookRound(b,stmt - cleared) === 0 ? "Reconciliation saved." : "Saved, with a difference still to explain.");
   }
   else if (act === "j-all") { bkJAll = true; renderBooks(); }
   else if (act === "vat-period") { bkVat = bkVatPeriod(a.dataset.p); renderBooks(); }
