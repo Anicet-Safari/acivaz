@@ -7203,7 +7203,7 @@ function ebmRead(wb,b,kind){
     const i=data.slice(0,15).findIndex(r=>headers.every((h,j)=>String(r[j]||"").toLowerCase().replace(/\s/g,"").startsWith(h)));
     if(i>=0)matches.push({data,i});
   }
-  if(matches.length!==1)throw Error(sale?T("Choose one RRA SalesReport sheet.","Sélectionnez une feuille SalesReport de la RRA."):T("Choose one RRA PurchaseReport sheet.","Sélectionnez une feuille PurchaseReport de la RRA."));
+  if(matches.length!==1)throw Error(sale?T("Select the RRA EBM sales annexure (SalesReport).","Sélectionnez l’annexe EBM des ventes de la RRA (SalesReport)."):T("Select the RRA EBM purchases annexure (PurchaseReport).","Sélectionnez l’annexe EBM des achats de la RRA (PurchaseReport)."));
   const {data,i}=matches[0],rows=[],known=new Set(),similar=new Set(),seen=new Map();
   for(const t of b.txns){
     if(!(sale?["invoice","moneyin"]:["bill","moneyout"]).includes(t.kind))continue;
@@ -7280,9 +7280,9 @@ function ebmImport(b,kind){
   if(b.currency!=="RWF"||b.needsSetup)return toast(T("Confirm RWF and tax settings in Setup first.","Confirmez le RWF et les paramètres fiscaux dans Configuration."));
   d.id="ebm-dialog";d.setAttribute("aria-labelledby","ebm-title");
   const opts=booksAcctOptions(b,kind,""),q=s=>d.querySelector(s);
-  d.innerHTML=`<div class="panel-head"><h3 id="ebm-title">RRA EBM · ${sale?T("Sales","Ventes"):T("Purchases","Achats")} · ${esc(b.name)}</h3><button class="btn small" id="ebm-close">${T("Cancel","Annuler")}</button></div>
+  d.innerHTML=`<div class="panel-head"><h3 id="ebm-title">${T("RRA EBM annexures","Annexes EBM de la RRA")} · ${sale?T("Sales","Ventes"):T("Purchases","Achats")} · ${esc(b.name)}</h3><button class="btn small" id="ebm-close">${T("Cancel","Annuler")}</button></div>
   <p>${T("Check that the report belongs to this company. Nothing is saved until you import.","Vérifiez que le rapport concerne cette entreprise. Rien ne sera enregistré avant l’importation.")}</p>
-  <input aria-label="RRA Excel" type="file" accept=".xls,.xlsx" id="ebm-file">
+  <input aria-label="${T("RRA EBM annexures","Annexes EBM de la RRA")}" type="file" accept=".xls,.xlsx" id="ebm-file">
   <p role="alert"></p><div id="ebm-review"></div>`;
   document.body.append(d);d.onclose=()=>d.remove();q("#ebm-close").onclick=()=>d.close();d.showModal();
   let ticket=0;
@@ -7336,10 +7336,10 @@ function ebmImport(b,kind){
         msg.textContent=T("Books changed. Reopen the report.","Les comptes ont changé. Rouvrez le rapport.");btn.disabled=true;return;
       }
       const docs=review();if(btn.disabled)return;
-      for(const t of docs){txAudit(b,"RRA EBM",null,t);b.txns.push(t)}
+      for(const t of docs){txAudit(b,sale?"RRA EBM annexures · Sales":"RRA EBM annexures · Purchases",null,t);b.txns.push(t)}
       b.txns.sort(byDate);b.changedAt=nowISO();
       if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(snapshot);d.close();renderBooks();return}
-      d.close();renderBooks();toast(docs.length+T(" imported · RRA EBM"," importés · RRA EBM"));
+      d.close();renderBooks();toast(docs.length+T(" imported · RRA EBM annexures"," importés · Annexes EBM de la RRA"));
     };
     const stored=localStorage.getItem(BK_KEY);
     review();
@@ -7351,7 +7351,7 @@ function bkDocs(b, kind) {
   const list = openItems(b, kind, "9999-12-31", todayISO()).sort((x, y) => byDate(y.t, x.t));
   const cls = { Paid: "good", "Part paid": "warn", Unpaid: "plain", Overdue: "bad" };
   const outT = list.reduce((s, o) => s + Math.max(0, o.out), 0);
-  let h = `<div class="panel"><div class="panel-head"><h3>${isInv ? "Sales invoices" : "Supplier bills"}</h3><div class="actions"><button class="btn small primary" type="button" data-act="new" data-kind="${kind}">${isInv ? "New sales invoice" : "New supplier bill"}</button><button class="btn small" type="button" data-act="ebm-import" data-kind="${kind}">${plain("Import RRA EBM","Importer RRA EBM")}</button><button class="btn small" type="button" data-act="new" data-kind="${isInv ? "receipt" : "billpay"}">${isInv ? "Payment received" : "Pay a bill"}</button></div></div>`;
+  let h = `<div class="panel"><div class="panel-head"><h3>${isInv ? "Sales invoices" : "Supplier bills"}</h3><div class="actions"><button class="btn small primary" type="button" data-act="new" data-kind="${kind}">${isInv ? "New sales invoice" : "New supplier bill"}</button><button class="btn small" type="button" data-act="ebm-import" data-kind="${kind}">${plain("Import RRA EBM annexures","Importer les annexes EBM de la RRA")}</button><button class="btn small" type="button" data-act="new" data-kind="${isInv ? "receipt" : "billpay"}">${isInv ? "Payment received" : "Pay a bill"}</button></div></div>`;
   h += `<div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Number</th><th>${who}</th><th>Due</th><th class="n">Total</th><th class="n">Outstanding</th><th>Status</th><th></th></tr></thead><tbody>` +
     (list.map(o => `<tr><td>${niceISO(o.t.date)}</td><td>${esc(o.t.ref || "")}${o.t.opening ? ` <span class="muted">(at start)</span>` : ""}</td><td class="lbl">${esc(o.t.contact || "")}</td><td>${niceISO(o.t.due)}</td><td class="n">${rwf(o.gross)}</td><td class="n">${o.out > 0 ? rwf(o.out) : "–"}</td><td><span class="chip ${cls[o.status]}">${o.status}</span></td><td><div class="row-actions">${o.out > 0 ? `<button class="btn tiny" type="button" data-act="pay" data-id="${o.t.id}">${isInv ? "Receive" : "Pay"}</button>` : ""}<button class="btn tiny" type="button" data-act="edit" data-id="${o.t.id}">Edit</button><button class="btn tiny" type="button" data-act="del" data-id="${o.t.id}">Void</button>${b.txns.filter(x=>x.inv===o.t.id).map(x=>`<button class="btn tiny" data-act="del" data-id="${esc(x.id)}">Undo payment · ${niceISO(x.date)} · ${rwf(x.amount)}</button>`).join("")}</div></td></tr>`).join("") || `<tr><td colspan="8" class="muted">None yet.</td></tr>`) +
     `<tr class="total"><td colspan="5" class="lbl">Total outstanding</td><td class="n">${rwf(outT)}</td><td colspan="2"></td></tr></tbody></table></div></div>`;
