@@ -336,6 +336,12 @@ details.sched summary { cursor: pointer; font-size: 13px; color: var(--accent); 
 .bk-nav button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .bk-select, .cell-in { padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); max-width: 260px; min-width: 0; }
 .cell-in { width: 100%; max-width: none; }
+#ease-home .hub-card { min-height:0; padding:20px; gap:8px }
+#entry-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:16px 0}
+#entry-list button {text-align:left;white-space:normal}
+#bk-start {display:grid;gap:12px;margin:18px 0}
+#bk-start label {display:flex;align-items:center;gap:10px}
+#bk-start input {width:auto}
 .bk-quick { display: flex; flex-wrap: wrap; gap: 8px; }
 .kpi-btn { text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .kpi-btn.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -856,6 +862,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
     <nav class="tabs" aria-label="Workflow">
       <button class="tab" type="button" id="tab-home" data-view="home">Home</button>
       <select id="hub-switch" aria-label="Switch workspace"><option value="" disabled>Choose workspace</option><option value="accounting">Accounting</option><option value="business">Business</option><option value="appraisal">Appraisal</option></select>
+      <select id="ease" aria-label="Display mode"></select>
       <select id="ui-language" aria-label="Interface language" title="Interface language"><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option></select>
       <label style="display:flex;align-items:center;gap:5px;font-size:13px;padding:0 5px">Reports<select id="out-locale" aria-label="Language for reports" style="width:auto;max-width:160px;font-size:13px"><option value="">Use interface language</option><option value="en">English</option><option value="fr">Français</option></select></label>
       <button class="tab" type="button" id="brief-open" aria-haspopup="dialog">Financial summary</button>
@@ -899,8 +906,8 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
     <section class="view home" id="view-home" hidden>
       <div class="hub-head"><div class="eyebrow">Acivaz · Financial workspace</div>
       <h1>What would you like to do today?</h1>
-      <p class="sub">Choose a workspace. You can switch at any time and keep the same reporting period.</p></div>
-      <p id="lang-beta" hidden>Choisissez la langue des rapports indépendamment de celle de l’interface.</p><div class="hub-grid">
+      <p id="classic-note" class="sub">Choose a workspace. You can switch at any time and keep the same reporting period.</p></div>
+      <p id="lang-beta" hidden>Choisissez la langue des rapports indépendamment de celle de l’interface.</p><div id="ease-home" hidden></div><div id="classic-home" class="hub-grid">
         <button class="hub-card" data-space="accounting"><svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="4" width="38" height="31" rx="3"/><path d="M4 13h38M19 13v22M10 20h4m-4 7h4m11-7h11m-11 7h11"/></svg><small>Accounting</small><strong>Manage accounts</strong><span>Record transactions, reconcile VAT and prepare financial statements.</span><b>Open Accounting →</b></button>
         <button class="hub-card" data-space="business"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 4v31h39M10 27l10-11 8 5L42 6M32 6h10v10"/></svg><small>Business</small><strong>Plan a business</strong><span>Review performance, forecast cash flow and prepare a budget or business plan.</span><b>Open Business →</b></button>
         <button class="hub-card" data-space="appraisal"><svg viewBox="0 0 48 40" aria-hidden="true"><circle cx="20" cy="17" r="14"/><path d="M31 27l11 10M14 22v-5m6 5V11m6 11v-8"/></svg><small>Appraisal</small><strong>Assess an opportunity</strong><span>Compare loan payments, estimate project returns and value a business.</span><b>Open Appraisal →</b></button>
@@ -1330,6 +1337,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
           <div class="actions">
             <select id="bk-company" class="bk-select" aria-label="Company"></select>
+            <button class="btn small primary" type="button" data-act="record" id="record-anywhere"></button>
             <button class="btn small" type="button" data-act="new-company">New company</button>
           </div>
           <div class="actions">
@@ -6774,6 +6782,7 @@ function renderBooks() {
   const b = book();
   if(!bkAsAt)bkAsAt=b.example?exampleDate(b):todayISO();
   $("bk-example-note").hidden = !b.example;
+  $("record-anywhere").textContent=plain("+ Record transaction","+ Saisir une opération");
   $("bk-title").textContent = b.name;
   $("brand-co").textContent = b.name;
   $("bk-sub").textContent = `Financial year starts ${MONTHS[b.fyStart - 1]} · books from ${niceISO(b.start)} · ${b.vatReg ? "VAT registered" : "Not registered for VAT"} · amounts in ${b.currency}`;
@@ -6983,6 +6992,8 @@ function bkOverview(b) {
   const cash = sumWhere(b, bal, a => a.cat === "cash"), ar = bal[roleCode(b, "ar")] || 0, ap = -(bal[roleCode(b, "ap")] || 0), vat = bkVatPosition(b,bal);
   const TX = bkTaxEst(b, pl.pbt, pl.rev + pl.oi, monthsIn(fs, d)), est = TX.est, od = openItems(b, "invoice", d).filter(o => o.status === "Overdue").reduce((s, o) => s + o.out, 0);
   let h = asAtField("Figures as at");
+  if(simpleMode)h+=simpleOverview(b,d,cash,ar,ap,pl,fs,od);
+  else {
   h += `<div class="kpis">` + [
     bkTile("Cash and bank", rwf(cash), b.currency),
     bkTile("Customers owe you", rwf(ar), b.currency, od > 0 ? `<span class="down">${rwf(od)} overdue</span>` : `<span class="flat">Nothing overdue</span>`),
@@ -6992,6 +7003,7 @@ function bkOverview(b) {
     bkTile(TX.label, rwf(est), b.currency, `<span class="flat">Provided so far: ${rwf(pl.tax)}</span>`)
   ].join("") + `</div>`;
   h += `<div class="panel"><div class="panel-head"><h3>Record a transaction</h3></div><div class="bk-quick">` + [["invoice", "New sales invoice"], ["receipt", "Payment received"], ["bill", "New supplier bill"], ["billpay", "Pay a bill"], ["moneyin", "Money in"], ["moneyout", "Money out"], ["transfer", "Transfer between accounts"], ["journal", "Journal entry"]].map(([k, l], i) => `<button class="btn ${i === 0 ? "primary" : ""}" type="button" data-act="new" data-kind="${k}">${l}</button>`).join("") + `</div></div>`;
+  }
   const months = [];
   { let y = +fs.slice(0, 4), mo = +fs.slice(5, 7); const ey = +d.slice(0, 4), em = +d.slice(5, 7); while (y < ey || (y === ey && mo <= em)) { months.push(`${y}-${pad2(mo)}`); if (++mo > 12) { mo = 1; y++; } } }
   const inc = {}, exp = {}, ty = {}, isTax = {};
@@ -7222,7 +7234,7 @@ function openForm(kind, init = {}) {
   F.lines.forEach(l => { if ("amt" in l) l.vatTouched = true; });
   if (["invoice", "bill", "moneyin", "moneyout", "journal", "opening"].includes(kind) && !F.opening && !F.lines.length) F.lines = ["journal", "opening"].includes(kind) ? [blankLine(b, kind), blankLine(b, kind)] : [blankLine(b, kind)];
   if (kind === "transfer" && !F.from) { const bs = bankAccts(b); F.from = (bs[1] || bs[0] || {}).code || ""; F.to = (bs[0] || {}).code || ""; }
-  if (kind === "company") Object.assign(F, { name: init.name || "", fyStart: 1, start: `${new Date().getFullYear()}-01-01`, vatReg: true, sector: "general" });
+  if (kind === "company") Object.assign(F, { currency:"RWF", step:1, path:"later", name: init.name || "", fyStart: 1, start: `${new Date().getFullYear()}-01-01`, vatReg: true, sector: "general" });
   bkF = F; renderForm(); $("bk-modal").hidden = false;
   setTimeout(() => { const f = $("bk-m-body").querySelector("input:not([readonly]):not([type=checkbox]),select"); if (f) f.focus(); }, 30);
 }
@@ -7263,8 +7275,22 @@ function renderForm() {
   const names = kinds => [...new Set(b.txns.filter(t => kinds.includes(t.kind) && t.contact).map(t => t.contact))].sort();
   const dl = kinds => `<datalist id="bk-dl">${names(kinds).map(c => `<option value="${esc(c)}">`).join("")}</datalist>`;
   let h = "";
-  if (k === "company") {
-    h = `<div class="fgrid">${L("Company name", "name", I("name", "text", F.name), true)}${L("Financial year starts in", "fyStart", `<select id="bkf-fyStart" data-f="fyStart">${MONTHS.map((m, i) => `<option value="${i + 1}" ${+F.fyStart === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select>`)}${L("Books start on", "start", I("start", "date", F.start))}${L("Sector", "sector", `<select id="bkf-sector" data-f="sector">${SECTORS.map(x => `<option value="${x.k}" ${F.sector === x.k ? "selected" : ""}>${esc(x.l)}</option>`).join("")}</select>`, true)}</div><p class="help" style="margin-top:6px">The sector adds the accounts that kind of business usually needs, such as raw materials and work in progress for a manufacturer, or seeds, fertilisers and crop sales for a farm. You can rename, add or delete accounts later in Setup.</p><label class="check" style="margin-top:12px"><input type="checkbox" id="bkf-vatReg" data-f="vatReg" ${F.vatReg ? "checked" : ""}><span>Registered for VAT</span></label><p class="help" style="margin-top:10px">Start on the first day of a financial year if you can, so the pack can include a cash flow statement. Then enter the opening balances from last year's accounts in Setup.</p>`;
+  $("bk-m-save").hidden=k==="choose";
+  $("bk-m-save").textContent=k==="company"?(F.step===1?plain("Next","Suivant"):plain("Create company","Créer l’entreprise")):plain("Save","Enregistrer");
+  if(k==="choose"){
+   $("bk-m-title").textContent=plain("Record a transaction","Saisir une opération");
+   h='<div id="entry-list">'+entryChoices()+'</div>';
+  }else if(k==="company"&&F.step===2){
+   $("bk-m-title").textContent=plain("2 of 3 · Starting point","2 sur 3 · Point de départ");
+   h='<p>'+esc(F.name)+' · '+esc(F.currency)+' · '+esc(F.start)+'</p><div id="bk-start">'+[
+    ["new","New business · Record paid-in share capital","Nouvelle activité · Saisir le capital versé"],
+    ["existing","Existing business · Enter opening balances","Activité existante · Saisir les soldes d’ouverture"],
+    ["import","Reporting · Import a trial balance or statements","Rapports · Importer une balance ou des états financiers"],
+    ["later","Decide later","Décider plus tard"]
+   ].map(([id,en,fr])=>'<label><input type="radio" name="starting" data-f="path" value="'+id+'" '+(F.path===id?'checked':'')+'>'+plain(en,fr)+'</label>').join("")+'</div><p class="help">'+plain("The next screen lets you review figures before saving. Report imports do not create ledger entries.","Vous pourrez vérifier les montants avant enregistrement. Les imports de rapports ne créent aucune écriture.")+'</p><button class="btn" data-act="previous">'+plain("Back","Retour")+'</button>';
+  }else if (k === "company") {
+    $("bk-m-title").textContent=plain("1 of 3 · Business details","1 sur 3 · Entreprise");
+    h = `<div class="fgrid">${L("Company name", "name", I("name", "text", F.name), true)}${L("Financial year starts in", "fyStart", `<select id="bkf-fyStart" data-f="fyStart">${MONTHS.map((m, i) => `<option value="${i + 1}" ${+F.fyStart === i + 1 ? "selected" : ""}>${m}</option>`).join("")}</select>`)}${L("Books start on", "start", I("start", "date", F.start))}${L(plain("Currency","Devise"),"currency",I("currency","text",F.currency,'maxlength="3"'))}${L("Sector", "sector", `<select id="bkf-sector" data-f="sector">${SECTORS.map(x => `<option value="${x.k}" ${F.sector === x.k ? "selected" : ""}>${esc(x.l)}</option>`).join("")}</select>`, true)}</div><p class="help" style="margin-top:6px">The sector adds the accounts that kind of business usually needs, such as raw materials and work in progress for a manufacturer, or seeds, fertilisers and crop sales for a farm. You can rename, add or delete accounts later in Setup.</p><label class="check" style="margin-top:12px"><input type="checkbox" id="bkf-vatReg" data-f="vatReg" ${F.vatReg ? "checked" : ""}><span>Registered for VAT</span></label><p class="help" style="margin-top:10px">Start on the first day of a financial year if you can, so the pack can include a cash flow statement.</p>`;
   } else if (k === "invoice" || k === "bill") {
     const who = k === "invoice" ? "Customer" : "Supplier";
     h = dl(k === "invoice" ? ["invoice", "receipt"] : ["bill", "billpay"]) + `<div class="fgrid">${L(who, "contact", I("contact", "text", F.contact, 'list="bk-dl" autocomplete="off"'))}${L(k === "invoice" ? "Invoice number" : "Supplier's bill number", "ref", I("ref", "text", F.ref))}${L(F.opening ? "Original date" : "Date", "date", I("date", "date", F.date))}${L("Due date", "due", I("due", "date", F.due))}${F.opening ? L(`Amount still unpaid (${esc(b.currency)})`, "amount", I("amount", "text", F.amount, 'inputmode="decimal"')) : L(k === "invoice" ? "EBM / e-invoice receipt number" : "Supplier's EBM invoice number", "ebm", I("ebm", "text", F.ebm, 'autocomplete="off"'))}</div>`;
@@ -7286,6 +7312,7 @@ function renderForm() {
     h += linesHTML(b, F);
   }
   h += `<div class="totals" id="bk-m-totals" style="margin-top:12px"></div>`;
+  if(F.guide)h='<p class="help">'+esc(F.guide)+'</p>'+h;
   $("bk-m-body").innerHTML = h;
   updateFormTotals();
 }
@@ -7307,11 +7334,25 @@ function saveForm() {
     const name = String(F.name || "").trim();
     if (!name) return err("Give the company a name."); if(sameName(name,DEMO_NAME))return err("Use your own company name.");
     if (!isISO(F.start)) return err("Choose the date the books start.");
+    F.currency=String(F.currency||"").trim().toUpperCase();
+    if(!/^[A-Z]{3}$/.test(F.currency))return err(plain("Use a three-letter currency code.","Utilisez un code de devise à trois lettres."));
     const nb = newBook(name, { fyStart: +F.fyStart || 1, start: F.start, vatReg: !!F.vatReg, sector: F.sector || "general" });
     if(WS.clients.some(c=>sameName(c.name,name))||BK.books.some(x=>sameName(x.name,name)))return err("Company already exists. Open or restore it in Companies & projects.");
+    if(F.step===1){F.step=2;renderForm();return false}
+    nb.currency=F.currency;
     BK.books.push(nb);if(!bkWrite()){BK.books.pop();return false;}
-    const client=clientOf(newClient(name,"First period"));client.bookId=nb.id;if(!wsSave())return false;closeForm();selectRegistered(client);
-    bkView = "setup"; bkBank = null; bkLedger = null; renderBooks(); toast(`${name} created. Enter its opening balances next.`);
+    const p=newClient(name,"First period"),client=clientOf(p);client.bookId=nb.id;
+    if(!wsSave())return false;
+    const data=store.get(pdKey(p.id));
+    if(!data?.S)return false;
+    if(data.S.currency!==nb.currency){data.S.currency=nb.currency;if(!store.set(pdKey(p.id),data))return false}
+    closeForm();selectRegistered(client);
+    if(curClient()!==client||book()!==nb||show.cur!=="books")return false;
+    if(F.path==="import"){show("data");return true}
+    if(F.path==="new")guidedEntry("capital");
+    else if(F.path==="existing"){bkView="setup";renderBooks();openForm("opening",{guide:plain("Include share capital once as a credit. Use the actual balances at the opening date.","Inscrivez le capital social une seule fois au crédit. Reprenez les soldes réels à l’ouverture.")})}
+    else {bkView="setup";renderBooks()}
+    if(bkF)$("bk-m-title").textContent=plain("3 of 3 · ","3 sur 3 · ")+$("bk-m-title").textContent;
     return true;
   }
   if (!isISO(F.date)) return err("Enter a date.");
@@ -7464,6 +7505,7 @@ $("view-books").addEventListener("click", e => {
   const b = book(), act = a.dataset.act, id = a.dataset.id;
   if (act === "bk-tab") { bkView = a.dataset.bk; bkJAll = false; renderBooks(); window.scrollTo({ top: 0 }); }
   else if(act?.startsWith("fiscal-"))fiscalAction(b,a,act);
+  else if (act === "record") openForm("choose");
   else if (act === "new") openForm(a.dataset.kind);
   else if (act === "new-open-item") openForm(a.dataset.kind, { opening: true });
   else if (act === "new-company") openForm("company");
@@ -7556,9 +7598,14 @@ $("bk-modal").addEventListener("change", bkFormInput);
 $("bk-modal").addEventListener("click", e => {
   const a = e.target.closest("[data-act]");
   if (!a || !bkF) return;
+  if(a.dataset.act==="previous"&&bkF.kind==="company"){bkF.step=1;renderForm();return}
   if (a.dataset.act === "close-modal") closeForm();
   else if (a.dataset.act === "add-line") { bkF.lines.push(blankLine(book(), bkF.kind)); renderForm(); }
   else if (a.dataset.act === "rm-line") { bkF.lines.splice(+a.dataset.i, 1); renderForm(); }
+});
+$("bk-m-body").addEventListener("click",e=>{
+ const entry=e.target.closest("[data-entry]");
+ if(entry&&bkF?.kind==="choose"){closeForm();guidedEntry(entry.dataset.entry)}
 });
 $("bk-m-save").onclick = saveForm;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("bk-modal").hidden) closeForm(); });
@@ -10077,7 +10124,86 @@ $("m-pdf").addEventListener("change", e => { S.pdfModel = e.target.checked; pers
 $("btn-remap").onclick = () => { autoMap(false); persist(); renderMapping(); toast("Automatic mapping applied. Remembered choices were kept."); };
 
 /* ---------- Welcome page ---------- */
+// Both views share the same company, reporting period and ledger.
+const plain=(en,fr)=>interfaceLang==="fr"?fr:en;
+let simpleMode=false;
+function modeMenu(){
+ $("ease").innerHTML='<option value="simple">'+plain("Simple","Simplifié")+'</option><option value="pro">'+plain("Professional","Professionnel")+'</option>';
+ $("ease").value=simpleMode?"simple":"pro";
+ $("ease").ariaLabel=plain("Display mode","Mode d’affichage");
+}
+$("ease").onchange=e=>{
+ simpleMode=e.target.value==="simple";
+ try{localStorage.setItem("acv:display",JSON.stringify(e.target.value))}catch{toast(plain("View preference not saved","Préférence non enregistrée"))}
+ if(show.cur==="home")renderHome();
+ if(show.cur==="books"&&bkView==="overview")renderBooks();
+};
+function purposeHome(){
+ const root=$("ease-home");
+ root.hidden=!simpleMode;
+ $("classic-home").hidden=simpleMode;
+ $("classic-note").hidden=simpleMode;
+ if(!simpleMode)return;
+ const goals=[
+ ["books","Keep my books","Tenir ma comptabilité","Sales, purchases and payments","Ventes, achats et règlements"],
+ ["pack","Understand my business","Comprendre mon activité","Performance and margins","Résultats et marges"],
+ ["fs","Prepare financial statements","Préparer les états financiers","Review and export a period","Vérifier et exporter une période"],
+ ["forecast","Plan ahead","Planifier","Cash flow and scenarios","Trésorerie et scénarios"],
+ ["bplan","Prepare for financing","Préparer un financement","Business plan and funding request","Plan d’affaires et demande de financement"],
+ ["guide","Evaluate a business","Évaluer une entreprise","Loan, project and valuation tools","Prêts, projets et valorisation"]];
+ root.innerHTML='<div class="actions"><strong>'+esc(curClient()?.name||plain("Example data","Données fictives"))+'</strong><button class="btn" data-start>'+plain("New company","Nouvelle entreprise")+'</button><button class="linkish" data-view="clients">'+plain("Switch company","Changer d’entreprise")+'</button></div><div class="hub-grid">'+goals.map(([v,en,fr,n,f],i)=>
+ '<button class="hub-card" data-purpose="'+v+'"><small>0'+(i+1)+' →</small><strong>'+plain(en,fr)+'</strong><span>'+plain(n,f)+'</span></button>').join("")+'</div>';
+}
+$("ease-home").onclick=e=>{
+ if(e.target.closest("[data-start]")){registerBooks();openForm("company");return}
+ const v=e.target.closest("[data-purpose]")?.dataset.purpose;
+ if(!v)return;
+ if(v==="guide")return chooseSpace("appraisal");
+ activeSpace=["books","fs"].includes(v)?"accounting":"business";
+ if(v==="books")bkView="overview";
+ show(v);
+};
+function simpleOverview(b,d,cash,ar,ap,pl,fs,od){
+ const due=kind=>openItems(b,kind,d).reduce((s,o)=>s+(o.out>0&&(o.t.due||o.t.date)<=addDays(d,30)?o.out:0),0);
+ const incoming=due("invoice"),outgoing=due("bill"),end=cash+incoming-outgoing;
+ const tile=(en,fr,n)=>bkTile(plain(en,fr),rwf(n),b.currency);
+ const link=(tab,en,fr)=>'<button class="btn small" data-act="bk-tab" data-bk="'+tab+'">'+plain(en,fr)+'</button>';
+ const amount=n=>esc(b.currency)+" "+rwf(n);
+ return '<p class="help">'+plain("Revenue and profit since ","Chiffre d’affaires et résultat depuis le ")+esc(fs)+'</p><div class="kpis">'+
+ tile("Revenue","Chiffre d’affaires",pl.rev)+tile("Profit before tax","Résultat avant impôt",pl.pbt)+tile("Cash and bank","Trésorerie",cash)+tile("Customers owe you","À encaisser",ar)+tile("You owe suppliers","À payer",ap)+tile("Cash in 30 days¹","Trésorerie à 30 jours¹",end)+'</div>'+
+ '<div class="panel"><div class="panel-head"><h3>'+plain("Cash outlook","Prévisions de trésorerie")+'</h3>'+link("dashboard","View full analysis","Analyse complète")+'</div><p>'+
+ plain("¹ Assumes collection of "+amount(incoming)+" and payment of "+amount(outgoing)+" on open invoices and bills due or overdue within 30 days. Excludes all other cash movements.","¹ Encaissements de "+amount(incoming)+" et paiements de "+amount(outgoing)+" sur factures échues ou à échéance sous 30 jours. Hors autres flux.")+'</p><div class="actions">'+
+ (od>0?'<strong>'+amount(od)+plain(" overdue"," en retard")+'</strong>'+link("sales","Follow up on invoices","Relancer les clients"):"")+
+ (end<0||cash<outgoing?link("purchases","Check supplier due dates","Vérifier les échéances fournisseurs"):"")+
+ (!od&&cash>=outgoing?link("bank","Check bank balances","Vérifier les soldes bancaires"):"")+'</div></div>';
+}
+function entryChoices(){
+ const items=[
+ ["invoice","Invoice a customer","Facturer un client"],["receipt","Receive an invoice payment","Encaisser une facture"],
+ ["bill","Enter a supplier bill","Saisir une facture fournisseur"],["billpay","Pay a bill","Régler une facture"],
+ ["sale","Immediate sale","Vente au comptant"],["moneyout","Pay an expense","Payer une dépense"],
+ ["capital","Add paid-in share capital","Apport en capital versé"],["loan","Receive a bank loan","Recevoir un prêt bancaire"],
+ ["repay","Repay loan principal","Rembourser le capital emprunté"],["asset","Buy equipment","Acheter du matériel"],
+ ["transfer","Transfer money","Virer des fonds"],["moneyin","Other money in","Autre encaissement"],["journal","Advanced journal entry","Écriture avancée"]];
+ return items.map(([id,en,fr])=>'<button type="button" class="btn" data-entry="'+id+'">'+plain(en,fr)+'</button>').join("");
+}
+function guidedEntry(id){
+ const b=book();
+ const templates={
+ capital:["moneyin","3000","shareCap",plain("Only cash received for shares at nominal value. Exclude premiums, loans and amounts already in opening balances.","Uniquement les apports en numéraire à la valeur nominale. Exclure primes, prêts et soldes déjà repris.")],
+ loan:["moneyin","2500","ncl",plain("Check the loan account and the amount received.","Vérifiez le compte d’emprunt et le montant reçu.")],
+ repay:["moneyout","2500","ncl",plain("Enter principal only on this line. Add a separate line for interest.","Saisissez uniquement le capital sur cette ligne. Ajoutez une ligne pour les intérêts.")],
+ asset:["moneyout","1500","nca",plain("For equipment paid immediately. Check the asset account and VAT.","Pour le matériel payé comptant. Vérifiez le compte et la TVA.")],
+ sale:["moneyin","4000","rev",plain("For immediate payment only. Check the sales account and VAT.","Pour une vente au comptant. Vérifiez le compte et la TVA.") ]};
+ const t=templates[id];
+ if(!t)return openForm(id);
+ const [kind,code,cat,guide]=t;
+ const acct=acctOf(b,code)?.cat===cat?code:"";
+ openForm(kind,{guide,lines:[{acct,desc:"",amt:"",vat:acct?defaultVat(b,acct):"N"}]});
+}
+
 function renderHome() {
+ purposeHome();
   $("hm-open").textContent=wording(WS.clients.length?"Companies & projects":"Add your first company"); recentPeriods();
   $("hm-install").hidden = !installEvt;
 }
@@ -10861,6 +10987,11 @@ $("ui-language").onchange=e=>{
  if(autoComment)$("commentary").value=basicDraft();
  if(show.cur==="present")ptUpdate();
  if(show.cur==="pack"&&A.length){const x=snapshot();renderGlance(x.cur,x.cmp,x.bud,x.cf);renderBridge(x.cur,compareTo==="bud"?x.bud:x.cmp);renderCashChart(x.cf);renderResults(x.cur,compareTo==="bud"?x.bud:x.cmp,compareTo==="bud"?(S.bud||"Budget"):S.cmp)}
+ modeMenu();
+ if(show.cur==="books"){
+  $("record-anywhere").textContent=plain("+ Record transaction","+ Saisir une opération");
+  if(simpleMode&&bkView==="overview")renderBooks();
+ }
  if(show.cur==="home")renderHome();
  if(show.cur==="data"||show.cur==="map")renderImportHead();
  if(show.cur==="fs"&&A.length){const x=snapshot();renderIS(x.cur,x.cmp,x.bud,x.built.noteOf);renderBS(x.cur,x.cmp,x.open,x.built.noteOf)}
@@ -10954,6 +11085,7 @@ captureLanguage();applyLanguage();
 
 function vStart(){
 wsInit(); migrateCompanyStorage();
+ simpleMode=store.get("acv:display")==="simple";modeMenu();
 if (!(WS.cur && loadPeriodData(WS.cur))) { WS.cur = null; loadSample(); }
 else if (ADJ.length) applyAdjustments();
 renderAll();
