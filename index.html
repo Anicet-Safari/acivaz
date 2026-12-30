@@ -336,6 +336,13 @@ details.sched summary { cursor: pointer; font-size: 13px; color: var(--accent); 
 .bk-nav button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .bk-select, .cell-in { padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); max-width: 260px; min-width: 0; }
 .cell-in { width: 100%; max-width: none; }
+.trace-link{font:inherit;text-align:left;background:none;color:inherit;cursor:pointer;padding:0;border:0;text-decoration:underline dotted;text-underline-offset:4px}
+.trace-link:hover{color:var(--accent)}
+#trace-window{max-width:min(880px,94vw);max-height:85vh;overflow:auto;border:1px solid #ccd3d6;border-radius:8px;padding:22px;color:inherit}
+#trace-window::backdrop{background:#13253466}
+#trace-window summary,#rv-source summary{cursor:pointer;padding:10px 0}
+#bp-ready li{margin:8px 0}
+@media print{#trace-window,#bp-ready,#fc-gap,#rv-source{display:none!important}.trace-link{text-decoration:none}}
 #ease-home .hub-card { min-height:0; padding:20px; gap:8px }
 #entry-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:16px 0}
 #entry-list button {text-align:left;white-space:normal}
@@ -1423,6 +1430,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
           <p class="takeaway" id="dt-take"></p>
         </div>
         <div class="panel">
+          <div id="fc-gap"></div>
           <div class="panel-head"><h3 id="fc-title">Forecast statements</h3><span class="sub unit-label"></span></div>
           <div class="table-box"><table class="st" id="fc-table"></table></div>
         </div>
@@ -1523,6 +1531,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
       </div>
 
       <div id="mv-bplan" class="mv" hidden>
+        <div class="panel" id="bp-ready"></div>
         <div class="notice" id="bp-example" hidden><span><strong>Example plan.</strong> Inzozi Bakery Ltd is fictional. The plan uses the example ledger and forecast.</span></div>
         <div class="bp-wrap">
           <nav class="bp-toc" id="bp-toc" aria-label="Plan sections"></nav>
@@ -1974,7 +1983,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
       <div class="grid-2">
         <div class="panel">
           <div class="panel-head"><h3>Checklist</h3><span class="sub">A balanced report is not automatically complete or correctly classified</span></div>
-          <div id="rv-checks"></div>
+          <div id="rv-source"></div><div id="rv-checks"></div>
         </div>
         <div class="panel">
           <div class="panel-head"><h3>Status and sign-off</h3></div>
@@ -2043,6 +2052,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
     </section>
   </div>
 </main>
+<dialog id="trace-window" aria-labelledby="trace-heading"><div class="panel-head"><h3 id="trace-heading"></h3><button class="btn small" id="trace-close" type="button">Close</button></div><div id="trace-data"></div></dialog>
 <div class="modal-back" id="bk-modal" hidden>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="bk-m-title">
     <button class="modal-x" type="button" data-act="close-modal" aria-label="Close">×</button>
@@ -3579,13 +3589,151 @@ function varCell(curD, baseD) {
   const p = baseD !== 0 ? d / Math.abs(baseD) : null;
   return `<td class="n v ${cls}">${amt(d, { sign: true })}</td><td class="n v ${cls}">${p === null ? "–" : (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p * 100).toFixed(1) + "%"}</td>`;
 }
+// Read-only analysis. Keep report balances separate from current Books.
+function fullAmount(v){
+ return Number.isFinite(v)?esc(S.currency)+" "+v.toLocaleString(interfaceLang==="fr"?"fr-FR":"en-US",{maximumFractionDigits:2}):"—";
+}
+function reportFromBooks(){
+ return A.some(a=>a.src==="books")||!!(S.booksAsAt&&RV?.history?.some(x=>x.act==="Figures sent from Books")&&!S.statement&&A.length);
+}
+function sourceBooks(){
+ if(!reportFromBooks())return null;
+ let date=isSample?demoDate:S.booksAsAt;
+ // Earlier reports recorded the exact cut-off only in their review history.
+ if(!date&&!isSample){
+  const note=RV?.history?.find(x=>x.act==="Figures sent from Books")?.note;
+  const parts=/^To ([0-9]{1,2}) ([A-Za-z]+) ([0-9]{4})$/.exec(note||"");
+  if(parts){
+   const candidate=parts[3]+"-"+pad2(MONTHS.indexOf(parts[2].slice(0,3))+1)+"-"+pad2(+parts[1]);
+   if(isISO(candidate)&&"To "+niceISO(candidate)===note)date=candidate;
+  }
+ }
+ if(!date||!isISO(date))return null;
+ if(!BK)bkLoad();
+ const b=isSample?BK.books.find(x=>x.example):linkedBook(curClient());
+ if(!b||date<b.start||b.currency!==S.currency)return null;
+ return {b,date};
+}
+function booksDifference(){
+ const src=sourceBooks();
+ if(!src)return null;
+ const {b,date}=src,bal=tbAt(b,date),prior=new Map();
+ for(const a of A)if(!a.adjNew)prior.set(a.code,a.raw??a.cur);
+ const changes=[];
+ for(const code of new Set([...prior.keys(),...Object.keys(bal)])){
+  const old=prior.get(code)??0,now=bal[code]??0;
+  if(Math.abs(old-now)>=0.005)changes.push({code,old,now});
+ }
+ return {date,changes};
+}
+function sourceNotice(){
+ if(!reportFromBooks())return "";
+ const check=booksDifference();
+ if(!check)return '<p class="help">'+plain("Books comparison unavailable. Verify the original reporting date and company.","Comparaison indisponible. Vérifiez la date du rapport et l’entreprise.")+'</p>';
+ const {date,changes}=check;
+ const label=plain("Books at ","Livres au ")+esc(date);
+ if(!changes.length)return '<p class="help">'+label+plain(" · Balances agree before report adjustments."," · Soldes concordants avant ajustements du rapport.")+'</p>';
+ return '<details open class="panel"><summary><strong>'+label+plain(" · Changed balances"," · Soldes modifiés")+' ('+changes.length+')</strong></summary><p>'+plain("Compare these amounts before sharing. Report adjustments are excluded. Saved figures have not changed.","Comparez ces montants avant diffusion. Les ajustements du rapport sont exclus. Les chiffres enregistrés restent inchangés.")+'</p>'+
+ smallTable([plain("Account","Compte"),plain("Original","Initial"),plain("Books now","Livres actuels")],changes.map(x=>[esc(x.code),fullAmount(x.old),fullAmount(x.now)]))+'</details>';
+}
+function smallTable(head,rows){
+ const row=(cells,tag)=>'<tr>'+cells.map((v,i)=>'<'+tag+(i?' class="n"':'')+'>'+v+'</'+tag+'>').join("")+'</tr>';
+ return '<div class="table-box"><table class="st"><thead>'+row(head,"th")+'</thead><tbody>'+rows.map(r=>row(r,"td")).join("")+'</tbody></table></div>';
+}
+function traceRows(key){
+ return A.filter(a=>{
+  let cat=a.cat;
+  if(cat==="eq"&&a.src!=="statement"&&!a.eqManual)cat=classifyOld({...a}).cat;
+  return cat===key;
+ });
+}
+function traceLabel(L){
+ const title=esc(wording(L.l));
+ if(L.total||L.sub||["retained","unsplit"].includes(L.k)||!traceRows(L.k).length)return title;
+ return '<button type="button" class="trace-link" data-trace="'+L.k+'">'+title+'</button>';
+}
+function traceAccount(a,src){
+ if(!src||a.adjNew)return "";
+ const {b,date}=src,ac=acctOf(b,a.code);
+ if(!ac||ac.role==="re")return "";
+ const start=PL_TYPES.has(typeOf(ac.cat))?fyStartFor(b,date):b.start;
+ const entries=[];
+ let total=0;
+ for(const t of b.txns.slice().sort(byDate)){
+  if(t.date>date||(t.date<start&&PL_TYPES.has(typeOf(ac.cat))))continue;
+  const v=postings(t,b).reduce((s,p)=>s+(p.code===a.code?p.v:0),0);
+  if(!v)continue;
+  total+=v;
+  entries.push([esc(t.date),esc([t.ref,txnDesc(t,b)].filter(Boolean).join(" · ")||wording(FORM_TITLE[t.kind]||t.kind)),fullAmount(v)]);
+ }
+ const diff=Math.abs(total-(a.raw??a.cur))>=.005;
+ return '<details><summary>'+esc(a.code+" "+a.name)+' · '+plain("Current Books through ","Livres actuels au ")+esc(date)+' ('+entries.length+')</summary>'+
+ (diff?'<p class="down">'+plain("These entries differ from the saved balance.","Ces écritures diffèrent du solde enregistré.")+'</p>':"")+
+ smallTable(["Date",plain("Entry","Écriture"),plain("Debit + / credit −","Débit + / crédit −")],entries.concat([[plain("Total","Total"),"",fullAmount(total)]]))+'</details>';
+}
+function showTrace(key){
+ const rows=traceRows(key),line=[...IS_LINES,...BS_LINES].find(x=>x.k===key);
+ if(!rows.length||!line)return;
+ const src=sourceBooks(),dlg=$("trace-window");
+ $("trace-heading").textContent=wording(line.l);
+ const dr=plain("Debits are positive and credits negative. Amounts are in full currency units.","Débits positifs et crédits négatifs. Montants en unités monétaires.");
+ $("trace-data").innerHTML='<p>'+esc(S.company)+' · '+esc(S.cur)+'</p><p class="help">'+dr+'</p>'+
+ smallTable([plain("Account","Compte"),plain("Original","Initial"),plain("Adjustments","Ajustements"),plain("Adjusted","Ajusté")],
+ rows.map(a=>[esc([a.code,a.name].filter(Boolean).join(" ")),fullAmount(a.raw??a.cur),fullAmount(a.adj||0),fullAmount(a.cur)]))+
+ '<p><b>'+plain("Statement amount","Montant présenté")+' · '+fullAmount(line.t?isDisp(line,compute("cur")):compute("cur")[key])+'</b></p>'+
+ (src?rows.map(a=>traceAccount(a,src)).join(""):'<p class="help">'+plain("Only report figures are available. No dated Books transactions are linked.","Seuls les chiffres du rapport sont disponibles. Aucune écriture datée n’est liée.")+'</p>');
+ $("trace-close").textContent=plain("Close","Fermer");
+ dlg.showModal();
+}
+$("view-fs").addEventListener("click",e=>{
+ const el=e.target.closest("[data-trace]");
+ if(el)showTrace(el.dataset.trace);
+});
+$("trace-close").onclick=()=>$("trace-window").close();
+$("trace-window").addEventListener("close",()=>{$("trace-data").textContent=""});
+function gapSummary(years){
+ const future=years.slice(1);
+ if(!future.length||future.some(y=>!Number.isFinite(y.cash)))return null;
+ const low=Math.min(...future.map(y=>y.cash));
+ const first=future.findIndex(y=>y.cash<-.005)+1;
+ return {low,first,peak:future.findIndex(y=>y.cash===low)+1,gap:first?-low:0};
+}
+function gapPanel(runs,labels){
+ const rows=["base","down","up"].map((sc,i)=>{
+  const g=gapSummary(runs[sc]);
+  const name=[plain("Base","Central"),plain("Downside","Défavorable"),plain("Upside","Favorable")][i];
+  return [name,g?.first?esc(labels[g.first]):"—",g?esc(labels[g.peak]):"—",g?fullAmount(g.low):"—",g?fullAmount(g.gap):"—"];
+ });
+ return '<h3>'+plain("Funding gaps by scenario","Besoins de financement par scénario")+'</h3>'+
+ smallTable([plain("Scenario","Scénario"),plain("First deficit","Premier déficit"),plain("Lowest year","Année du minimum"),plain("Lowest closing cash","Trésorerie minimale"),plain("Peak gap","Besoin maximal")],rows)+
+ '<p class="help">'+plain("The gap is the largest forecast year-end deficit after planned financing. It excludes shortfalls within a year. Check monthly payment dates before deciding how much to borrow.","Le besoin correspond au déficit maximal en fin d’exercice après les financements prévus. Vérifiez les échéances mensuelles pour repérer les déficits en cours d’année.")+'</p>';
+}
+function readiness(N,f){
+ const items=[];
+ const add=(ok,label,note)=>items.push('<li><b>'+(ok?"✓ ":plain("Review · ","À vérifier · "))+label+'</b> — '+note+'</li>');
+ const cur=compute("cur"),change=booksDifference();
+ const reconciled=A.length&&!A.some(a=>!a.cat)&&Math.abs(cur.tb)<1&&Math.abs(cur.ta-cur.tel)<1&&(!reportFromBooks()||change&&!change.changes.length);
+ add(reconciled,plain("Historical figures","Données historiques"),reconciled?plain("Mapped accounts and balanced totals.","Comptes classés et totaux équilibrés."):plain("Check balances and sources in Review.","Vérifiez les soldes et les sources dans Révision."));
+ const valid=f.amount>0&&Math.abs(N.usesTot-f.amount)<.005&&f.uses.every(u=>u.v>=0&&(!u.v||String(u.l||"").trim()))&&(f.type!=="mixed"||f.loanPart>0&&f.loanPart<f.amount);
+ add(valid,plain("Use of funds","Emploi des fonds"),valid?fullAmount(f.amount):plain("Enter the amount and allocate it across named uses. Check any loan split.","Indiquez le montant et détaillez son emploi. Vérifiez la part empruntée."));
+ const g=gapSummary(N.runs.down);
+ add(g&&g.first===0,plain("Downside cash","Trésorerie défavorable"),!g?"—":g.first?plain("Plan for a peak gap of ","Prévoir un besoin maximal de ")+fullAmount(g.gap)+" · "+esc(N.labels[g.peak]):plain("No year-end deficit projected.","Aucun déficit prévu en fin d’exercice."));
+ if(["loan","mixed"].includes(f.type)){
+  const low=N.dscr.filter(d=>Number.isFinite(d.ratio)).sort((a,b)=>a.ratio-b.ratio)[0];
+  const ok=N.loanAmt>0&&low&&low.ratio>=1&&!N.m.newDebt;
+  add(ok,plain("Minimum estimated debt cover","Couverture minimale estimée"),N.loanAmt>0&&low?low.ratio.toLocaleString(interfaceLang==="fr"?"fr-FR":"en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+"× · "+esc(N.labels[low.t])+plain(". EBITDA less tax divided by scheduled debt payments. Check working capital and capital spending separately.",". Excédent EBITDA après impôt divisé par le service de la dette. Vérifiez aussi le fonds de roulement et les investissements."):plain("Check the loan amount and terms.","Vérifiez le montant et les conditions du prêt."));
+ }
+ if(N.loanAmt>0&&N.m.newDebt)add(false,plain("Loan assumptions","Hypothèses de financement"),plain("Check whether the requested loan is already included in forecast borrowing to avoid counting it twice.","Vérifiez si le prêt demandé figure déjà dans les emprunts prévus pour éviter un double comptage."));
+ return '<h3>'+plain("Before requesting financing","Avant une demande de financement")+'</h3><ul>'+items.join("")+'</ul><p class="help">'+plain("Planning checks only. Confirm assumptions and attach supporting records. No credit decision is implied.","Contrôles indicatifs. Validez les hypothèses et joignez les justificatifs. Ces contrôles ne constituent pas une décision de crédit.")+'</p>';
+}
+
 function renderIS(cur, cmp, bud, noteOf) {
   $("is-sub").textContent = `For ${S.cur}, ${unitText()}`;
   const F = fsCols(["n"].concat(cmp ? ["n"] : []));
   $("is").setAttribute("style", F.attr.slice(7, -1));
   let h = F.cg + `<thead><tr><th>${esc(unitShort())}</th><th class="note">Note</th><th class="n">${esc(S.cur)}</th>${cmp ? `<th class="n">${esc(S.cmp)}</th>` : ""}</tr></thead><tbody>`;
   for (const L of IS_LINES) {
-    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(wording(L.l))}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(isDisp(L, cur))}</td>${cmp ? `<td class="n">${amt(isDisp(L, cmp))}</td>` : ""}</tr>`;
+    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${traceLabel(L)}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(isDisp(L, cur))}</td>${cmp ? `<td class="n">${amt(isDisp(L, cmp))}</td>` : ""}</tr>`;
   }
   $("is").innerHTML = h + "</tbody>";
   renderResultsTable(cur, cmp, bud);
@@ -3637,7 +3785,7 @@ function renderBS(cur, cmp, open, noteOf) {
   for (const L of balanceRows(cur,showC?cmp:showO?open.r:null)) {
     if (L.h) { h += `<tr class="sec"><td colspan="${span}">${esc(wording(L.h))}</td></tr>`; continue; }
     if (L.g) { h += `<tr class="grp"><td class="lbl" colspan="${span}">${esc(wording(L.g))}</td></tr>`; continue; }
-    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${esc(wording(L.l))}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(cur[L.k])}</td>`;
+    h += `<tr class="${L.total ? "total" : L.sub ? "sub" : ""}"><td class="lbl">${traceLabel(L)}</td><td class="note">${L.note && noteOf[L.note] ? noteOf[L.note] : ""}</td><td class="n">${amt(cur[L.k])}</td>`;
     if (showC) h += `<td class="n">${amt(cmp[L.k])}</td>`;
     if (showO) h += `<td class="n">${amt(open.r[L.k])}</td>`;
     h += "</tr>";
@@ -5014,6 +5162,7 @@ function bpFinRows(N) {
 function renderBplanNumbers() {
   if (!$("bp-doc") || !$("bp-high")) return;
   const N = bpNums(), L = N.labels, b = BP(), f = b.funding, { cur, cmp } = snapshot();
+  $("bp-ready").innerHTML=readiness(N,f);
   const head = ["", L[0] + " (ann.)"].concat(L.slice(1));
   const fv = (v, f2) => v === null || v === undefined || !isFinite(v) ? "–" : f2 === "pct" ? pct(v) : f2 === "x" ? v.toFixed(2) + "×" : amt(v);
   $("bp-high").innerHTML = bpTable([unitShort()].concat(head.slice(1)), [
@@ -5166,6 +5315,7 @@ function renderModelResults() {
     chips.push(`<span class="chip plain">${labels[0]} is annualised from ${S.months} months</span>`);
   }
   $("model-checks").innerHTML = chips.join("");
+  if(modelView==="forecast")$("fc-gap").innerHTML=gapPanel(runs,labels);
   if (modelView === "bplan") renderBplanNumbers();
   // forecast
   $("fc-title").textContent = `Forecast statements, ${scen.toLowerCase()} case`;
@@ -7490,7 +7640,7 @@ function sendBooksToPack() {
   const keepPdf=S?.pdfModel,coName=b.name;
   if(!periodForBooks(coName,`${MONTHS[m-1]} ${y} YTD`,ownerOf(b).id))return;
   A = rows;
-  S = { ...blankSettings(coName), company: coName, cur: `${MONTHS[m - 1]} ${y} YTD`, cmp: `${MONTHS[m - 1]} ${y - 1} YTD`, bud: "Budget", opn: `Opening ${niceISO(fs)}`, months: Math.min(12, Math.max(1, months)), unit: Math.abs(rev) >= 2e7 ? "m" : "k", currency: b.currency, flip: false, cmpOpen: false, policies: null, model: null, pdfModel: keepPdf, taxRate: bkCitPct(b) };
+  S = { ...blankSettings(coName), booksAsAt:d, company: coName, cur: `${MONTHS[m - 1]} ${y} YTD`, cmp: `${MONTHS[m - 1]} ${y - 1} YTD`, bud: "Budget", opn: `Opening ${niceISO(fs)}`, months: Math.min(12, Math.max(1, months)), unit: Math.abs(rev) >= 2e7 ? "m" : "k", currency: b.currency, flip: false, cmpOpen: false, policies: null, model: null, pdfModel: keepPdf, taxRate: bkCitPct(b) };
   isSample = false; compareTo = "cmp"; $("commentary").value = "";
   applyAdjustments(); reviewLog("Figures sent from Books", `To ${niceISO(d)}`);
   persist(); renderAll(); show(A.some(a => !a.cat) ? "map" : "adjust");
@@ -8349,6 +8499,7 @@ function reviewBlockers() {
   return auto.filter(x => x.ok === false).map(x => x.l).concat(manual.filter(x => !t[x.k]).map(x => x.l));
 }
 function renderReview() {
+  $("rv-source").innerHTML=sourceNotice();
   syncReview();
   const p = curPeriod(), c = curClient(), st = effStatus(), t = (RV && RV.ticks) || {};
   $("rv-title").textContent = p ? "Review · " + p.label : "Review";
@@ -10994,6 +11145,9 @@ $("ui-language").onchange=e=>{
  }
  if(show.cur==="home")renderHome();
  if(show.cur==="data"||show.cur==="map")renderImportHead();
+ if(show.cur==="forecast"){const n=modelSnapshot();$("fc-gap").innerHTML=gapPanel(n.runs,n.labels)}
+ if(show.cur==="bplan")renderBplanNumbers();
+ if(show.cur==="review")$("rv-source").innerHTML=sourceNotice();
  if(show.cur==="fs"&&A.length){const x=snapshot();renderIS(x.cur,x.cmp,x.bud,x.built.noteOf);renderBS(x.cur,x.cmp,x.open,x.built.noteOf)}
 };
 function briefData(lang){
