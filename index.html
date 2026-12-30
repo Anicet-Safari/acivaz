@@ -7418,7 +7418,51 @@ function stmtRows(data,cols,b,us,date1904){
   }
   return result;
 }
+// MoMo exports can include a second, offsetting ledger line per movement.
+function momoColumns(header){
+  const names=Array.from(header,tbNorm);
+  const keys=["id","date","provider category","from name","to name","to message","amount","balance","currency"];
+  const cols=keys.map(k=>names.indexOf(k));
+  return cols.every(i=>i>=0)?cols:null;
+}
+function momoRead(data,cols,b,bank,date1904,us){
+  const T=plain,[id,dt,provider,from,to,message,amount,balance,currency]=cols;
+  if(!isMomoAccount(acctOf(b,bank)))throw Error(T("Select your MoMo account in Bank first.","Sélectionnez votre compte MoMo dans Banque."));
+  const rows=[],ids=new Set();
+  let offsets=0;
+  for(const r of data){
+    const at=i=>String(r[i]??"").trim();
+    if(!r.some(v=>String(v??"").trim()))continue;
+    if(!cols.some(i=>at(i))){offsets++;continue}
+    const ref=at(id),v=stmtNumber(r[amount]),bal=stmtNumber(r[balance]),date=stmtDate(r[dt],date1904,us);
+    if(!ref||!date||!v||!Number.isSafeInteger(v)||!at(balance)||!Number.isSafeInteger(bal)||
+      typeof r[id]==="number"&&!Number.isSafeInteger(r[id])||ids.has(ref))
+      throw Error(T("Check missing or duplicate MoMo IDs, dates, amounts and balances.","Vérifiez les identifiants MoMo absents ou répétés, les dates, les montants et les soldes."));
+    ids.add(ref);
+    const cur=at(currency).toUpperCase().replace(/^FRW$/,"RWF")||"RWF";
+    if(cur!==b.currency)throw Error(T("MoMo currency differs from Books.","La devise MoMo diffère de celle des comptes."));
+    const bankPush=at(provider).toUpperCase()==="PUSH_BANK_PROVIDERS";
+    const detail=[at(v>0?from:to),at(message)].filter(Boolean).join(" · ")||"MoMo";
+    rows.push({ref,date,v,balance:bal,detail,momo:true,bankPush,
+      error:date<b.start?T("Before books start","Avant le début des comptes"):""});
+  }
+  if(!rows.length||rows.length>1000)throw Error(T("Choose 1 to 1,000 MoMo transactions.","Choisissez de 1 à 1 000 opérations MoMo."));
+  const valid=()=>rows.every((x,i)=>!i||(x.date>=rows[i-1].date&&x.balance===rows[i-1].balance+x.v));
+  if(!valid()){
+    rows.reverse();
+    if(!valid())throw Error(T("MoMo balances do not follow the amounts. Check missing or reordered rows.","Les soldes MoMo ne concordent pas. Vérifiez les lignes manquantes ou déplacées."));
+  }
+  const start=rows[0].balance-rows[0].v,finish=rows.at(-1).balance;
+  const sum=sign=>rows.reduce((n,x)=>n+Math.max(0,sign*x.v),0);
+  const summary=["MoMo · "+rows.length+" "+T("transactions","opérations"),offsets+" "+T("ledger rows excluded","lignes de contrepartie exclues"),
+    T("Opening","Ouverture")+" "+rwf(start),T("In","Entrées")+" "+rwf(sum(1)),T("Out","Sorties")+" "+rwf(sum(-1)),
+    T("Closing","Clôture")+" "+rwf(finish)+" "+b.currency].join(" · ");
+  return {rows,summary};
+}
+function isMomoAccount(a){return a&&(a.code==="1010"||/momo|mobile money|mobile wallet|argent mobile/i.test(a.name))}
+
 function stmtIdentity(x){
+  if(x.momo)return "momo:"+x.ref;
   return JSON.stringify([x.date,x.v,ebmKey(x.ref)||ebmKey(x.detail)]);
 }
 function stmtReview(b,bank,rows){
@@ -7435,6 +7479,9 @@ function stmtReview(b,bank,rows){
     }
     seen.add(key);
     const matches=entries.filter(r=>r.v===x.v&&r.t.date<=x.date&&r.t.kind!=="opening");
+    if(old&&(x.momo&&(old.t.date>x.date||old.v!==x.v||links[old.key].date!==x.date))){
+      row.error=T("Check original MoMo transaction","Vérifiez l’opération MoMo d’origine");return row;
+    }
     const same=matches.filter(r=>r.t.date===x.date);
     if(!old&&x.ref&&matches.some(r=>ebmKey(r.t.ref)===ebmKey(x.ref)&&b.recon[r.key])){
       row.error=T("Reference already cleared","Référence déjà pointée");return row;
@@ -7451,6 +7498,17 @@ function stmtReview(b,bank,rows){
     }
     if(same.length===1&&!b.recon[same[0].key]&&!links[same[0].key])row.suggest=choices.findIndex(o=>o.r===same[0])+1;
     if(same.length)row.notice=T("Same date and amount. Check existing entries first.","Même date et montant. Vérifiez les écritures existantes.");
+    if(x.bankPush){
+      if(row.suggest&&choices[row.suggest-1].r.t.kind!=="transfer")row.suggest=0;
+      row.notice=T("Bank transfer. Confirm ownership before choosing a source.","Virement bancaire. Vérifiez le titulaire avant de choisir la source.");
+      if(!same.length&&x.v>0)for(const source of bankAccts(b)){
+        if(source.code!==bank&&source.code!=="1020"&&!isMomoAccount(source)){
+          const prior=bankLines(b,source.code).some(r=>r.v===-x.v&&r.t.date===x.date);
+          if(!prior)choices.push({source:source.code,label:T("Own transfer from ","Virement interne depuis ")+source.name});
+        }
+      }
+      return row;
+    }
     const incoming=x.v>0;
     const tokens=[x.ref,x.detail].flatMap(v=>v.toUpperCase().split(/[\s,;:]+/)).filter(Boolean);
     for(const o of docs[+incoming]){
@@ -7460,8 +7518,12 @@ function stmtReview(b,bank,rows){
     if(!same.length&&choices.filter(o=>o.exact).length===1){
       row.suggest=choices.findIndex(o=>o.exact)+1;
     }
+    if(x.momo&&!incoming){
+      for(const a of b.accounts)if(typeOf(a.cat)==="expense"&&a.cat!=="tax")
+        choices.push({expense:a.code,label:T("Expense · No VAT · ","Charge · Sans TVA · ")+a.code+" "+a.name});
+    }
     const fee=acctOf(b,"7010");
-    if(!incoming&&fee?.cat==="fin")choices.push({fee:true,label:T("Bank charge · No VAT","Frais bancaires · Sans TVA")+" · "+fee.name});
+    if(!incoming&&!x.momo&&fee?.cat==="fin")choices.push({fee:true,label:T("Bank charge · No VAT","Frais bancaires · Sans TVA")+" · "+fee.name});
     return row;
   });
 }
@@ -7477,8 +7539,10 @@ function stmtApply(b,bank,selected,clear){
           if(doc.date>x.date||txnTotals(doc,b).gross-paidAgainst(b,doc.id)<amt||
              doc.kind!==(x.v>0?"invoice":"bill"))throw Error(T("Check the outstanding amount.","Vérifiez le solde restant."));
           Object.assign(t,{kind:x.v>0?"receipt":"billpay",inv:doc.id,amount:amt,contact:doc.contact});
-        }else if(choice.fee&&x.v<0){
-          Object.assign(t,{kind:"moneyout",incl:false,lines:[{acct:"7010",desc:memo,amt,vat:"N"}]});
+        }else if(choice.source&&x.bankPush&&x.v>0&&choice.source!==bank){
+          Object.assign(t,{kind:"transfer",from:choice.source,to:bank,amount:amt});
+        }else if((choice.fee||choice.expense)&&x.v<0){
+          Object.assign(t,{kind:"moneyout",incl:false,lines:[{acct:choice.expense||"7010",desc:memo,amt,vat:"N"}]});
           if(vatCheckDoc(b,t))throw Error(T("Review the bank charge.","Vérifiez les frais bancaires."));
         }else throw Error(T("Choose an entry.","Choisissez une écriture."));
         b.txns.push(t);
@@ -7488,7 +7552,7 @@ function stmtApply(b,bank,selected,clear){
          p.reduce((s,i)=>s+i.v,0)!==0||p.filter(i=>i.code===bank).reduce((s,i)=>s+i.v,0)!==x.v)
         throw Error(T("Check duplicate selections and amounts.","Vérifiez les sélections en double et les montants."));
       used.add(k);
-      (b.statementLinks ||= {})[k]={date:x.date,ref,detail:memo,v:x.v};
+      (b.statementLinks ||= {})[k]={date:x.date,ref,detail:memo,v:x.v,...(x.momo?{momo:true}:{})};
       if(clear)b.recon[k]=true;
       txAudit(b,choice.r?"Bank match":"Bank import",choice.r?t:null,t,[bank,x.date,ref,memo].join(" · "));
     }
@@ -7505,7 +7569,7 @@ function bankImport(b,bank){
   const account=acctOf(b,bank),snapshot=JSON.stringify(b),stored=localStorage.getItem(BK_KEY);
   if(!account||b.needsSetup)return toast(T("Confirm company settings first.","Confirmez les paramètres de l’entreprise."));
   d.id="stmt-dialog";d.setAttribute("aria-labelledby","stmt-title");
-  d.innerHTML=`<div class="panel-head"><h3 id="stmt-title">${T("Bank statement","Relevé bancaire")} · ${esc(b.name)} · ${esc(account.name)} (${esc(b.currency)})</h3><button class="btn small" id="stmt-close">${T("Cancel","Annuler")}</button></div>
+  d.innerHTML=`<div class="panel-head"><h3 id="stmt-title">${isMomoAccount(account)?T("MoMo statement","Relevé MoMo"):T("Bank statement","Relevé bancaire")} · ${esc(b.name)} · ${esc(account.name)} (${esc(b.currency)})</h3><button class="btn small" id="stmt-close">${T("Cancel","Annuler")}</button></div>
     <p>${T("Check the account and currency. Use whole amounts. Credits are money in and debits are money out. A signed amount must be negative for money out.","Vérifiez le compte et la devise. Utilisez des montants entiers. Les crédits sont des entrées et les débits des sorties. Les sorties ont un montant signé négatif.")}</p>
     <div class="actions"><input type="file" id="stmt-file" aria-label="Excel / CSV" accept=".xlsx,.xls,.csv">
     <button class="btn small" id="stmt-template">${T("CSV template","Modèle CSV")}</button></div>
@@ -7544,6 +7608,10 @@ function bankImport(b,bank){
       function columns(){
         reset();index=q("#stmt-head").valueAsNumber-1;
         const h=data[index]||[],auto=stmtColumns(h);
+        if(momoColumns(h)){
+          q("#stmt-cols").textContent=T("MoMo detected · Signed amount, transaction ID and running balance","MoMo détecté · Montant signé, identifiant et solde");
+          return;
+        }
         if(auto[3]>=0&&auto[4]>=0)auto[5]=-1;
         const names=interfaceLang==="fr"?["Date","Libellé","Référence","Débit","Crédit","Montant signé","Solde","Devise","Sens D/C"]:["Date","Description","Reference","Debit","Credit","Signed amount","Balance","Currency","Dr/Cr"];
         q("#stmt-cols").innerHTML=names.map((n,j)=>`<label>${n}<br><select><option value="-1">—</option>${Array.from(h,(v,i)=>'<option value="'+i+'" '+(i===auto[j]?'selected':'')+'>'+(i+1)+' · '+esc(String(v??""))+'</option>').join("")}</select></label>`).join("");
@@ -7557,6 +7625,12 @@ function bankImport(b,bank){
       function preview(){
         reset();
         try{
+          const momo=momoColumns(data[index]||[]);
+          if(momo){
+            const result=momoRead(data.slice(index+1),momo,b,bank,date1904,q("#stmt-order").selectedIndex===1);
+            display(stmtReview(b,bank,result.rows),result.summary);
+            return;
+          }
           const cols=[...map.querySelectorAll("#stmt-cols select")].map(s=>+s.value);
           if(!data[index]||cols.length!==9)throw Error(T("Check header row.","Vérifiez les titres."));
           const units=cols.slice(3,7).map(n=>tbNorm(data[index][n]).match(/\b(rwf|frw|usd|eur|gbp)\b/)?.[0]).filter(Boolean);
@@ -7571,11 +7645,12 @@ function bankImport(b,bank){
       q("#stmt-review").onclick=preview;sheet();
     }catch(err){if(job===seq)msg.textContent=err.message}
   };
-  function display(items){
+  function display(items,summary=""){
     const latest=items.filter(i=>i.x.date&&!i.x.error).sort((a,b)=>b.x.date.localeCompare(a.x.date));
-    const last=latest[0]?.x,closing=last&&latest[1]?.x.date!==last.date&&Number.isSafeInteger(last.balance)?last.balance:"";
+    const last=summary?items.at(-1).x:latest[0]?.x,closing=last&&(summary||latest[1]?.x.date!==last.date)&&Number.isSafeInteger(last.balance)?last.balance:"";
     const hasSuggestions=items.some(i=>i.suggest);
-    view.innerHTML=`<p>${T("Review each match. Choose an open invoice for a receipt or a bill for a payment. Skip transfers, split payments and unclear lines until recorded. No funds are moved.","Vérifiez chaque correspondance. Sélectionnez une facture client à encaisser ou fournisseur à régler. Ignorez les virements, paiements groupés et lignes incertaines jusqu’à leur saisie. Aucun fonds ne sera transféré.")}</p>
+    const intro=summary?T("Check each payment against a bill before recording a separate expense. Choose an internal transfer only for money from your own bank. No funds are moved.","Vérifiez chaque paiement avec les factures avant de saisir une charge distincte. Choisissez un virement interne uniquement pour votre propre banque. Aucun fonds ne sera transféré."):T("Review each match. Choose an open invoice for a receipt or a bill for a payment. Skip transfers, split payments and unclear lines until recorded. No funds are moved.","Vérifiez chaque correspondance. Sélectionnez une facture client à encaisser ou fournisseur à régler. Ignorez les virements, paiements groupés et lignes incertaines jusqu’à leur saisie. Aucun fonds ne sera transféré.");
+    view.innerHTML=`<strong>${esc(summary)}</strong><p>${intro}</p>
       <div class="table-box" style="max-height:40vh;overflow:auto"><table class="st"><thead><tr><th>Date</th><th>${T("Details","Libellé")}</th><th>${T("In","Entrée")}</th><th>${T("Out","Sortie")}</th><th>${T("Action","Action")}</th></tr></thead><tbody>
       ${items.map(({x,error,notice,choices,suggest},i)=>`<tr><td>${esc(x.date||x.raw)}</td><td>${esc(x.detail)}<br>${esc(x.ref)}</td><td>${x.v>0?rwf(x.v):""}</td><td>${x.v<0?rwf(-x.v):""}</td>
       <td>${error||(!choices.length?T("No match · review manually","Aucune correspondance · à vérifier"):`<select aria-label="Action ${i+1}" data-row="${i}"><option value="">${T("Skip","Ignorer")}</option>${choices.map((o,j)=>'<option value="'+j+'">'+(suggest===j+1?'★ ':'')+esc(o.label)+'</option>').join("")}</select>${notice?"<br>"+notice:""}`)}</td></tr>`).join("")}
@@ -7621,7 +7696,7 @@ function bkBankView(b) {
   if (!banks.some(a => a.code === bkBank)) bkBank = banks[0].code;
   const bal = tbAt(b, todayISO()), a = acctOf(b, bkBank), rows = bankLines(b, bkBank);
   let h = `<div class="kpis">` + banks.map(x => `<button type="button" class="kpi kpi-btn ${x.code === bkBank ? "sel" : ""}" data-act="pick-bank" data-code="${x.code}" aria-pressed="${x.code === bkBank}"><span class="eyebrow">${esc(x.name)}</span><span class="v">${rwf(bal[x.code])}<small>${esc(b.currency)}</small></span><span class="d flat">Balance today</span></button>`).join("") + `</div>`;
-  h += `<div class="panel"><div class="panel-head"><h3>${esc(a.name)}</h3><div class="actions"><button class="btn small" type="button" data-act="stmt-import">${plain("Import bank statement","Importer un relevé bancaire")}</button><button class="btn small primary" type="button" data-act="new" data-kind="moneyin">Money in</button><button class="btn small" type="button" data-act="new" data-kind="moneyout">Money out</button><button class="btn small" type="button" data-act="new" data-kind="transfer">Transfer</button></div></div>`;
+  h += `<div class="panel"><div class="panel-head"><h3>${esc(a.name)}</h3><div class="actions"><button class="btn small" type="button" data-act="stmt-import">${isMomoAccount(a)?plain("Import MoMo statement","Importer un relevé MoMo"):plain("Import bank statement","Importer un relevé bancaire")}</button><button class="btn small primary" type="button" data-act="new" data-kind="moneyin">Money in</button><button class="btn small" type="button" data-act="new" data-kind="moneyout">Money out</button><button class="btn small" type="button" data-act="new" data-kind="transfer">Transfer</button></div></div>`;
   const shown = rows.slice().reverse().slice(0, 120);
   h += `<div class="table-box"><table class="st"><thead><tr><th>Date</th><th>Entry</th><th class="n">In</th><th class="n">Out</th><th class="n">Balance</th><th class="chk">On statement</th><th></th></tr></thead><tbody>${shown.map(r => `<tr><td>${niceISO(r.t.date)}</td><td class="lbl"><strong>${KIND_LABEL[r.t.kind]}</strong> <span class="muted">${esc(txnDesc(r.t, b))}</span></td><td class="n">${r.v > 0 ? rwf(r.v) : ""}</td><td class="n">${r.v < 0 ? rwf(-r.v) : ""}</td><td class="n ${r.bal < 0 ? "adv" : ""}">${rwf(r.bal)}</td><td class="chk"><input type="checkbox" data-recon="${r.key}" ${b.recon[r.key] ? "checked" : ""} aria-label="On the bank statement"></td><td><div class="row-actions"><button class="btn tiny" type="button" data-act="edit" data-id="${r.t.id}">Edit</button></div></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No entries for this account yet.</td></tr>`}</tbody></table></div>${rows.length > 120 ? `<p class="help" style="margin-top:8px">Showing the latest 120 of ${rows.length} entries.</p>` : ""}</div>`;
   const sdt = bkReconDate || todayISO(), upto = rows.filter(r => r.t.date <= sdt), bookBal = upto.length ? upto[upto.length - 1].bal : 0;
