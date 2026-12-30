@@ -805,6 +805,8 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #v-dialog{box-sizing:border-box;width:min(650px,96vw);max-height:90dvh;overflow:auto;color:var(--ink);background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px);box-shadow:0 22px 90px #10202d38;margin:auto;font:inherit}
 #ebm-dialog{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#ebm-dialog select{max-width:220px}#ebm-dialog td{vertical-align:top}#ebm-dialog th{position:sticky;top:0;background:white}#ebm-dialog input[type=checkbox]{width:auto}#ebm-dialog::backdrop,#v-dialog::backdrop{background:#12233370}
 #stmt-dialog{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#stmt-dialog select{max-width:min(360px,70vw)}#stmt-dialog td{vertical-align:top}#stmt-dialog th{position:sticky;top:0;background:white}#stmt-dialog input[type=checkbox]{width:auto}#stmt-dialog::backdrop{background:#12233370}
+#vat-batch{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#vat-batch select{max-width:min(360px,70vw)}#vat-batch td{vertical-align:top}#vat-batch th{position:sticky;top:0;background:white}#vat-batch input[type=checkbox]{width:auto}#vat-batch::backdrop{background:#12233370}
+#vat-batch [hidden],#ebm-dialog .vat-part[hidden]{display:none!important}#vat-batch input,#vat-batch select,#ebm-dialog .vat-rate{padding:6px;border:1px solid #a7b3bd;border-radius:4px;color:inherit;background:white}#vat-batch td.lbl{min-width:190px;white-space:normal}#vat-batch input[type=checkbox]{width:17px;height:17px}#vat-batch .actions{flex-wrap:wrap;gap:12px}
 .v-head,.v-tabs,.v-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .v-head small{letter-spacing:1.6px;font-size:10px;font-weight:700;color:var(--muted)}
 #v-dialog h2{font:600 27px Georgia,serif;margin:6px 0}
@@ -7302,10 +7304,10 @@ function ebmImport(b,kind){
     }catch(err){msg.textContent=err.message;return}
     const money=c=>Number.isFinite(c)?(c/100).toLocaleString(interfaceLang==="fr"?"fr-FR":"en-US",{maximumFractionDigits:2}):"–";
     const label=T("Account","Compte"),ready=rows.filter(a=>!a.error);
-    view.innerHTML=`<p class="help">${T("Imported as unpaid. Record actual payments separately. Books rounds each receipt to whole RWF.","Importation comme impayés. Enregistrez les paiements séparément. Chaque reçu est arrondi au franc.")} ${sale?"":b.vatReg?T("Input VAT stays pending review. For mixed receipts, enter the taxable net from the invoice and classify the rest.","La TVA en amont reste en attente. Pour les reçus mixtes, saisissez la base imposable de la facture et classez le solde."):T("VAT is included in the cost.","La TVA est incluse dans le coût.")}</p>
+    view.innerHTML=`<p class="help">${T("Imported as unpaid. Record actual payments separately. Books rounds each receipt to whole RWF.","Importation comme impayés. Enregistrez les paiements séparément. Chaque reçu est arrondi au franc.")} ${sale?"":b.vatReg?T("Choose one recovery rate for selected purchases or review them later in VAT. For mixed receipts, enter the taxable net from the invoice and classify the rest.","Choisissez un taux commun ou vérifiez ces achats plus tard dans TVA. Pour les reçus mixtes, saisissez la base imposable de la facture et classez le solde."):T("VAT is included in the cost.","La TVA est incluse dans le coût.")}</p>
     <div class="actions"><label>${T("Default account","Compte par défaut")} <select id="ebm-account">${opts}</select></label>
     <label>${T("Days until due","Délai en jours")} <input id="ebm-days" type="number" min="0" max="3650" value="30" style="width:80px"></label>
-    <label><input type="checkbox" id="ebm-all"> ${T("Select standard rows","Sélectionner les lignes standard")}</label></div>
+    ${!sale&&b.vatReg?vatChoice(true):""}<label><input type="checkbox" id="ebm-all"> ${T("Select standard rows","Sélectionner les lignes standard")}</label></div>
     <div class="table-box" style="max-height:43vh;overflow:auto;margin:12px 0"><table class="st"><thead><tr><th>#</th><th>${T("Receipt","Reçu")}</th><th>${sale?T("Customer","Client"):T("Supplier","Fournisseur")}</th><th>Net</th><th>${T("VAT","TVA")}</th><th>${label}</th></tr></thead><tbody>
     ${rows.map(a=>`<tr><td>${a.error?"":'<input type="checkbox" aria-label="'+a.row+'">'}${a.row}</td><td>${esc(a.ref)}<br>${esc(a.date)}</td><td>${esc(a.contact)}<br>${esc(a.tin)} ${esc(a.desc)}</td><td>${money(a.net)}</td><td>${money(a.vat)}</td><td>${a.error||`
     ${a.similar?'<strong>'+T("Check same date and total","Vérifiez la date et le total identiques")+'</strong><br>':""}
@@ -7319,7 +7321,8 @@ function ebmImport(b,kind){
     all.disabled=!standard.length;
     function review(){
       const docs=[],days=q("#ebm-days").valueAsNumber;
-      let count=0,total=0;
+      const rate=!sale&&b.vatReg?vatChoiceRate(view):null;
+      let count=0,total=0,claim=0,cost=0;
       rows.forEach((a,i)=>{
         if(a.error)return;
         const tr=trs[i],warn=tr.querySelector("span.warn");
@@ -7328,12 +7331,18 @@ function ebmImport(b,kind){
         count++;total+=a.gross;
         const [account,rest]=tr.querySelectorAll("select"),acct=account.value||q("#ebm-account").value;
         const t=Number.isInteger(days)&&days>=0&&days<=3650&&ebmDocument(b,kind,a,acct,days,rest?.value,ebmCents(tr.querySelector("[inputmode]")?.value?.replace(",",".")));
-        if(t)docs.push(t);else warn.textContent=T(" Check account, VAT and terms"," Vérifiez le compte, la TVA et le délai");
+        if(t&&Number.isFinite(rate))for(const l of t.lines)if(l.vat==="S"){
+          l.recovery=rate===100?"full":rate===0?"none":"partial";l.percent=rate;
+          const parts=vatParts(t,l,lineSplit(l,t.incl,b));claim+=parts.claim;cost+=parts.cost;
+        }
+        if(t&&!vatCheckDoc(b,t))docs.push(t);else warn.textContent=T(" Check account, VAT and terms"," Vérifiez le compte, la TVA et le délai");
       });
       all.checked=!!standard.length&&standard.every(c=>c.checked);
       all.indeterminate=!all.checked&&standard.some(c=>c.checked);
-      btn.disabled=!count||docs.length!==count;
+      btn.disabled=!count||docs.length!==count||Number.isNaN(rate);
       q("[role=status]").textContent=count+"/"+rows.length+" "+T("selected","sélectionnés")+" · RWF "+rwf(total)+" · "+(rows.length-ready.length)+" "+T("blocked","bloqués");
+      if(Number.isNaN(rate))q("[role=status]").textContent+=T(" · Enter a percentage above 0 and below 100."," · Saisissez un taux supérieur à 0 et inférieur à 100.");
+      else if(Number.isFinite(rate))q("[role=status]").textContent+=T(" · Recoverable "," · Récupérable ")+rwf(claim)+T(" · Cost "," · Coût ")+rwf(cost);
       return docs;
     }
     view.oninput=e=>{if(e.target===all)standard.forEach(c=>c.checked=all.checked);review()};
@@ -7803,6 +7812,121 @@ function bkVatPeriod(kind) {
   else { f = new Date(t.getFullYear(), 0, 1); e = t; }
   return { from: isoOf(f), to: isoOf(e) };
 }
+function vatPendingRows(b,p){
+  const done=new Set(b.txns.filter(t=>t.vatRelease).map(t=>t.vatRelease.source+"|"+t.vatRelease.index));
+  const rows=[];
+  for(const t of b.txns)if(t.splitVAT&&vatBuy(t.kind)&&t.date<=p.to)t.lines.forEach((l,i)=>{
+    if(l.vat!=="S"||l.recovery!=="pending"||done.has(t.id+"|"+i))return;
+    const amount=lineSplit(l,t.incl,b).vat;
+    if(amount>0)rows.push({t,l,i,amount});
+  });
+  return rows;
+}
+function vatChoice(importing){
+  const T=plain;
+  return `<label>${T("VAT recovery","Récupération de TVA")} <select class="vat-mode">
+    <option value="">${importing?T("Review later","À vérifier plus tard"):T("Choose…","Choisir…")}</option>
+    <option value="full">${T("Full (100%)","Totale (100 %)")}</option>
+    <option value="partial">${T("Partial","Partielle")}</option>
+    <option value="none">${T("None (0%)","Aucune (0 %)")}</option>
+  </select></label>
+  <label hidden class="vat-part">${T("Recoverable %","% récupérable")} <input class="vat-rate" type="number" step="any" min="0" max="100" style="width:90px" placeholder="60"></label>`;
+}
+function vatChoiceRate(root){
+  const mode=root.querySelector(".vat-mode").value;
+  root.querySelector(".vat-part").hidden=mode!=="partial";
+  const pct=root.querySelector(".vat-rate").valueAsNumber;
+  return mode==="full"?100:mode==="none"?0:!mode?null:pct>0&&pct<100?pct:NaN;
+}
+function vatBatch(b,p){
+  const T=plain,rows=vatPendingRows(b,p),d=document.createElement("dialog"),q=s=>d.querySelector(s);
+  const snapshot=JSON.stringify(b),stored=localStorage.getItem(BK_KEY);
+  const min=b.txns.filter(t=>t.vatClose).reduce((v,t)=>t.date>=v?addDays(t.date,1):v,p.from<b.start?b.start:p.from);
+  const max=p.to<todayISO()?p.to:todayISO();
+  if(min>max)return toast(T("Select an open VAT period.","Choisissez une période de TVA ouverte."));
+  d.id="vat-batch";d.setAttribute("aria-labelledby","vb-heading");
+  d.innerHTML=`<div class="panel-head"><h3 id="vb-heading">${T("Review input VAT","Vérifier la TVA en amont")} · ${esc(b.name)}</h3><button class="btn small" id="vb-close">${T("Cancel","Annuler")}</button></div>
+    <p>${T("Select purchases with the same treatment. Choose how much of the VAT to recover. You can change individual percentages below. Unselected lines stay pending.","Sélectionnez les achats ayant le même traitement. Choisissez la part de TVA récupérable et ajustez chaque ligne si nécessaire. Les autres lignes restent en attente.")}</p>
+    <div id="vb-tools" class="actions">
+      <label>${T("Supplier or receipt","Fournisseur ou reçu")} <input type="search" id="vb-find"></label>
+      <label><input type="checkbox" id="vb-all"> ${T("Select visible","Sélectionner les lignes visibles")}</label>
+      ${vatChoice(false)}
+      <label>${T("Decision date","Date de décision")} <input type="date" id="vb-date" min="${min}" max="${max}" value="${max}"></label>
+    </div>
+    <p class="help">${T("Verify the evidence on each line. Any unrecovered VAT goes to the original account shown below.","Vérifiez les justificatifs. La TVA non récupérée est imputée au compte d’origine indiqué ci-dessous.")}</p>
+    <div class="table-box" style="max-height:44vh;overflow:auto"><table class="st"><thead><tr><th></th><th>${T("Supplier / Account","Fournisseur / Compte")}</th><th>${T("Evidence reference","Référence du justificatif")}</th><th class="n">${T("VAT","TVA")}</th><th>${T("Recover %","Récupérer %")}</th><th class="n">${T("Recoverable","Récupérable")}</th><th class="n">${T("Cost","Coût")}</th></tr></thead><tbody>
+    ${rows.map(({t,l,i,amount},k)=>`<tr>
+      <td><input type="checkbox" aria-label="${esc(t.ref||t.contact||t.date)} · ${k+1}"></td>
+      <td class="lbl"><strong>${esc(t.contact||t.ref||"")}</strong><br>${esc([t.date,t.ref!==t.ebm?t.ref:"",acctName(b,l.acct),l.desc].filter(Boolean).join(" · "))}</td>
+      <td><input type="text" aria-label="${T("Evidence","Justificatif")} ${k+1}" value="${esc(t.ebm||"")}" style="width:185px"></td>
+      <td class="n">${rwf(amount)}</td><td><input aria-label="% ${k+1}" type="number" min="0" max="100" step="any" style="width:78px" disabled></td>
+      <td class="n">–</td><td class="n">–</td></tr>`).join("")}</tbody></table></div>
+    <p role="alert" style="color:var(--accent)"></p>
+    <div class="actions"><strong role="status"></strong><button id="vb-back" hidden class="btn small">${T("Back","Retour")}</button><button class="btn primary" id="vb-post"></button></div>`;
+  document.body.append(d);d.onclose=()=>d.remove();q("#vb-close").onclick=()=>d.close();
+  const all=q("#vb-all"),btn=q("#vb-post"),back=q("#vb-back"),msg=q("[role=alert]"),trs=[...d.querySelectorAll("tbody tr")];
+  const controls=trs.map(tr=>[...tr.querySelectorAll("input")]);
+  let reviewing=false,confirmed="";
+  function update(target){
+    const filter=ebmKey(q("#vb-find").value),rate=vatChoiceRate(d),date=q("#vb-date").value;
+    const choices=[],visible=[];
+    let eligible=0,cost=0,invalid=false;
+    trs.forEach((tr,k)=>{
+      const [box,proof,pct]=controls[k],{t,l,amount,i}=rows[k];
+      const show=ebmKey([t.contact,t.ref,t.ebm,l.desc].join(" ")).includes(filter);
+      tr.hidden=reviewing?!box.checked:!show;
+      if(show)visible.push(box);
+      if(target===all&&show)box.checked=all.checked;
+      if(target===box||target===all&&show)pct.value="";
+      box.disabled=proof.disabled=reviewing;
+      pct.disabled=reviewing||!box.checked;
+      pct.placeholder=box.checked&&Number.isFinite(rate)?String(rate):"–";
+      const n=pct.value===""?rate:pct.valueAsNumber;
+      const ok=box.checked&&Number.isFinite(n)&&n>=0&&n<=100&&!pct.validity.badInput;
+      const claim=ok?bookRound(b,amount*n/100):0,rest=bookRound(b,amount-claim);
+      tr.cells[5].textContent=ok?rwf(claim):"–";tr.cells[6].textContent=ok?rwf(rest):"–";
+      const bad=box.checked&&(!ok||!proof.value.trim()||date<t.date);
+      tr.style.background=bad?"#fff4d8":"";
+      if(!box.checked)return;
+      invalid=invalid||bad;eligible+=claim;cost+=rest;
+      choices.push({source:t.id,index:i,ref:proof.value.trim(),pct:n,claim,rest,amount,acct:l.acct});
+    });
+    all.disabled=!visible.length;all.checked=!!visible.length&&visible.every(c=>c.checked);
+    all.indeterminate=!all.checked&&visible.some(c=>c.checked);
+    const count=choices.length;
+    msg.textContent=!date||date<min||date>max?T("Choose a date in the open period.","Choisissez une date dans la période ouverte."):
+      invalid?T("Check highlighted rows. Enter a reference, a percentage from 0 to 100 and a decision date on or after purchase.","Vérifiez les lignes en surbrillance. Indiquez une référence, un taux de 0 à 100 et une date à partir de l’achat."):"";
+    q("[role=status]").textContent=(reviewing?date+" · ":"")+count+"/"+rows.length+T(" selected"," sélectionnées")+" · "+b.currency+" · "+T("Recoverable ","Récupérable ")+rwf(eligible)+" · "+T("Cost ","Coût ")+rwf(cost);
+    q("#vb-tools").hidden=reviewing;back.hidden=!reviewing;
+    btn.disabled=!count||!!msg.textContent;
+    btn.textContent=reviewing?T("Confirm and post","Confirmer et comptabiliser")+" ("+count+")":T("Review selected","Vérifier la sélection");
+    return {date,choices};
+  }
+  d.oninput=e=>update(e.target);
+  back.onclick=()=>{reviewing=false;update()};
+  btn.onclick=()=>{
+    const data=update();if(btn.disabled)return;
+    const key=JSON.stringify(data);
+    if(!reviewing||confirmed!==key){confirmed=key;reviewing=true;update();q(".table-box").scrollTop=0;return}
+    if(book()!==b||JSON.stringify(b)!==snapshot||vaultStale||localStorage.getItem(BK_KEY)!==stored){
+      msg.textContent=T("Books changed. Reopen the review.","Les comptes ont changé. Rouvrez la vérification.");return;
+    }
+    const journals=data.choices.map(({source,index,ref,pct,claim,rest,amount,acct})=>({
+      id:uid(),kind:"journal",date:data.date,ref,memo:"Input VAT · "+pct+"%",
+      vatRelease:{source,index,amount:claim,cost:rest,percent:pct},
+      lines:[{acct:roleCode(b,"vatIn"),dr:claim,cr:0},{acct,dr:rest,cr:0},{acct:roleCode(b,"vatPending"),dr:0,cr:amount}].filter(x=>x.dr||x.cr)
+    }));
+    if(journals.some(t=>t.lines.some(l=>!acctOf(b,l.acct))||bookRound(b,postings(t,b).reduce((s,p)=>s+p.v,0))!==0)){
+      msg.textContent=T("Check the VAT accounts.","Vérifiez les comptes de TVA.");return;
+    }
+    for(const t of journals){txAudit(b,"VAT journal",null,t);b.txns.push(t)}
+    b.txns.sort(byDate);b.changedAt=nowISO();
+    if(!bkWrite()){BK.books[BK.books.indexOf(b)]=JSON.parse(snapshot);d.close();renderBooks();return}
+    d.close();renderBooks();toast(journals.length+T(" VAT decisions saved."," décisions de TVA enregistrées."));
+  };
+  update();d.showModal();
+}
+
 function vatReviewPanel(b,p,v,r) {
   const amount=(label,value)=>'<tr><td class="lbl">'+esc(label)+'</td><td class="n">'+rwf(value)+'</td></tr>';
   const action=(code,label)=>'<button type="button" class="btn small" data-act="'+code+'">'+esc(label)+'</button>';
@@ -7820,12 +7944,8 @@ function vatReviewPanel(b,p,v,r) {
   const review=v.rows.filter(x=>!x.sale && x.s.vat && !x.t.ebm);
   if(review.length) html+='<details class="sched"><summary>Missing purchase references ('+review.length+')</summary>'+review.map(x=>'<p>'+esc(niceISO(x.t.date)+" · "+(x.t.contact||"")+" · "+(x.t.ref||"")+" · "+vatModes[x.mode])+'</p>').join("")+'</details>';
   if(v.releases.length) html+='<details class="sched"><summary>Pending VAT decisions</summary>'+v.releases.map(x=>'<p>'+esc(niceISO(x.date)+" · "+x.ref+" · eligible "+rwf(x.vatRelease.amount)+" · cost "+rwf(x.vatRelease.cost||0))+'</p>').join("")+'</details>';
-  const pending=[];
-  for (const t of b.txns) if (t.splitVAT && vatBuy(t.kind) && t.date<=p.to) t.lines.forEach((l,i)=>{
-    if (l.vat!=="S" || l.recovery!=="pending" || b.txns.some(x=>x.vatRelease?.source===t.id && x.vatRelease.index===i)) return;
-    pending.push('<p>'+esc(niceISO(t.date)+" · "+(t.contact||"")+" · "+(t.ref||"")+" · "+(l.desc||"")+" · "+rwf(lineSplit(l,t.incl,b).vat))+' <button type="button" class="btn tiny" data-act="vat-release" data-id="'+esc(t.id)+'" data-i="'+i+'">Resolve input VAT</button></p>');
-  });
-  if(pending.length) html+='<details class="sched"><summary>Unresolved pending purchases ('+pending.length+')</summary><p class="help">Enter a reference and decision date in the open period. Use 100% for full recovery or 0% for a denied claim. Any remainder goes to the original cost account. Review stock or asset adjustments before posting.</p><div class="fgrid"><label>Evidence reference<input id="vat-proof"></label><label>Eligible %<input id="vat-release-pct" type="number" min="0" max="100" value="100"></label><label>Decision date<input type="date" id="vat-claim-date" value="'+(p.to<todayISO()?p.to:todayISO())+'"></label></div>'+pending.join("")+'</details>';
+  const pending=vatPendingRows(b,p);
+  if(pending.length) html+=`<div class="actions" style="margin:16px 0"><strong>${plain("Pending input VAT","TVA en amont en attente")} · ${pending.length} · ${rwf(pending.reduce((n,x)=>n+x.amount,0))} ${esc(b.currency)}</strong><button type="button" class="btn primary small" data-act="vat-batch">${plain("Review input VAT","Vérifier la TVA en amont")}</button></div>`;
   return html;
 }
 function vatAction(b,a,act) {
@@ -7843,17 +7963,7 @@ function vatAction(b,a,act) {
     if (!a.dataset.armed) {a.dataset.armed="1"; a.textContent="Post journal and lock through "+niceISO(p.to);return;}
     return vatSaveJournal(b,{id:uid(),date:p.to,kind:"journal",ref:"VAT "+p.from+" to "+p.to,memo:"VAT return confirmed in Books",vatClose:{from:p.from,credit:r.credit,net:r.net},lines:r.lines});
   }
-  if(act==="vat-release"){
-    const t=b.txns.find(x=>x.id===a.dataset.id), i=Number(a.dataset.i), l=t?.lines?.[i], date=$("vat-claim-date").value, proof=$("vat-proof").value.trim();
-    if(!l || l.recovery!=="pending" || b.txns.some(x=>x.vatRelease?.source===t.id && x.vatRelease.index===i)) return;
-    if(!proof || !isISO(date) || date<t.date || date<p.from || date>p.to || date>todayISO() || b.txns.some(x=>x.vatClose && date<=x.date)) return toast("Enter evidence and a valid date in an open VAT period.");
-    const n=lineSplit(l,t.incl,b).vat, raw=$("vat-release-pct").value, pct=Number(raw);
-    if(!raw || !(pct>=0 && pct<=100)) return toast("Enter an eligible percentage from 0 to 100.");
-    const claim=Math.round(n*pct/100), key=JSON.stringify([date,proof,pct]);
-    if(a.dataset.review!==key){a.dataset.armed=""; a.dataset.review=key;}
-    if(!a.dataset.armed){a.dataset.armed="1";a.textContent="Post eligible "+rwf(claim)+" and cost "+rwf(n-claim);return;}
-    vatSaveJournal(b,{id:uid(),kind:"journal",date,ref:proof,memo:"Verified input VAT "+(t.ref||t.contact||""),vatRelease:{source:t.id,index:i,amount:claim,cost:n-claim},lines:[{acct:roleCode(b,"vatIn"),dr:claim,cr:0},{acct:l.acct,dr:n-claim,cr:0},{acct:roleCode(b,"vatPending"),dr:0,cr:n}].filter(x=>x.dr||x.cr)});
-  }
+  if(act==="vat-batch")return vatBatch(b,p);
 }
 function bkVatView(b) {
   if (!b.vatReg) return `<div class="panel"><h3>VAT</h3><p class="help" style="margin-top:8px">This company is set as not registered for VAT, so no VAT is added to entries. Turn VAT on in Setup if it registers.</p><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="bk-tab" data-bk="setup">Open Setup</button></div></div>`;
@@ -11562,7 +11672,7 @@ function frWalk(){
  const fr=interfaceLang==="fr",id=++frPass,ctx=frEpoch,protect=fr?frProtected():null;
  const walk=document.createTreeWalker(document.body,4),list=new Map();
  function item(n,key,v,mem){
-  if((key?n:n.parentElement)?.closest("#ebm-dialog,#stmt-dialog"))return;
+  if((key?n:n.parentElement)?.closest("#ebm-dialog,#stmt-dialog,#vat-batch"))return;
   if(!v)return;
   const last=mem.get(n);
   const raw=last?.to===v?last.from:v;
