@@ -806,6 +806,36 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #ebm-dialog{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#ebm-dialog select{max-width:220px}#ebm-dialog td{vertical-align:top}#ebm-dialog th{position:sticky;top:0;background:white}#ebm-dialog input[type=checkbox]{width:auto}#ebm-dialog::backdrop,#v-dialog::backdrop{background:#12233370}
 #stmt-dialog{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#stmt-dialog select{max-width:min(360px,70vw)}#stmt-dialog td{vertical-align:top}#stmt-dialog th{position:sticky;top:0;background:white}#stmt-dialog input[type=checkbox]{width:auto}#stmt-dialog::backdrop{background:#12233370}
 #vat-batch{width:min(1180px,96vw);max-height:94dvh;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:20px}#vat-batch select{max-width:min(360px,70vw)}#vat-batch td{vertical-align:top}#vat-batch th{position:sticky;top:0;background:white}#vat-batch input[type=checkbox]{width:auto}#vat-batch::backdrop{background:#12233370}
+#path-open{display:inline-flex;gap:9px;align-items:center;min-height:34px;padding:6px 13px;border:1px solid #ffffff55;border-radius:5px;background:#ffffff0d;color:white;font:inherit;font-size:14px;cursor:pointer}
+#path-open:hover{background:#ffffff24}
+#path-bar{font-size:13px;color:var(--muted);margin:10px 0}
+.path-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px}
+.path-line button{color:inherit;background:none;border:none;cursor:pointer;font:inherit;padding:4px 0}
+.path-line button:hover{text-decoration:underline}
+.path-line strong{color:var(--ink);font-weight:600}
+#path-toggle{margin-left:auto;color:var(--accent);font-weight:600}
+#path-toggle[aria-expanded=true]{text-decoration:underline}
+#path-advice,#path-notice{padding:12px 16px;background:var(--surface);border-left:3px solid var(--brand);margin:8px 0;font-size:14px;line-height:1.5;color:var(--ink)}
+#path-advice p{margin:0 0 6px}
+#path-advice .actions{gap:6px 18px}
+#task-directory{box-sizing:border-box;width:min(760px,96vw);padding:20px 22px 10px;max-height:92dvh;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--surface)}
+#task-directory::backdrop{background:#15293388}
+#task-directory[open]{display:flex;flex-direction:column}
+#task-directory h2{font:600 24px var(--font-display);margin:0}
+#task-directory .panel-head{gap:8px;margin-bottom:14px}
+#path-query,#path-filter{font:inherit;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px;border-radius:5px}
+#path-query{flex:1 1 280px}
+#path-filter{flex:1 1 170px}
+#path-results{overflow:auto;overscroll-behavior:contain;min-height:0;max-height:60dvh;padding:0 5px}
+#path-results h3{font:600 13px var(--font-body);letter-spacing:.04em;color:var(--accent);margin:17px 0 3px}
+#path-results button{display:flex;align-items:center;justify-content:space-between;gap:18px;text-align:left;font:inherit;color:inherit;width:100%;padding:11px 6px;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer}
+#path-results button:hover,#path-results button:focus-visible{background:#c8542e0c}
+#path-results small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:3px}
+#path-results b{color:var(--accent)}
+#path-count{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.band{position:static}.band-top-in{gap:6px}.band-top-in .ctx{width:100%;justify-content:space-between}.band-nav .tabs,#space-nav,.bk-nav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain}.band-nav .tabs>*{flex-shrink:0}#task-directory{padding:14px}#path-toggle{margin-left:0}}
+@media print{#path-bar,#path-notice,#path-open,#task-directory{display:none!important}}
+
 #vat-batch [hidden],#ebm-dialog .vat-art20[hidden],#bk-modal [data-art20][hidden],#ebm-dialog .vat-part[hidden]{display:none!important}#vat-batch input,#vat-batch select,#ebm-dialog .vat-rate{padding:6px;border:1px solid #a7b3bd;border-radius:4px;color:inherit;background:white}#vat-batch td.lbl{min-width:190px;white-space:normal}#vat-batch input[type=checkbox]{width:17px;height:17px}#vat-batch .actions{flex-wrap:wrap;gap:12px}
 .v-head,.v-tabs,.v-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .v-head small{letter-spacing:1.6px;font-size:10px;font-weight:700;color:var(--muted)}
@@ -852,6 +882,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
   <div class="band-top gutter">
     <div class="wrap band-top-in">
       <button class="brand-mark" type="button" data-goto="home" aria-label="Acivaz home"><svg class="bm-icon" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" fill="#C8542E"/><path d="M16 7.5 24.5 16 16 24.5 7.5 16Z" fill="none" stroke="#F2F3F5" stroke-width="2.2"/><path d="M16 12 20 16 16 20 12 16Z" fill="#F2F3F5"/></svg>Acivaz</button>
+      <button type="button" id="path-open" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><span id="path-open-label">Find a task</span></button>
       <div class="ctx">
         <div class="tab-group ctx-group">
           <button class="ctx-btn tab-parent" type="button" id="grp-period" aria-haspopup="true" aria-expanded="false" aria-controls="menu-period" title="Switch client or reporting period"><span class="ctx-text"><span class="ctx-client" id="brand-co"></span><span class="ctx-period" id="period-tab">Period</span></span><span class="tab-cur" hidden></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
@@ -912,6 +943,13 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
     <div class="notice bad" id="save-warn" role="alert" hidden><span><strong>Your latest changes are not saved.</strong> <span data-save-msg></span> They may be lost when this page closes. Download a backup and check its contents. Unsaved changes may be missing.</span><button class="btn small primary" type="button" data-ws="backup">Open Backup & recovery</button></div>
 
     <div class="notice warn" role="status" id="st-alert" hidden></div>
+    <div id="path-bar" hidden></div>
+    <div id="path-notice" role="status" hidden></div>
+    <dialog id="task-directory" aria-labelledby="path-title">
+      <div class="panel-head"><h2 id="path-title"></h2><span id="path-count" role="status"></span><button type="button" class="btn small" id="path-cancel"></button></div>
+      <div class="actions"><input type="search" id="path-query" autocomplete="off"><select id="path-filter"></select></div>
+      <div id="path-results"></div>
+    </dialog>
     <!-- WELCOME -->
     <section class="view home" id="view-home" hidden>
       <div class="hub-head"><div class="eyebrow">Acivaz · Financial workspace</div>
@@ -1667,6 +1705,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
             <p>Until everything is entered, the difference sits in an account called <strong>Opening balance equity</strong>. When it reaches zero, the check in Setup turns to <strong>Complete</strong>. If it doesn't, compare your entries with last year's balance sheet.</p>
 
             <h3 id="m-books-sales">Sales and customers</h3>
+            <div class="path-help" id="path-sales"></div>
             <p>To record a sale on credit:</p>
             <ol>
               <li>In <strong>Sales</strong>, press <strong>New sales invoice</strong>.</li>
@@ -1680,6 +1719,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
             <div class="m-tip m-warn"><strong>Acivaz invoices are bookkeeping records, not tax invoices.</strong> Under Ministerial Order 006/26/10/TC (September 2026), the invoice a customer receives must come from RRA's EBM or e-invoicing system. Issue it there, then type its receipt number into <strong>EBM / e-invoice receipt number</strong> on the sale in Acivaz. For a VAT-registered company, a check at the top of Books counts sales this year that have no receipt number.</div>
 
             <h3 id="m-books-purchases">Bills and suppliers</h3>
+            <div class="path-help" id="path-purchases"></div>
             <p><strong>Purchases</strong> works the same way for suppliers. Enter the supplier's EBM invoice number on each bill: RRA only allows input VAT that is backed by one. Press <strong>New supplier bill</strong> to record a bill you'll pay later, then <strong>Pay</strong> when you pay it. Choose an expense account for costs, or an asset account such as Property, plant and equipment for equipment. <strong>What you owe suppliers, by age</strong> shows what's due and when.</p>
 
             <h3 id="m-books-money">Money in, money out, transfers</h3>
@@ -1709,7 +1749,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
             <p>New sales credit Output VAT. For purchases, select fully recoverable, partially recoverable, non-recoverable or pending documentation. Enter the eligible percentage for partial claims. Disallowed VAT increases the cost of the purchase. Earlier documents keep their original VAT payable entries until edited and saved.</p>
             <p>In <strong>VAT</strong>, choose the reporting dates and select <strong>Reconcile VAT</strong>. Check the references and amounts against your supporting documents. Use <strong>Export VAT working papers</strong> for the Excel summary and detail sheets. Back up before confirming.</p>
             <p><strong>Confirm VAT return</strong> posts a journal after a second click and locks VAT entries through the period end. A credit carries into the next period. Use <strong>Record VAT payment</strong> for an actual payment against the VAT control balance. Filing and payment to RRA are separate steps outside Acivaz.</p>
-            <p>Open <strong>Unresolved pending purchases</strong> to record a later decision. Enter the evidence, eligible percentage and decision date in an open period. Check the cost account if inventory has been sold or an asset has been depreciated.</p>
+            <div class="path-help" id="path-vat"></div>
             <div class="m-tip m-warn">Input VAT on costs that relate to exempt sales may not be claimable. Check before you file the return.</div>
             <p>Businesses with turnover up to RWF 200 million declare VAT quarterly and others monthly, within 15 days after the period ends, even when nothing is payable. The VAT section opens on the period that matches the company's filing and shows the due date.</p>
             <p>If the company isn't registered, untick <strong>Registered for VAT</strong> in Setup and no VAT is added anywhere. Registration is required once sales pass RWF 20 million in a year or RWF 5 million in a quarter, and a warning appears at the top of Books when they do.</p>
@@ -1719,6 +1759,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
             <p>The estimate uses accounting profit. Taxable profit can differ, for example through expenses that aren't deductible or tax depreciation, so treat it as a provision rather than the tax return. Quarterly prepayments are due by 30 June, 30 September and 31 December, and the annual return by 31 March. A pack built from the books carries the company's rate into the forecast and the tax note; for an uploaded trial balance, set it under <strong>Income tax rate</strong> in Pack settings.</p>
 
             <h3 id="m-books-recon">Bank reconciliation</h3>
+            <div class="path-help" id="path-recon"></div>
             <ol>
               <li>In <strong>Bank</strong>, choose the account by clicking its tile, for example Cash at bank or MoMo.</li>
               <li>Under <strong>Reconcile with the bank statement</strong>, enter the statement date and the closing balance on the statement.</li>
@@ -6963,6 +7004,7 @@ function renderBooks() {
   $("bk-checks").innerHTML = chips.join("");
   const views = { tax:taxDashboard,payroll:payrollView,history:auditView,overview: bkOverview, dashboard: bkDashboard, sales: x => bkDocs(x, "invoice"), purchases: x => bkDocs(x, "bill"), bank: bkBankView, journal: bkJournal, vat: bkVatView, reports: bkReports, setup: bkSetup };
   $("bk-body").innerHTML = '<div id="correction"></div>'+(views[bkView] || bkOverview)(b);
+  if(show.cur==="books")pathBar();
 }
 /* Books dashboard and VAT and tax tracker */
 function bkMonthList(fs, d) {
@@ -8041,7 +8083,7 @@ function bkSetup(b) {
    <p class="help" style="margin-top:8px">28% is the standard rate. Some entities pay less, for example 0% for approved microfinance institutions and cooperatives, 20% or 25% for newly listed companies, and 3% or 15% under investment incentives. Businesses with turnover up to RWF 20 million may pay the flat rate instead; choosing tax on profit binds for three years. Businesses with turnover up to RWF 200 million declare VAT and PAYE quarterly, or monthly if they choose.</p>
    <div class="actions" style="margin-top:12px"><button class="btn primary small" type="button" data-act="save-settings">Save company settings</button></div></div>`;
   const op = b.txns.find(t => t.kind === "opening"), oinv = b.txns.filter(t => t.opening && t.kind === "invoice").length, obill = b.txns.filter(t => t.opening && t.kind === "bill").length;
-  h += `<div class="panel"><div class="panel-head"><h3>Opening balances</h3>${Math.abs(obe) < 1 ? (op ? `<span class="chip good">Complete</span>` : "") : `<span class="chip warn">${rwf(Math.abs(obe))} still to explain</span>`}</div>
+  h += `<div class="panel"><div class="panel-head"><h3 id="path-opening">Opening balances</h3>${Math.abs(obe) < 1 ? (op ? `<span class="chip good">Complete</span>` : "") : `<span class="chip warn">${rwf(Math.abs(obe))} still to explain</span>`}</div>
    <p class="help">Enter the balance sheet at the end of ${niceISO(addDays(b.start, -1))}, from last year's accounts. Leave out trade receivables and payables: add each unpaid customer invoice and supplier bill instead, so you can track who owes what.</p>
    <div class="actions" style="margin-top:12px"><button class="btn small primary" type="button" data-act="${op ? "edit" : "new"}" ${op ? `data-id="${op.id}"` : `data-kind="opening"`}>${op ? "Edit opening balances" : "Enter opening balances"}</button><button class="btn small" type="button" data-act="new-open-item" data-kind="invoice">Unpaid customer invoice</button><button class="btn small" type="button" data-act="new-open-item" data-kind="bill">Unpaid supplier bill</button></div>
    <p class="help" style="margin-top:10px">${op ? "Opening balances entered." : "No opening balances yet."} ${oinv} unpaid invoice${oinv === 1 ? "" : "s"} and ${obill} unpaid bill${obill === 1 ? "" : "s"} at the start. Any difference sits in Opening balance equity until everything is entered. When it reaches zero, the opening position is complete.</p></div></div>`;
@@ -8363,7 +8405,7 @@ $("view-books").addEventListener("click", e => {
   const b = book(), act = a.dataset.act, id = a.dataset.id;
   if(act==="stmt-import")return bankImport(b,bkBank);
   if(act==="ebm-import")return ebmImport(b,a.dataset.kind);
-  if (act === "bk-tab") { bkView = a.dataset.bk; bkJAll = false; renderBooks(); window.scrollTo({ top: 0 }); }
+  if (act === "bk-tab") { $("path-notice").hidden=true;bkView = a.dataset.bk; bkJAll = false; renderBooks(); window.scrollTo({ top: 0 }); }
   else if(act?.startsWith("fiscal-"))fiscalAction(b,a,act);
   else if (act === "record") openForm("choose");
   else if (act === "new") openForm(a.dataset.kind);
@@ -10479,6 +10521,7 @@ function stToggle(on){
  $("stmt-entry").hidden=!on; $("st-trial").hidden=on;
  $("src-fs").classList.toggle("primary",on); $("src-tb").classList.toggle("primary",!on);
  if(on && stOwner!==stKey()) stReset();
+ if(show.cur==="data")pathBar();
 }
 function stReset(){
  stOwner=stKey(); stTicket++; stSheets=[]; stRows=[]; stSource="";
@@ -10662,7 +10705,7 @@ function stStandalone(){
  $("solo-box").hidden=true;renderAll();show("appraisal");
 }
 $("solo-start").onclick=stStandalone;
-$("solo-btn").onclick=()=>{$("solo-box").hidden=!$("solo-box").hidden;if(!$("solo-box").hidden){$("solo-name").value=curClient()?.name||"";$("solo-project").value="";$("solo-project").focus();}};
+$("solo-btn").onclick=()=>{$("solo-box").hidden=!$("solo-box").hidden;pathBar();if(!$("solo-box").hidden){$("solo-name").value=curClient()?.name||"";$("solo-project").value="";$("solo-project").focus();}};
 let tbWorkbook;
 function tbSheet(){
  if(!tbWorkbook)return;
@@ -10796,6 +10839,7 @@ function openCalc(key,values){
  $("calc-fields").innerHTML=fields.map(([label,val],i)=>'<label>'+label+(typeof val==="number"?'<input type="number" step="any" inputmode="decimal" id="q-'+i+'">':'<select id="q-'+i+'"><option value="gross">VAT inclusive</option><option value="net">VAT exclusive</option></select>')+'</label>').join("");
  fields.forEach(([,val],i)=>$("q-"+i).value=values?.[i]??val);
  $("calc-note").textContent=note;$("calc-naming").hidden=true;quickResult();showSaved();
+ if(show.cur==="quick")pathBar();
 }
 $("calc-type").innerHTML=Object.entries(calculators).map(([k,[label]])=>'<option value="'+k+'">'+label+'</option>').join("");
 $("calc-type").onchange=e=>openCalc(e.target.value);
@@ -10808,7 +10852,193 @@ $("calc-store").onclick=()=>{
  legacyQuick=false;if(store.set(clientStoreKey("quick"),[{...data,name,at:nowISO()},...quickHistory()])){$("calc-naming").hidden=true;showSaved();toast("Saved for the current company on this device.");}
 };
 const NEEDS_TB = ["pack", "fs", "review", "export","present", "map", "adjust", ...MODEL_VIEWS];
+// Task directory and contextual navigation. Keep all writes in the existing forms.
+const pathGroups=[],pathTasks=new Map();
+for(const line of `#Start here|Pour commencer
+clients|Companies and periods|Entreprises et périodes|Add a company or open a saved period. Check the active name and period above before entering figures.|Ajoutez une entreprise ou ouvrez une période enregistrée. Vérifiez le nom et la période avant toute saisie.|setup,data|wf-clients|client project switch archive exercice projet
+new|Set up a new company|Créer une entreprise|Choose a start date and currency. Specify whether you are starting fresh or bringing in existing balances.|Choisissez la date de début et la devise. Indiquez si vous démarrez ou reprenez des soldes existants.|setup|books-setup|register create client
+setup|Company settings|Paramètres de l’entreprise|Confirm the start date, currency and VAT status. Review the chart of accounts before importing transactions.|Confirmez la date de début, la devise et le statut TVA. Vérifiez le plan comptable avant d’importer.|opening,sales|books-setup|accounts tax settings comptes configuration
+opening|Opening balances|Soldes d’ouverture|Use balances from the day before the start date. Enter unpaid invoices and bills separately and include existing capital only once.|Reprenez les soldes de la veille. Saisissez séparément les factures impayées et comptabilisez le capital existant une seule fois.|reports|books-opening|balance sheet bilan
+capital|Record paid-in share capital|Enregistrer le capital versé|Use this form for a new cash contribution. Check opening balances first to avoid counting it twice.|Utilisez ce formulaire pour un nouvel apport en numéraire. Vérifiez les soldes d’ouverture pour éviter un doublon.|bank|books-opening|equity shares actionnaires
+backup|Backup and recovery|Sauvegarde et restauration|Save a copy before major imports. Check the company and backup date before restoring.|Sauvegardez avant une importation importante. Vérifiez l’entreprise et la date avant de restaurer.||wf-backup|restore file sécurité
+#Books|Comptabilité
+overview|Books overview|Aperçu des comptes|Check the company and balances, then record transactions or import available statements.|Vérifiez l’entreprise et les soldes, puis saisissez les opérations ou importez vos relevés.|sales,purchases,bank|books|bookkeeping
+dashboard|Books dashboard|Tableau de bord comptable|Choose a date and compare cash, customer debt and supplier balances.|Choisissez une date et comparez trésorerie, créances clients et dettes fournisseurs.|reports,bank|books-dash|kpi
+sales|Sales and customer payments|Ventes et encaissements|Enter a sales invoice or import the sales annexure. Use Receive on an unpaid invoice to record its payment.|Saisissez une facture ou importez l’annexe des ventes. Utilisez Encaisser sur une facture impayée pour enregistrer son règlement.|salesEBM,receipt,bank|books-sales|receivables invoice clients
+salesEBM|Import RRA EBM sales|Importer les ventes EBM RRA|Open SalesReport in Excel format. Verify the company, choose the revenue account and review duplicates before importing.|Choisissez le fichier Excel SalesReport. Vérifiez l’entreprise, le compte de produits et les doublons avant l’importation.|sales|books-sales|annexure annexe xls
+receipt|Receive an invoice payment|Encaisser une facture|Choose the outstanding invoice, account and amount received. Check the bank import before saving.|Choisissez la facture impayée, le compte et le montant reçu. Vérifiez les opérations bancaires déjà importées.|bank|books-sales|receipt customer règlement
+purchases|Purchases and supplier bills|Achats et factures fournisseurs|Enter a bill or import the purchases annexure. Check the expense or asset account, then record any payment separately.|Saisissez une facture ou importez l’annexe des achats. Vérifiez le compte de charge ou d’actif, puis enregistrez le règlement séparément.|buyEBM,billpay,vat|books-purchases|payables supplier
+buyEBM|Import RRA EBM purchases|Importer les achats EBM RRA|Choose PurchaseReport. Review the account and VAT recovery. Leave uncertain purchases pending for review.|Choisissez PurchaseReport. Vérifiez le compte et la récupération de TVA. Laissez les cas incertains en attente.|vat|books-purchases|annexures annexes xls
+billpay|Pay a supplier bill|Régler une facture fournisseur|Select the outstanding bill and record the amount paid from the correct account.|Sélectionnez la facture impayée et enregistrez le montant réglé sur le bon compte.|bank|books-purchases|payment expense
+bank|Bank and MoMo reconciliation|Rapprochement bancaire et MoMo|Choose the account first. Match existing entries before creating payments. Check the statement date, closing balance and any difference before saving.|Choisissez le compte. Pointez les écritures existantes avant de créer des règlements. Vérifiez la date, le solde final et les écarts.|statement,momo,journal|books-recon|cash balance
+statement|Import a bank statement|Importer un relevé bancaire|Select the bank account, then Import bank statement. Check debit and credit columns in your Excel or CSV preview.|Sélectionnez le compte bancaire puis Importer un relevé bancaire. Vérifiez les colonnes débit et crédit dans l’aperçu Excel ou CSV.|bank|books-recon|BPR USD excel csv
+momo|Import a MoMo statement|Importer un relevé MoMo|Choose the mobile money account and import the original Excel file. Check transfers against your own bank entries.|Choisissez le compte mobile et importez le fichier Excel original. Vérifiez les virements avec vos écritures bancaires.|bank|books-recon|mobile money MTN wallet
+journal|All entries and corrections|Écritures et corrections|Locate the original entry. For a mistaken payment choose Undo payment, then enter a reason. Check the reconciliation if the entry is locked.|Retrouvez l’écriture initiale. Pour un règlement erroné, annulez le paiement et indiquez le motif. Vérifiez le rapprochement si elle est verrouillée.|history,bank|books-journal|delete void reverse undo payment supprimer annuler
+history|Transaction history|Historique des opérations|Review the date, reason and recorded changes for a transaction.|Consultez la date, le motif et les modifications de chaque opération.|journal|books-journal|audit
+reports|Books reports|Rapports comptables|Check the trial balance and ledger. Use Generate financial reports to prepare a reporting period from Books.|Vérifiez la balance et le grand livre. Utilisez Générer les rapports financiers pour préparer une période à partir des comptes.|journal,review|books-reports|ledger trial balance
+entry-sale|Record a cash sale|Saisir une vente au comptant|Use for an immediate sale without an existing invoice.|Pour une vente au comptant sans facture déjà saisie.|||money in vente immédiate
+entry-moneyout|Record a paid expense|Saisir une dépense payée|For expenses paid directly. Use Pay a supplier bill for existing bills.|Pour les dépenses directes. Réglez séparément les factures déjà saisies.|||money out cash
+entry-moneyin|Other money received|Autre encaissement|For receipts without an existing customer invoice.|Pour un encaissement sans facture client déjà saisie.|||money in
+entry-transfer|Transfer between accounts|Virement entre comptes|Select the source and destination accounts.|Sélectionnez les comptes de départ et de destination.|||bank MoMo transfert
+entry-asset|Buy equipment for cash|Achat de matériel au comptant|Check the asset account and VAT before saving.|Vérifiez le compte d’immobilisation et la TVA.|||fixed asset immobilisation
+entry-loan|Record loan proceeds|Enregistrer un emprunt reçu|Select the receiving account and the loan liability.|Choisissez le compte de réception et la dette financière.|||borrow borrowing prêt
+entry-repay|Record a loan repayment|Rembourser un emprunt|Separate principal and interest on different lines.|Séparez le capital et les intérêts sur deux lignes.|||principal interest intérêts
+entry-journal|Advanced journal entry|Écriture comptable avancée|Enter balanced debits and credits with a reference.|Saisissez une référence et équilibrez les débits et les crédits.|||manual journal debit credit
+#Tax and payroll|Fiscalité et paie
+tax|Tax and compliance|Fiscalité et conformité|Check the period and obligations. Open VAT or payroll for the underlying entries and review withholding separately.|Vérifiez la période et les obligations. Consultez les écritures de TVA ou de paie et vérifiez les retenues séparément.|vat,payroll,reports|books-tax|withholding income tax WHT CIT retenue impôt
+vat|VAT and input recovery|TVA et récupération|Set the return dates. Use Review input VAT for pending purchases, verify the evidence and review the split before confirming.|Définissez la période. Vérifiez la TVA en amont des achats en attente, les justificatifs et la répartition avant confirmation.|purchases,history|books-vat|partial mixed use article 20 20d 60 40 resolve input VAT output déduction usage mixte
+payroll|Payroll|Paie|Select the period and check employee details and deductions in the preview before posting.|Choisissez la période et vérifiez les salariés et les retenues dans l’aperçu avant de comptabiliser.|tax,history|books-tax|PAYE RSSB salaries salaires
+#Financial reporting|Rapports financiers
+data|Financial data|Données financières|Start from a trial balance, draft statements or Books. Check the active period before replacing figures.|Partez d’une balance, d’états provisoires ou de vos comptes. Vérifiez la période avant de remplacer les chiffres.|trial,draft,reports|data|source import
+trial|Import a trial balance|Importer une balance|Upload the accounting export or paste the figures. Verify the worksheet, headings, debits and credits before classifying accounts.|Importez le fichier comptable ou collez les chiffres. Vérifiez la feuille, les titres, débits et crédits avant de classer les comptes.|map,review|data|Excel Sage Xero Tally QuickBooks CSV
+draft|Start with draft financial statements|Utiliser les états financiers provisoires|Enter or map the income statement and balance sheet. Check the units and reporting date before saving a new draft.|Saisissez ou associez le résultat et le bilan. Vérifiez les unités et la date avant d’enregistrer un nouveau brouillon.|review,forecast|data|import bilan Excel
+map|Classify accounts|Classer les comptes|Review unclassified rows and confirm where each account appears in the statements.|Vérifiez les lignes non classées et l’affectation de chaque compte dans les états financiers.|adjust,review|mapping|mapping catégories
+adjust|Adjustments|Ajustements|Check the affected accounts and the debit and credit totals before adding an adjustment.|Vérifiez les comptes concernés et les totaux débit et crédit avant de saisir un ajustement.|review|wf-adjust|journal
+review|Review figures|Vérifier les chiffres|Resolve balance differences and missing disclosures. Check the report status before sharing.|Résolvez les écarts et complétez les informations manquantes. Vérifiez le statut avant diffusion.|fs,pack,export|wf-review|checklist checks draft status contrôles
+fs|Financial statements|États financiers|Review each statement and its notes. Select a linked figure to inspect the underlying amounts.|Vérifiez les états et les notes. Sélectionnez un montant lié pour en consulter le détail.|review,export|fs|cash flow equity profit loss bilan capitaux propres
+pack|Management report|Rapport de gestion|Compare performance, cash flow and margins. Check the commentary against the figures.|Comparez résultats, trésorerie et marges. Vérifiez les commentaires à partir des chiffres.|review,export,present|pack|management pack ratios dashboard
+export|Export reports|Exporter les rapports|Check the company, period, report language and sections before downloading.|Vérifiez l’entreprise, la période, la langue et les sections avant le téléchargement.|review,present,backup|downloads|PDF excel download télécharger
+present|Presentations|Présentations|Choose the audience, period and scenario. Review the discussion points and checks before downloading the slides.|Choisissez le public, la période et le scénario. Vérifiez les points à discuter et les contrôles avant de télécharger les diapositives.|review,forecast,bplan|decks|pitch deck PowerPoint pptx
+#Business planning|Planification
+forecast|Forecast cash and earnings|Prévoir la trésorerie et les résultats|Check the base year, then change growth, margins and collection periods. Compare scenarios and financing gaps.|Vérifiez l’exercice de base, puis ajustez croissance, marges et délais de recouvrement. Comparez scénarios et besoins de financement.|budget,bplan,valuation|forecast|forecast prévisions sensitivity
+budget|Monthly budget|Budget mensuel|Review the first forecast year and distribute activity across months. Check seasonal peaks and cash needs.|Vérifiez la première année prévisionnelle et répartissez l’activité par mois. Contrôlez saisonnalité et besoins de trésorerie.|forecast,bplan|budget|seasonality
+bplan|Business plan and funding|Plan d’affaires et financement|Explain the funding request, use of funds and risks. Check that the forecast supports your request.|Précisez le financement demandé, son utilisation et les risques. Vérifiez la cohérence avec les prévisions.|forecast,present|bplan|finance bank loan SME PME
+#Investment appraisal|Évaluation des investissements
+solo|Start a separate appraisal|Créer une évaluation indépendante|Name the project and select the currency. Replace the example assumptions with your own estimates.|Nommez le projet et choisissez la devise. Remplacez les hypothèses fictives par vos estimations.|appraisal|appraisal|standalone feasibility étude faisabilité
+appraisal|Loan and project model|Modèle de prêt et de projet|Check investment costs, loan terms and projected cash flows. Review repayments and project returns together.|Vérifiez les coûts, les conditions du prêt et les flux prévus. Comparez remboursements et rendement.|calc-loan,calc-project|appraisal|debt service DSCR NPV IRR
+valuation|Business valuation|Valorisation d’entreprise|Review the forecast, discount rate and terminal assumptions before interpreting the valuation range.|Vérifiez les prévisions, le taux d’actualisation et les hypothèses terminales avant d’interpréter la valorisation.|forecast,calc-wacc|valuation|DCF value
+#Quick tools|Outils rapides
+calc-loan|Loan repayments|Remboursements de prêt|Enter the principal, rate, term and grace period. Check monthly instalments and total interest.|Saisissez le capital, le taux, la durée et le différé. Vérifiez les mensualités et les intérêts.|calc-capacity,solo|appraisal|calculator debt
+calc-project|Project returns|Rentabilité du projet|Enter the initial investment, cash flows and discount rate. Compare NPV, IRR and payback.|Saisissez l’investissement, les flux et le taux d’actualisation. Comparez VAN, TRI et délai de récupération.|calc-compare,solo|appraisal|calculator
+calc-even|Break-even|Seuil de rentabilité|Use costs and sales prices for the same period and unit.|Utilisez des coûts et des prix pour la même période et la même unité.|calc-project||margin
+calc-wacc|Cost of capital|Coût du capital|Check debt, equity, costs and the assumed tax rate.|Vérifiez dette, capitaux propres, coûts et taux d’imposition.|valuation||WACC CMPC
+calc-vat|VAT calculator|Calculateur de TVA|Choose whether the amount includes VAT, then check the tax rate.|Précisez si le montant inclut la TVA puis vérifiez le taux.|vat||gross net HT TTC
+calc-capacity|Borrowing capacity|Capacité d’emprunt|Enter cash available for debt service, the rate and loan term for an indicative estimate.|Saisissez la trésorerie disponible pour le remboursement, le taux et la durée pour obtenir une estimation.|calc-loan||DSCR
+calc-compare|Compare investments|Comparer deux investissements|Use the same horizon and discount rate for both alternatives.|Utilisez la même durée et le même taux d’actualisation pour les deux options.|calc-project||NPV
+`.trim().split("\n")){
+ if(line.startsWith("#")){pathGroups.push(line.slice(1).split("|"));continue}
+ const [key,en,fr,note,detail,next,manual,keywords]=line.split("|");
+ pathTasks.set(key,{key,group:pathGroups.length-1,title:[en,fr],tip:[note,detail],next:next?next.split(","):[],manual,search:tbNorm(line+" "+pathGroups.at(-1).join(" "))});
+}
+const pathTitle=k=>plain(...pathTasks.get(k).title);
+const pathLink=k=>'<button type="button" class="linkish" data-path="'+k+'">'+esc(pathTitle(k))+' →</button>';
+const pathBk={opening:"setup",capital:"overview",salesEBM:"sales",buyEBM:"purchases",receipt:"sales",billpay:"purchases",statement:"bank",momo:"bank"};
+function pathHelp(){
+ const T=plain;
+ const items=[
+ ["sales",T("In Sales, import the RRA EBM sales annexure or enter the invoice once. Imported invoices start unpaid. Match receipts from a bank statement or record them in Sales.","Dans Ventes, importez l’annexe EBM de la RRA ou saisissez la facture une seule fois. Les factures importées sont impayées. Pointez les encaissements avec le relevé ou saisissez-les dans Ventes."),"sales"],
+ ["purchases",T("For a purchase annexure, review the expense account on each row. For a mixed receipt, check the taxable base and classify the remainder. Choose VAT recovery separately.","Pour une annexe des achats, vérifiez le compte sur chaque ligne. Pour une facture mixte, vérifiez la base imposable et classez le solde. Choisissez séparément la récupération de TVA."),"purchases"],
+ ["vat",T("Under Tax and Compliance, choose VAT and set the period. Select Review input VAT, filter the supplier and select lines. Verify references and the decision date. Check recoverable VAT and cost before posting. Unselected lines remain pending.","Dans Fiscalité et conformité, choisissez TVA et la période. Cliquez sur Vérifier la TVA en amont, filtrez le fournisseur et sélectionnez les lignes. Vérifiez les références, la date, la TVA récupérable et le coût avant de valider. Les autres lignes restent en attente.")+" "+art20Label()+" · "+art20Note(),"vat"],
+ ["recon",T("Choose the bank or MoMo account before importing Excel or CSV. Check existing matches, receipts, supplier payments and transfers. For BPR USD, use USD books. Direct PDF import is unavailable.","Choisissez le compte bancaire ou MoMo avant d’importer le fichier Excel ou CSV. Vérifiez les correspondances, encaissements, règlements et virements. Pour BPR USD, utilisez des livres en USD. L’import direct de PDF est indisponible."),"bank"]];
+ for(const [id,text,key] of items)$("path-"+id).innerHTML='<p>'+esc(text)+'</p>'+pathLink(key);
+}
+function pathCurrent(){
+ const v=show.cur;
+ if(v==="guide"&&activeSpace==="appraisal"&&!$("solo-box").hidden)return "solo";
+ if(v==="books")return bkView;
+ if(v==="quick")return "calc-"+calcKey;
+ if(v==="data")return $("stmt-entry").hidden?"trial":"draft";
+ return v;
+}
+function pathBar(){
+ const root=$("path-bar"),T=plain,task=pathTasks.get(pathCurrent());
+ $("path-open-label").textContent=T("Find a task","Trouver une tâche");
+ root.hidden=!task;
+ if(!task){root.innerHTML="";return}
+ const key=task.key,group=T(...pathGroups[task.group]);
+ const breadcrumb='<button type="button" data-path="home">'+T("Home","Accueil")+'</button> <span>›</span> <button type="button" data-directory="'+task.group+'">'+group+'</button> <span>›</span> <strong>'+esc(pathTitle(key))+'</strong>';
+ const links=task.next.filter(k=>!S.statement||!["map","adjust"].includes(k));
+ const hint=key==="trial"&&S.standalone?T("Choose a reporting period in Companies and periods first.","Choisissez une période dans Entreprises et périodes."):T(...task.tip);
+ const content='<div class="path-line">'+breadcrumb+'<button id="path-toggle" aria-expanded="false" aria-controls="path-advice">'+T("Steps and next tasks","Étapes et suite")+' ▾</button></div><div id="path-advice" hidden><p>'+esc(hint)+'</p><div class="actions">'+links.map(pathLink).join("")+(task.manual?'<button class="linkish" type="button" data-path-manual="m-'+task.manual+'">'+T("Read this section","Lire cette rubrique")+'</button>':"")+'</div></div>';
+ if(root.dataset.current===key+interfaceLang+S.statement?.type&&root.firstElementChild)return;
+ root.dataset.current=key+interfaceLang+S.statement?.type;root.innerHTML=content;
+}
+function pathFinder(group=""){
+ const T=plain,d=$("task-directory"),search=$("path-query"),filter=$("path-filter"),list=$("path-results");
+ $("path-title").textContent=T("Find a task","Trouver une tâche");
+ $("path-cancel").textContent=T("Close","Fermer");
+ search.value="";search.placeholder=T("Search for a task, report or keyword","Rechercher une tâche, un rapport ou un mot");
+ search.setAttribute("aria-label",search.placeholder);
+ filter.setAttribute("aria-label",T("Area","Rubrique"));
+ filter.innerHTML='<option value="">'+T("All areas","Toutes les rubriques")+'</option>'+pathGroups.map((g,i)=>'<option value="'+i+'">'+T(...g)+'</option>').join("");
+ filter.value=String(group);
+ function results(){
+  const terms=tbNorm(search.value).split(" ").filter(Boolean);
+  let n=0;
+  list.innerHTML=pathGroups.map((g,i)=>{
+   if(filter.value!==""&&Number(filter.value)!==i)return "";
+   const items=[...pathTasks.values()].filter(t=>t.group===i&&terms.every(w=>t.search.includes(w)));
+   if(!items.length)return "";
+   n+=items.length;
+   return '<section><h3>'+T(...g)+'</h3>'+items.map(t=>'<button type="button" data-path="'+t.key+'"><span><strong>'+esc(T(...t.title))+'</strong><small>'+esc(T(...t.tip))+'</small></span><b aria-hidden="true">→</b></button>').join("")+'</section>';
+  }).join("")||'<p>'+T("No matches. Try a shorter term or choose All areas.","Aucun résultat. Essayez un mot plus court ou toutes les rubriques.")+'</p>';
+  $("path-count").textContent=n+T(n===1?" task":" tasks",n===1?" tâche":" tâches");
+  list.scrollTop=0;
+ }
+ search.oninput=filter.onchange=results;
+ search.onkeydown=e=>{if(e.key==="Enter"||e.key==="ArrowDown"){e.preventDefault();list.querySelector("button")?.focus()}};
+ results();d.showModal();search.focus();
+}
+function pathGo(k){
+ const t=pathTasks.get(k),T=plain;
+ if(k==="home")return show("home");
+ if(!t)return;
+ if(k==="backup")return vOpen();
+ if(k==="new"){registerBooks();openForm("company");return}
+ if(k.startsWith("calc-")){openCalc(k.slice(5));show("quick");return}
+ if(k==="solo"||k==="appraisal"&&(!curPeriod()||(!S.standalone&&!A.length))){
+  chooseSpace("appraisal");if($("solo-box").hidden)$("solo-btn").click();pathBar();$("solo-name").focus();return;
+ }
+ if(k==="trial"&&(S.statement||S.standalone)||["map","adjust"].includes(k)&&S.statement){
+  show("clients");return pathNotice(T("Choose a trial balance period or create a new one for this task.","Pour cette tâche, choisissez ou créez une période avec balance comptable."));
+ }
+ if(["draft","trial"].includes(k)){show("data");stToggle(k==="draft");pathBar();return}
+ const section=k.startsWith("entry-")?"overview":pathBk[k]||k;
+ if(Object.hasOwn(pathBk,k)||[1,2].includes(t.group)||k==="setup"){
+  bkView="overview";show(["tax","vat","payroll"].includes(section)?"tax":"books");
+  if(show.cur!=="books")return;
+  const b=book();
+  if(b.needsSetup&&section!=="setup"){bkView="setup";renderBooks();return pathNotice(T("Confirm the company settings before continuing.","Confirmez les paramètres de l’entreprise avant de continuer."),k)}
+  bkView=section;bkJAll=false;
+  if(k==="momo"||k==="statement"){
+   const accounts=bankAccts(b).filter(a=>k==="momo"?isMomoAccount(a):!isMomoAccount(a)&&a.code!=="1020");
+   if(accounts.length===1&&bkBank!==accounts[0].code){bkBank=accounts[0].code;bkReconDate=null;bkReconBal=""}
+   renderBooks();
+   if(accounts.length===1)return bankImport(b,bkBank);
+   return pathNotice(accounts.length?T("Select the account for this statement, then choose Import.","Choisissez le compte du relevé, puis Importer."):T("Check the available accounts in Setup.","Vérifiez les comptes dans Configuration."),accounts.length?"":"setup");
+  }
+  renderBooks();
+  if(k.startsWith("entry-"))return guidedEntry(k.slice(6));
+  if(k==="opening")$("path-opening")?.scrollIntoView({block:"center"});
+  if(["receipt","billpay","capital"].includes(k))guidedEntry(k);
+  if(k==="salesEBM"||k==="buyEBM")ebmImport(b,k==="salesEBM"?"invoice":"bill");
+  return;
+ }
+ if(t.group===4)activeSpace="business";
+ if(t.group===5)activeSpace="appraisal";
+ show(k);
+}
+function pathNotice(note,k){
+ const root=$("path-notice");
+ root.innerHTML=esc(note)+(k?" "+pathLink(k):"");root.hidden=false;
+}
+$("path-open").onclick=()=>pathFinder();
+$("path-cancel").onclick=()=>$("task-directory").close();
+document.addEventListener("click",e=>{
+ const a=e.target.closest("[data-path],[data-directory],[data-path-manual],#path-toggle");
+ if(!a)return;
+ if(a.id==="path-toggle"){
+  const box=$("path-advice");box.hidden=!box.hidden;a.setAttribute("aria-expanded",String(!box.hidden));return;
+ }
+ if(a.dataset.directory!=null)return pathFinder(a.dataset.directory);
+ if(a.dataset.pathManual){show("manual");$(a.dataset.pathManual)?.scrollIntoView({block:"start"});return}
+ if($("task-directory").open)$("task-directory").close();
+ pathGo(a.dataset.path);
+});
+
 function show(view) {
+  const requested=view;
+  $("path-notice").hidden=true;
   if(isSample&&show.cur==="books"&&view!=="books"&&view!=="tax")refreshExample();
   if(view==="tax"){bkView="tax";view="books";}else if(view==="books"&&["tax","vat","payroll"].includes(bkView))bkView="overview";
   if(view==="books"&&!prepareLedger())view="clients";
@@ -10828,7 +11058,7 @@ function show(view) {
   document.body.classList.toggle("on-legal", view === "legal");
   if (view === "legal") renderLegal();
   if (view === "home") renderHome();
-  if (view === "manual") renderPrivacy();
+  if (view === "manual") {renderPrivacy();pathHelp()}
   $("view-model").hidden = !isModel;
   for (const v of ["home","guide","quick", "clients", "books", "pack", "fs", "data", "map", "adjust", "review", "export","present", "legal", "manual", ...MODEL_VIEWS]) { const t = $("tab-" + v); if (t) { if (v === view) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); } }
   document.querySelectorAll(".tab-group").forEach(g => { const c = g.querySelector('.tab-item[aria-current="page"]'), p = g.querySelector(".tab-parent"); p.classList.toggle("has-current", !!c); p.querySelector(".tab-cur").textContent = c ? "· " + c.querySelector("b").textContent : ""; });
@@ -10848,6 +11078,10 @@ function show(view) {
   stUpdate();
   spaceMenu(view);
   if(view==="quick"&&!calcKey)openCalc("loan");
+  pathBar();
+  if(view==="data"&&requested!==view&&pathTasks.has(requested)){
+    pathNotice(pathTitle(requested)+" · "+(S.statement?plain("Use Load saved figures to revise this draft. Classification and adjustments require a trial balance.","Chargez les chiffres enregistrés pour réviser ce brouillon. Le classement et les ajustements nécessitent une balance."):plain("Choose a data source below. Once the figures are loaded, open this task again from Find a task.","Choisissez une source ci-dessous. Après chargement, rouvrez cette tâche via Trouver une tâche.")));
+  }
 }
 function closeMenus(except) {
   document.querySelectorAll('.tab-parent[aria-expanded="true"]').forEach(b => { if (b === except) return; b.setAttribute("aria-expanded", "false"); $(b.getAttribute("aria-controls")).hidden = true; });
@@ -11690,7 +11924,7 @@ function frWalk(){
  const fr=interfaceLang==="fr",id=++frPass,ctx=frEpoch,protect=fr?frProtected():null;
  const walk=document.createTreeWalker(document.body,4),list=new Map();
  function item(n,key,v,mem){
-  if((key?n:n.parentElement)?.closest("#ebm-dialog,#stmt-dialog,#vat-batch"))return;
+  if((key?n:n.parentElement)?.closest("#ebm-dialog,#stmt-dialog,#vat-batch,#task-directory,#path-bar,#path-notice,#path-open,.path-help"))return;
   if(!v)return;
   const last=mem.get(n);
   const raw=last?.to===v?last.from:v;
@@ -11846,6 +12080,7 @@ $("ui-language").onchange=e=>{
  interfaceLang=e.target.value==="fr"?"fr":"en";
  try{localStorage.setItem("acv:language",JSON.stringify(interfaceLang))}catch{toast("Language preference not saved.")}
  frEpoch++;if(frObserver&&interfaceLang==="en")frWalk();applyLanguage();frSync();if(interfaceLang==="fr"&&frObserver){frWatch();frRefresh();frEnable(false)}
+ pathBar();if(show.cur==="manual")pathHelp();
  if(show.cur==="guide")spaceMenu("guide");if(show.cur==="map")renderMapping();if(show.cur==="data"&&grid)tbPreview();
  if(autoComment)$("commentary").value=basicDraft();
  if(show.cur==="present")ptUpdate();
