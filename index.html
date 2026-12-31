@@ -834,7 +834,7 @@ table.lines.lg-rows input, table.lines.lg-rows select { width: 100%; padding: 6p
 #path-results b{color:var(--accent)}
 #path-count{font-size:12px;color:var(--muted)}
 @media(max-width:760px){.band{position:static}.band-top-in{gap:6px}.band-top-in .ctx{width:100%;justify-content:space-between}.band-nav .tabs,#space-nav,.bk-nav{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain}.band-nav .tabs>*{flex-shrink:0}#task-directory{padding:14px}#path-toggle{margin-left:0}}
-@media print{#path-bar,#path-notice,#path-open,#task-directory{display:none!important}}
+@media print{#fs-bridge,#path-bar,#path-notice,#path-open,#task-directory{display:none!important}}
 
 #vat-batch [hidden],#ebm-dialog .vat-art20[hidden],#bk-modal [data-art20][hidden],#ebm-dialog .vat-part[hidden]{display:none!important}#vat-batch input,#vat-batch select,#ebm-dialog .vat-rate{padding:6px;border:1px solid #a7b3bd;border-radius:4px;color:inherit;background:white}#vat-batch td.lbl{min-width:190px;white-space:normal}#vat-batch input[type=checkbox]{width:17px;height:17px}#vat-batch .actions{flex-wrap:wrap;gap:12px}
 .v-head,.v-tabs,.v-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1135,6 +1135,7 @@ html[lang=fr] .hub-card{overflow-wrap:anywhere}
     </section>
 
     <!-- FINANCIAL STATEMENTS -->
+    <div id="fs-bridge" class="panel no-print" hidden></div>
     <section class="view" id="view-fs" hidden>
       <div class="notice" id="fs-sample" hidden>
         <span><strong>Example data.</strong> These statements use the fictional Inzozi Bakery Ltd ledger.</span>
@@ -2933,12 +2934,12 @@ function ensureWorkingPeriod(name, label) {
   return p;
 }
 /* Books send their figures to the matching client: the open period if it is that client's, otherwise a period of that name */
-function periodForBooks(name, label, cid) {
+function periodForBooks(name, label, cid, separate=false) {
   const c0 = curClient();
-  if (c0 && (!cid||c0.id===cid) && sameName(c0.name, name) && sameName(curPeriod().label,label) && !S.statement && !S.standalone && !ADJ.length && RV.status==="draft" && !RV.versions?.length && (!A.length || A.every(a=>a.src==="books"))) return curPeriod();
+  if (!separate && c0 && (!cid||c0.id===cid) && sameName(c0.name, name) && sameName(curPeriod().label,label) && !S.statement && !S.standalone && !ADJ.length && RV.status==="draft" && !RV.versions?.length && (!A.length || A.every(a=>a.src==="books"))) return curPeriod();
   if(curPeriod()&&!persist())return null;
   let c=cid?WS.clients.find(x=>x.id===cid):WS.clients.find(x=>!x.archived&&sameName(x.name,name)),p;
-  if (c) p = periodsOf(c.id).find(x => sameName(x.label,label) && !x.n && !x.nAdj && !x.nVer && !store.get(pdKey(x.id))?.S?.standalone) || newPeriodRec(c.id, label, (periodsOf(c.id)[0] || {}).id);
+  if (c) p = !separate && periodsOf(c.id).find(x => sameName(x.label,label) && !x.n && !x.nAdj && !x.nVer && !store.get(pdKey(x.id))?.S?.standalone) || newPeriodRec(c.id, label, (periodsOf(c.id)[0] || {}).id);
   else p = newClient(name, label);
   if(!p||!wsSave()||!loadPeriodData(p.id)||!wsSave())return null;
   return p;
@@ -8374,28 +8375,91 @@ async function bkExportXLSX() {
   await saveFile(`${b.name.replace(/[^\w\- ]+/g, "").trim()} - books to ${d}.xlsx`, new Blob([buf]));
   track("download-xlsx-books");
 }
+// Only offer a ledger belonging to this company. Keep the report snapshot until the user refreshes it.
+function fsLedger(){
+ const c=curClient();
+ if(!c||c.archived||isSample||S.standalone||S.statement)return null;
+ registerBooks();
+ return linkedBook(c);
+}
+function canRefreshBooks(b,d){
+ return !!(b&&S.booksAsAt===d&&S.currency===b.currency&&A.length&&A.every(a=>a.src==="books"&&a.bud==null)&&!ADJ.length&&RV.status==="draft"&&!RV.versions?.length&&!S.statement&&!S.standalone);
+}
+function fsBridge(){
+ const el=$("fs-bridge"),T=plain;
+ el.hidden=true;el.innerHTML="";
+ if(!["fs","data"].includes(show.cur)||A.length&&(show.cur!=="fs"||!reportFromBooks()))return;
+ const b=fsLedger();
+ if(!b)return;
+ const src=A.length?sourceBooks():null;
+ el.hidden=false;
+ if(A.length&&!src){
+  el.textContent=T("Check the linked company, currency and reporting date before refreshing.","Vérifiez l’entreprise, la devise et la date avant l’actualisation.");return;
+ }
+ const d=src?.date||(BK.cur===b.id&&bkAsAt)||todayISO();
+ const refresh=canRefreshBooks(b,d);
+ const button=(path,en,fr)=>'<button type="button" class="linkish" data-path="'+path+'">'+T(en,fr)+'</button>';
+ el.innerHTML='<div class="panel-head"><strong>'+esc(b.name)+' · '+T("From Books","Depuis la comptabilité")+'</strong>'+button("reports","Check trial balance","Vérifier la balance")+'</div>'+
+ (src?sourceNotice():'<label>'+T("Reporting date","Date de clôture")+' <input type="date" id="fs-date" min="'+esc(b.start)+'" value="'+esc(d)+'"></label>')+
+ '<div id="fs-info" class="help" role="status"></div><div class="actions"><button type="button" class="btn primary small" id="fs-build"></button>'+(src?button("review","Review figures","Vérifier les chiffres"):button("data","Other data sources","Autres sources"))+'</div>';
+ const date=()=>src?d:$("fs-date").value;
+ function check(){
+  const day=date(),btn=$("fs-build"),info=$("fs-info");
+  btn.textContent=!src?T("Generate from Books","Générer depuis la comptabilité"):refresh?T("Refresh from Books","Actualiser depuis la comptabilité"):T("Create separate draft","Créer un brouillon distinct");
+  btn.disabled=true;
+  if(b.needsSetup){info.innerHTML=button("setup","Confirm company settings first","Confirmez les paramètres de l’entreprise");return}
+  if(!isISO(day)||day<b.start){info.textContent=T("Select a date on or after ","Choisissez une date à partir du ")+b.start;return}
+  const bal=tbAt(b,day),amounts=b.accounts.map(a=>bal[a.code]||0);
+  if(!amounts.some(x=>Math.abs(x)>=0.005)){info.textContent=T("No balances at this date. Check the date or record entries in Books.","Aucun solde à cette date. Vérifiez la date ou saisissez les opérations.");return}
+  if(Math.abs(amounts.reduce((s,x)=>s+x,0))>=0.005){info.textContent=T("Debits and credits differ. Check the trial balance before generating.","Débits et crédits différents. Vérifiez la balance avant de générer.");return}
+  btn.disabled=false;
+  info.textContent=src&&!refresh?T("The current report stays intact. The new draft uses Books only and excludes report adjustments.","Le rapport actuel est conservé. Le brouillon exclut les ajustements du rapport."):T("Review the draft before sharing.","Vérifiez le brouillon avant diffusion.");
+  const vat=bal[roleCode(b,"vatPending")]||0;
+  if(Math.abs(vat)>=0.005)info.innerHTML+=" "+esc(b.currency)+" "+Number(vat).toLocaleString(T("en-US","fr-FR"))+" · "+button("vat","Input VAT pending verification","TVA en amont à vérifier");
+ }
+ if(!src)$("fs-date").onchange=check;
+ check();
+ $("fs-build").onclick=()=>{
+  if(fsLedger()!==b||vaultStale)return toast(T("Reload and check the company.","Rechargez et vérifiez l’entreprise."));
+  check();if($("fs-build").disabled)return;
+  pickBooks(b.id);bkAsAt=date();sendBooksToPack();
+ };
+}
+
 function sendBooksToPack() {
   const b = book(), d = bkAsAt || todayISO(), fs = fyStartFor(b, d), y = +d.slice(0, 4), m = +d.slice(5, 7);
   if(b.example){
     if(d<b.start)return toast("Choose a reporting date on or after the start of the example books.");
     if(!isSample)return toast("Open the example first.");exampleReport(b,d,false);renderAll();show("pack");return;
   }
-  if(!scopedPack())return toast("Check the company link in Companies & projects.");
+  if(vaultStale||!scopedPack()||linkedBook(curClient())!==b)return toast(plain("Check the company link in Companies & projects.","Vérifiez le lien dans Entreprises et projets."));
+  if(!isISO(d)||d<b.start||b.needsSetup)return toast(plain("Check the reporting date and company setup.","Vérifiez la date et les paramètres de l’entreprise."));
   const d1 = isoOf(new Date(y - 1, m - 1, Math.min(+d.slice(8, 10), new Date(y - 1, m, 0).getDate())));
   const cur = tbAt(b, d), cmp = b.txns.some(t => t.date <= d1) ? tbAt(b, d1) : null, opn = b.txns.some(t => t.date < fs) ? tbAt(b, addDays(fs, -1), fs) : null;
   const months = (y - +fs.slice(0, 4)) * 12 + (m - +fs.slice(5, 7)) + 1;
-  const rows = b.accounts.filter(a => [cur, cmp, opn].some(x => x && Math.abs(x[a.code] || 0) >= 1)).map(a => ({ code: a.code, name: a.name, cur: cur[a.code] || 0, cmp: cmp ? cmp[a.code] || 0 : null, bud: null, opn: opn ? opn[a.code] || 0 : null, cat: a.cat, src: "books" }));
+  const rows = b.accounts.filter(a => [cur, cmp, opn].some(x => x && Math.abs(x[a.code] || 0) >= 0.005)).map(a => ({ code: a.code, name: a.name, cur: cur[a.code] || 0, cmp: cmp ? cmp[a.code] || 0 : null, bud: null, opn: opn ? opn[a.code] || 0 : null, cat: a.cat, src: "books" }));
   if (!rows.length) { toast("There are no entries to build a pack from yet."); return; }
+  if(Math.abs(rows.reduce((n,a)=>n+a.cur,0))>=0.005)return toast(plain("Check the difference in Books → Reports.","Vérifiez l’écart dans Comptabilité → Rapports."));
   const rev = -sumWhere(b, cur, a => a.cat === "rev");
   const keepPdf=S?.pdfModel,coName=b.name;
-  if(!periodForBooks(coName,`${MONTHS[m-1]} ${y} YTD`,ownerOf(b).id))return;
+  if(canRefreshBooks(b,d)){
+    const previous=new Map(A.map(a=>[a.code,a.cat]));
+    for(const a of rows)if(previous.get(a.code))a.cat=previous.get(a.code);
+    A=rows;
+  }else{
+  const base=`${MONTHS[m-1]} ${y} YTD`,cid=ownerOf(b).id;
+  let label=base,n=1;
+  while(periodsOf(cid).some(p=>sameName(p.label,label)))label=base+plain(" · Draft "," · Brouillon ")+(++n);
+  if(!periodForBooks(coName,label,cid,true))return toast(plain("Could not create the draft. Check storage and company settings.","Création impossible. Vérifiez le stockage et les paramètres."));
   A = rows;
   S = { ...blankSettings(coName), booksAsAt:d, company: coName, cur: `${MONTHS[m - 1]} ${y} YTD`, cmp: `${MONTHS[m - 1]} ${y - 1} YTD`, bud: "Budget", opn: `Opening ${niceISO(fs)}`, months: Math.min(12, Math.max(1, months)), unit: Math.abs(rev) >= 2e7 ? "m" : "k", currency: b.currency, flip: false, cmpOpen: false, policies: null, model: null, pdfModel: keepPdf, taxRate: bkCitPct(b) };
   isSample = false; compareTo = "cmp"; $("commentary").value = "";
+  }
   applyAdjustments(); reviewLog("Figures sent from Books", `To ${niceISO(d)}`);
-  persist(); renderAll(); show(A.some(a => !a.cat) ? "map" : "adjust");
+  if(!persist()||!wsSave())return toast(plain("Draft could not be saved. Check browser storage.","Brouillon non enregistré. Vérifiez le stockage."));
+  renderAll(); show(A.some(a => !a.cat) ? "map" : "fs");
   track("books-to-reports"); maybeHello("books");
-  toast(`Pack built from the books to ${niceISO(d)}.`);
+  toast((show.cur==="map"?plain("Classify missing accounts, then open Financial statements · ","Classez les comptes, puis ouvrez les états financiers · "):plain("Draft statements · ","États provisoires · "))+niceISO(d));
 }
 
 /* Books events */
@@ -10756,7 +10820,7 @@ function spaceMenu(view){
  $("space-title").textContent=wording(cfg.title);
  $("space-context").textContent=isSample?wording("Inzozi Bakery Ltd (example) is open. Choose Companies & projects to use your own records."):S.company+" · "+curPeriod()?.label+(S.standalone?" · Standalone project":A.length?" · Reporting figures loaded":" · Add financial data to start reporting.");
  $("space-actions").innerHTML=cfg.tasks.map(([v,title,note,cta],i)=>{
-  const needs=NEEDS_TB.includes(v)&&!A.length;
+  const needs=NEEDS_TB.includes(v)&&!A.length&&!(v==="fs"&&fsLedger());
   return '<button class="hub-card" '+(["loan","project"].includes(v)?'data-calc="'+v+'"':'data-view="'+(needs?"data":v)+'"')+'><small>0'+(i+1)+'</small><strong>'+wording(title)+'</strong><span>'+wording(note)+'</span><b>'+wording(needs?"Add financial data":cta)+' →</b></button>';
  }).join("");
  $("solo-area").hidden=activeSpace!=="appraisal";
@@ -11047,7 +11111,7 @@ function show(view) {
   if(view==="appraisal" && !curPeriod()){activeSpace="appraisal";view="guide";}
   if (view === "legal") view = "home"; // Legal papers are switched off for now
   if(S.statement && ["map","adjust"].includes(view)){toast("Summary figures have no ledger. Load saved figures to revise the statements.");view="data";}
-  if (view!=="appraisal" && !A.length && NEEDS_TB.includes(view)) { if (show.cur !== "data") toast("Start with statements or a trial balance in Add financial data."); view = "data"; }
+  if (view!=="appraisal" && !A.length && NEEDS_TB.includes(view) && !(view==="fs"&&fsLedger())) { if (show.cur !== "data") toast("Start with statements or a trial balance in Add financial data."); view = "data"; }
   if (typeof track === "function" && show.last !== view) { show.last = view; try { track("view-" + view); } catch (e) {} }
   show.cur = view;
   syncReview();
@@ -11064,7 +11128,9 @@ function show(view) {
   document.querySelectorAll(".tab-group").forEach(g => { const c = g.querySelector('.tab-item[aria-current="page"]'), p = g.querySelector(".tab-parent"); p.classList.toggle("has-current", !!c); p.querySelector(".tab-cur").textContent = c ? "· " + c.querySelector("b").textContent : ""; });
   closeMenus();
   if (view === "map") renderMapping();
-  if (view === "pack" || view === "fs") renderPack();
+  if(view==="fs"&&!A.length)$("view-fs").hidden=true;
+  else if (view === "pack" || view === "fs") renderPack();
+  fsBridge();
   if (isModel) { renderModel(); renderSignoff(); }
   if (view === "books") renderBooks();
   if (view === "clients") renderClients();
@@ -11924,7 +11990,7 @@ function frWalk(){
  const fr=interfaceLang==="fr",id=++frPass,ctx=frEpoch,protect=fr?frProtected():null;
  const walk=document.createTreeWalker(document.body,4),list=new Map();
  function item(n,key,v,mem){
-  if((key?n:n.parentElement)?.closest("#ebm-dialog,#stmt-dialog,#vat-batch,#task-directory,#path-bar,#path-notice,#path-open,.path-help"))return;
+  if((key?n:n.parentElement)?.closest("#ebm-dialog,#stmt-dialog,#vat-batch,#task-directory,#fs-bridge,#path-bar,#path-notice,#path-open,.path-help"))return;
   if(!v)return;
   const last=mem.get(n);
   const raw=last?.to===v?last.from:v;
@@ -12094,6 +12160,7 @@ $("ui-language").onchange=e=>{
  if(show.cur==="data"||show.cur==="map")renderImportHead();
  if(show.cur==="forecast"){const n=modelSnapshot();$("fc-gap").innerHTML=gapPanel(n.runs,n.labels)}
  if(show.cur==="bplan")renderBplanNumbers();
+ fsBridge();
  if(show.cur==="review")$("rv-source").innerHTML=sourceNotice();
  if(show.cur==="fs"&&A.length){const x=snapshot();renderIS(x.cur,x.cmp,x.bud,x.built.noteOf);renderBS(x.cur,x.cmp,x.open,x.built.noteOf)}
 };
